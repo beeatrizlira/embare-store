@@ -1,0 +1,13 @@
+{
+  "collectionName": "components_filters_manual_products",
+  "info": {
+    "displayName": "Produtos Manuais"
+  },
+  "attributes": {
+    "products": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::produto.produto"
+    }
+  }
+}

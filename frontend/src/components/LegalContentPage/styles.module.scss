@@ -1,0 +1,83 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.hero {
+  margin-top: map.get($spacing, s);
+  padding-inline: map.get($spacing, xs);
+
+  @include apply-breakpoint(lg) {
+    margin-top: map.get($spacing, l);
+    padding-inline: map.get($spacing, s);
+  }
+}
+
+.breadcrumb {
+  font-family: var(--font-montserrat);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: map.get($colors, text-gray);
+  font-size: map.get($font-size, 12);
+}
+
+.heroContent {
+  margin-top: map.get($spacing, xs);
+  border-bottom: 1px solid map.get($colors, gray-light);
+  padding-bottom: map.get($spacing, s);
+}
+
+.title {
+  font-family: var(--font-comorant);
+  font-size: clamp(34px, 6vw, 56px);
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: map.get($colors, gray-dark);
+}
+
+.subtitle {
+  margin-top: map.get($spacing, xs);
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  line-height: 1.6;
+  color: map.get($colors, gray-medium);
+  max-width: 760px;
+}
+
+.contentSection {
+  margin-top: map.get($spacing, s);
+  padding-inline: map.get($spacing, xs);
+
+  @include apply-breakpoint(lg) {
+    margin-top: map.get($spacing, m);
+    padding-inline: map.get($spacing, s);
+  }
+}
+
+.contentCard {
+  border: 1px solid #e6dfd2;
+  border-radius: 14px;
+  background: #fff;
+  padding: map.get($spacing, s);
+}
+
+.emptyState {
+  border: 1px solid #e2dbce;
+  border-radius: 16px;
+  background: #fff;
+  padding: map.get($spacing, m);
+  text-align: center;
+
+  h2 {
+    font-family: var(--font-comorant);
+    font-size: map.get($font-size, 32);
+    text-transform: uppercase;
+    color: #1f1a13;
+    margin-bottom: map.get($spacing, xxs);
+  }
+
+  p {
+    font-family: var(--font-montserrat);
+    color: map.get($colors, gray-medium);
+    font-size: map.get($font-size, 14);
+  }
+}

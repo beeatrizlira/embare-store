@@ -1,0 +1,183 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.categoriesGridContainer {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, m);
+  align-items: center;
+  padding: map.get($spacing, l) map.get($spacing, xs);
+  max-width: 1500px;
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+
+  .categoriesGridContainerTitle {
+    position: relative;
+    font-family: var(--font-comorant);
+    font-size: map.get($font-size, 28);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: map.get($colors, gray-dark);
+    padding-bottom: map.get($spacing, xxs);
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 80px;
+      height: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, transparent, #b59a70, transparent);
+    }
+
+    @include apply-breakpoint(lg) {
+      font-size: map.get($font-size, 34);
+    }
+  }
+}
+
+.carouselWrapper {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: map.get($spacing, xs);
+}
+
+.emblaViewport {
+  overflow: hidden;
+  width: 100%;
+
+  @include apply-breakpoint(lg) {
+    overflow: unset;
+  }
+}
+
+.emblaContainer {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: map.get($spacing, xs);
+
+  @include apply-breakpoint(lg) {
+    width: 100%;
+  }
+}
+
+.emblaSlide {
+  flex: 0 0 clamp(148px, 40vw, 206px);
+  min-width: 0;
+
+  @include apply-breakpoint(lg) {
+    flex: 1 0 0;
+  }
+}
+
+.slideContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  width: 100%;
+  border: 1px solid #e2ddd2;
+  border-radius: 14px;
+
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, all 0.2s ease;
+
+  &:hover {
+    text-decoration: none;
+    border-color: #c6b28d;
+    box-shadow: 0 14px 24px rgba(57, 42, 20, 0.08);
+    transform: translateY(-2px);
+    background:
+      linear-gradient(180deg, #ffffff 0%, #fbf8f0 100%);
+  }
+}
+
+.imageContainer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  // background: linear-gradient(180deg, #fdfcf9 0%, #f7f1e4 100%);
+  height: auto;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+
+  .imageFile {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    transition: transform 0.35s ease;
+
+    @include apply-breakpoint(lg) {
+      max-width: 250px;
+      height: auto;
+    }
+  }
+}
+
+.slideContent:hover .imageFile {
+  transform: scale(1.035);
+}
+
+.itemTitle {
+  text-transform: uppercase;
+  font-family: var(--font-comorant);
+  font-size: map.get($font-size, 14);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: map.get($spacing, xs) map.get($spacing, xs);
+  text-align: center;
+  color: #2b2620;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #d8ccb5;
+  background-color: #fffdfa;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+
+  svg {
+    stroke: #3a3022;
+    transition: stroke 0.2s;
+  }
+
+  &:hover {
+    background-color: #2b241a;
+    border-color: #2b241a;
+
+    svg {
+      stroke: #fff;
+    }
+  }
+}
+
+.prevButton {
+  left: -6px;
+}
+
+.nextButton {
+  right: -6px;
+}

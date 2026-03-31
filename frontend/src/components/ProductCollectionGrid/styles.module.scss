@@ -1,0 +1,171 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.container {
+  border-bottom: 1px solid #e8e3d8;
+  background:
+    radial-gradient(circle at top right, rgba(219, 203, 173, 0.2), transparent 42%),
+    linear-gradient(180deg, #fffefb 0%, #f8f5ee 100%);
+}
+
+.wrapper {
+  width: 100%;
+}
+
+.seeCollectionBtn {
+  align-self: center;
+  width: 100%;
+  max-width: 420px;
+  background: linear-gradient(180deg, #3a2b1f 0%, #2f2319 100%);
+  color: #f6efe6;
+  padding: map.get($spacing, xs) map.get($spacing, s);
+  border-radius: 10px;
+  letter-spacing: 0.08em;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  font-weight: 600;
+  text-transform: uppercase;
+  border: 1px solid #4a3828;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+
+  &:hover {
+    opacity: 1;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px rgba(58, 43, 31, 0.24);
+  }
+}
+
+.title {
+  position: relative;
+  font-family: var(--font-comorant);
+  text-transform: uppercase;
+  font-size: clamp(34px, 8vw, 56px);
+  letter-spacing: 0.08em;
+  text-align: center;
+  width: 100%;
+  color: #1b1712;
+  padding-bottom: map.get($spacing, xxs);
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 88px;
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, #b89f75, transparent);
+  }
+}
+
+.carouselWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, m);
+  padding: map.get($spacing, l) map.get($spacing, xs);
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  @include apply-breakpoint(lg) {
+    gap: map.get($spacing, l);
+    padding: map.get($spacing, xl) map.get($spacing, s);
+  }
+}
+
+.emblaViewport {
+  overflow: hidden;
+  width: 100%;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  @include apply-breakpoint(lg) {
+    overflow: unset;
+  }
+}
+
+.emblaContainer {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: map.get($spacing, xs);
+
+  @include apply-breakpoint(lg) {
+    justify-content: center;
+  }
+}
+
+.emblaSlide {
+  flex: 0 0 calc((100% - 16px) / 2);
+  min-width: 0;
+
+  @include apply-breakpoint(lg) {
+    flex: 1;
+  }
+}
+
+.contentWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, s);
+}
+
+.navButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #d8cab2;
+  background-color: #fffdfa;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+  transition: all 0.2s ease-in-out;
+  opacity: 0.98;
+
+  svg {
+    stroke: #392f22;
+    transition: stroke 0.2s;
+  }
+
+  &:hover {
+    background-color: #201a12;
+    border-color: #201a12;
+    opacity: 1;
+
+    svg {
+      stroke: #fff;
+    }
+  }
+}
+
+.prevButton {
+  left: -8px;
+
+  @include apply-breakpoint(lg) {
+    left: -18px;
+  }
+}
+
+.nextButton {
+  right: -8px;
+
+  @include apply-breakpoint(lg) {
+    right: -18px;
+  }
+}

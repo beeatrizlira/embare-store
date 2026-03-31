@@ -1,0 +1,21 @@
+{
+  "name": "embare-store",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev:all",
+    "dev:front": "npm --prefix frontend run dev",
+    "dev:back": "npm --prefix backend run develop",
+    "dev:all": "sh -c 'trap \"kill 0\" INT TERM EXIT; npm run dev:back & npm run dev:front & wait'",
+    "build": "npm run build:front && npm run build:back",
+    "build:front": "npm --prefix frontend run build",
+    "build:back": "npm --prefix backend run build",
+    "start:front": "npm --prefix frontend run start",
+    "start:back": "npm --prefix backend run start",
+    "lint:front": "npm --prefix frontend run lint"
+  }
+}

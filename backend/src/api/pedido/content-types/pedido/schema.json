@@ -1,0 +1,120 @@
+{
+  "kind": "collectionType",
+  "collectionName": "pedidos",
+  "info": {
+    "singularName": "pedido",
+    "pluralName": "pedidos",
+    "displayName": "Pedidos"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "orderNumber": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "cliente": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::cliente.cliente",
+      "inversedBy": "pedidos"
+    },
+    "customerEmail": {
+      "type": "email",
+      "required": true
+    },
+    "customerName": {
+      "type": "string"
+    },
+    "status": {
+      "type": "enumeration",
+      "enum": [
+        "pending_payment",
+        "paid",
+        "processing",
+        "shipped",
+        "delivered",
+        "canceled",
+        "payment_failed",
+        "refunded"
+      ],
+      "default": "pending_payment",
+      "required": true
+    },
+    "paymentStatus": {
+      "type": "enumeration",
+      "enum": ["unpaid", "paid", "partially_refunded", "refunded", "failed"],
+      "default": "unpaid",
+      "required": true
+    },
+    "currency": {
+      "type": "string",
+      "default": "BRL",
+      "required": true
+    },
+    "subtotal": {
+      "type": "decimal",
+      "required": true
+    },
+    "discountTotal": {
+      "type": "decimal",
+      "default": 0
+    },
+    "shippingTotal": {
+      "type": "decimal",
+      "default": 0
+    },
+    "total": {
+      "type": "decimal",
+      "required": true
+    },
+    "couponCode": {
+      "type": "string"
+    },
+    "coupon": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::cupom.cupom"
+    },
+    "stripeCheckoutSessionId": {
+      "type": "string",
+      "unique": true
+    },
+    "stripePaymentIntentId": {
+      "type": "string"
+    },
+    "stripeCustomerId": {
+      "type": "string"
+    },
+    "stripePaymentMethod": {
+      "type": "string"
+    },
+    "billingAddress": {
+      "type": "json"
+    },
+    "shippingAddress": {
+      "type": "json"
+    },
+    "notes": {
+      "type": "text"
+    },
+    "metadata": {
+      "type": "json"
+    },
+    "paidAt": {
+      "type": "datetime"
+    },
+    "canceledAt": {
+      "type": "datetime"
+    },
+    "items": {
+      "type": "component",
+      "repeatable": true,
+      "component": "order.order-item",
+      "required": true
+    }
+  }
+}

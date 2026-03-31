@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_filters_price_ranges",
+  "info": {
+    "displayName": "Filtro por Faixa de Preço"
+  },
+  "attributes": {
+    "minPrice": {
+      "type": "decimal",
+      "required": true
+    },
+    "maxPrice": {
+      "type": "decimal",
+      "required": true
+    }
+  }
+}

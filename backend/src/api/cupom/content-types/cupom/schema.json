@@ -1,0 +1,61 @@
+{
+  "kind": "collectionType",
+  "collectionName": "cupons",
+  "info": {
+    "singularName": "cupom",
+    "pluralName": "cupons",
+    "displayName": "Cupons"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "code": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "description": {
+      "type": "text"
+    },
+    "discountType": {
+      "type": "enumeration",
+      "enum": ["percentage", "fixed"],
+      "default": "percentage",
+      "required": true
+    },
+    "discountValue": {
+      "type": "decimal",
+      "required": true
+    },
+    "minSubtotal": {
+      "type": "decimal",
+      "default": 0
+    },
+    "maxDiscount": {
+      "type": "decimal"
+    },
+    "usageLimit": {
+      "type": "integer"
+    },
+    "usageCount": {
+      "type": "integer",
+      "default": 0
+    },
+    "firstOrderOnly": {
+      "type": "boolean",
+      "default": false
+    },
+    "startsAt": {
+      "type": "datetime"
+    },
+    "expiresAt": {
+      "type": "datetime"
+    },
+    "isActive": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "kind": "collectionType",
+  "collectionName": "colecoes",
+  "info": {
+    "singularName": "colecao",
+    "pluralName": "colecoes",
+    "displayName": "Coleções",
+    "description": "Coleções manuais de produtos"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "description": {
+      "type": "richtext"
+    },
+    "cover": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "products": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::produto.produto"
+    }
+  }
+}

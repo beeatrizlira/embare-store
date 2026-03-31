@@ -1,0 +1,39 @@
+{
+  "collectionName": "components_order_order_items",
+  "info": {
+    "displayName": "Pedido Item"
+  },
+  "attributes": {
+    "productId": {
+      "type": "integer"
+    },
+    "productVariantId": {
+      "type": "integer"
+    },
+    "productName": {
+      "type": "string",
+      "required": true
+    },
+    "productSlug": {
+      "type": "string"
+    },
+    "variantDescription": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "integer",
+      "required": true
+    },
+    "unitPrice": {
+      "type": "decimal",
+      "required": true
+    },
+    "lineTotal": {
+      "type": "decimal",
+      "required": true
+    },
+    "metadata": {
+      "type": "json"
+    }
+  }
+}

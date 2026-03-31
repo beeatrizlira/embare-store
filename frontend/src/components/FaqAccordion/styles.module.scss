@@ -1,0 +1,104 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+}
+
+.item {
+  border: 1px solid #e6ded1;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.itemOpen {
+  border-color: #d7cbb6;
+  box-shadow: 0 10px 26px rgba(33, 23, 11, 0.06);
+}
+
+.trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: map.get($spacing, xs);
+  text-align: left;
+  padding: map.get($spacing, xs) map.get($spacing, s);
+  background: transparent;
+
+  span:first-child {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 14);
+    line-height: 1.5;
+    color: #2d2419;
+    font-weight: 500;
+
+    @include apply-breakpoint(md) {
+      font-size: map.get($font-size, 16);
+    }
+  }
+}
+
+.icon {
+  font-family: var(--font-montserrat);
+  font-size: 24px;
+  line-height: 1;
+  color: #8c7860;
+  transition: transform 0.2s ease;
+}
+
+.itemOpen .icon {
+  transform: rotate(45deg);
+}
+
+.answerWrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.24s ease;
+}
+
+.itemOpen .answerWrapper {
+  grid-template-rows: 1fr;
+}
+
+.answer {
+  overflow: hidden;
+  border-top: 1px solid #ece4d8;
+  padding: 0 map.get($spacing, s);
+
+  p {
+    padding: map.get($spacing, xs) 0 map.get($spacing, s);
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 14);
+    line-height: 1.7;
+    color: map.get($colors, gray-medium);
+    white-space: pre-line;
+  }
+}
+
+.emptyState {
+  border: 1px solid #e2dbce;
+  border-radius: 16px;
+  background: #fff;
+  padding: map.get($spacing, m);
+  text-align: center;
+
+  h2 {
+    font-family: var(--font-comorant);
+    font-size: map.get($font-size, 32);
+    text-transform: uppercase;
+    color: #1f1a13;
+    margin-bottom: map.get($spacing, xxs);
+  }
+
+  p {
+    font-family: var(--font-montserrat);
+    color: map.get($colors, gray-medium);
+    font-size: map.get($font-size, 14);
+  }
+}

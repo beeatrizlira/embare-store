@@ -1,0 +1,193 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.mobileTrigger {
+  display: block;
+  margin-bottom: map.get($spacing, xs);
+
+  @include apply-breakpoint(lg) {
+    display: none;
+  }
+}
+
+.filterButton {
+  width: 100%;
+  border: 1px solid map.get($colors, gray-light);
+  border-radius: 999px;
+  background-color: #fff;
+  color: map.get($colors, gray-dark);
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: map.get($spacing, xxs) map.get($spacing, xs);
+}
+
+.desktopSidebar {
+  display: none;
+
+  @include apply-breakpoint(lg) {
+    display: flex;
+    flex-direction: column;
+    gap: map.get($spacing, xs);
+    padding: map.get($spacing, xs);
+    border: 1px solid map.get($colors, gray-light);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #fff 0%, #faf8f3 100%);
+  }
+}
+
+.sidebarTitle {
+  font-family: var(--font-comorant);
+  font-size: map.get($font-size, 28);
+  color: map.get($colors, gray-dark);
+}
+
+.desktopSection {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xxs);
+}
+
+.sectionTitle {
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: map.get($colors, text-gray);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xxs);
+}
+
+.optionButton {
+  text-align: left;
+  padding: map.get($spacing, xxs) map.get($spacing, xs);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: map.get($colors, gray-medium);
+  background: transparent;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    border-color: map.get($colors, gray-light);
+    color: map.get($colors, gray-dark);
+  }
+}
+
+.active {
+  background-color: #fff;
+  border-color: map.get($colors, gray-light);
+  color: map.get($colors, gray-dark);
+  font-weight: 500;
+}
+
+.drawerRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+}
+
+.backdrop {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.drawerPanel {
+  width: min(88vw, 420px);
+  height: 100%;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid map.get($colors, gray-light);
+  box-shadow: 12px 0 24px rgba(0, 0, 0, 0.08);
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: map.get($spacing, xs);
+  border-bottom: 1px solid map.get($colors, gray-light);
+
+  h2 {
+    font-family: var(--font-comorant);
+    font-size: map.get($font-size, 36);
+    color: map.get($colors, gray-dark);
+  }
+}
+
+.closeButton {
+  font-size: 24px;
+  line-height: 1;
+  color: map.get($colors, gray-medium);
+}
+
+.drawerContent {
+  flex: 1;
+  overflow-y: auto;
+  padding: map.get($spacing, xs);
+}
+
+.drawerSection {
+  border-bottom: 1px solid map.get($colors, secondary);
+  padding: map.get($spacing, xs) 0;
+}
+
+.drawerSectionToggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-comorant);
+  font-size: map.get($font-size, 34);
+  color: map.get($colors, gray-dark);
+  text-align: left;
+}
+
+.chevron {
+  font-size: map.get($font-size, 20);
+}
+
+.drawerOptions {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xxs);
+  margin-top: map.get($spacing, xs);
+}
+
+.drawerFooter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: map.get($spacing, xxs);
+  padding: map.get($spacing, xs);
+  border-top: 1px solid map.get($colors, gray-light);
+  background-color: #fff;
+}
+
+.clearButton {
+  border: 1px solid map.get($colors, gray-light);
+  border-radius: 8px;
+  padding: map.get($spacing, xxs) map.get($spacing, xs);
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  text-transform: uppercase;
+  color: map.get($colors, text-gray);
+}
+
+.applyButton {
+  border-radius: 8px;
+  padding: map.get($spacing, xxs) map.get($spacing, xs);
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  text-transform: uppercase;
+  background-color: #eef6ff;
+  color: #0545b5;
+}

@@ -1,0 +1,131 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(232, 228, 217, 0.45), transparent 45%),
+    linear-gradient(180deg, #ffffff 0%, #f9f8f5 100%);
+}
+
+.main {
+  padding-bottom: map.get($spacing, xxl);
+  padding-top: map.get($spacing, xxs);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+  margin-top: map.get($spacing, s);
+  margin-bottom: map.get($spacing, s);
+  padding-inline: map.get($spacing, xs);
+
+  @include apply-breakpoint(lg) {
+    margin-top: map.get($spacing, l);
+    margin-bottom: map.get($spacing, m);
+    padding-inline: map.get($spacing, s);
+  }
+}
+
+.breadcrumb {
+  font-family: var(--font-montserrat);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: map.get($colors, text-gray);
+  font-size: map.get($font-size, 12);
+}
+
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: map.get($spacing, xs);
+  border-bottom: 1px solid map.get($colors, gray-light);
+  padding-bottom: map.get($spacing, xs);
+
+  @include apply-breakpoint(md) {
+    flex-direction: row;
+    align-items: baseline;
+  }
+}
+
+.title {
+  font-family: var(--font-comorant);
+  font-size: clamp(30px, 5.2vw, 48px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: map.get($colors, gray-dark);
+}
+
+.subtitle {
+  font-family: var(--font-montserrat);
+  color: map.get($colors, text-gray);
+  font-size: map.get($font-size, 14);
+}
+
+.productsSection {
+  margin-top: map.get($spacing, s);
+  padding-inline: map.get($spacing, xs);
+
+  @include apply-breakpoint(lg) {
+    margin-top: map.get($spacing, m);
+    padding-inline: map.get($spacing, s);
+  }
+}
+
+.catalogLayout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: map.get($spacing, s);
+
+  @include apply-breakpoint(lg) {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: map.get($spacing, s);
+  }
+}
+
+.sidebar {
+  @include apply-breakpoint(lg) {
+    position: sticky;
+    top: 120px;
+  }
+}
+
+.productsContent {
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: map.get($spacing, xs);
+
+  @include apply-breakpoint(md) {
+    grid-template-columns: repeat(auto-fit, minmax(235px, 235px));
+    gap: map.get($spacing, s);
+  }
+}
+
+.emptyState {
+  border: 1px solid map.get($colors, gray-light);
+  border-radius: 16px;
+  background-color: #fff;
+  padding: map.get($spacing, m);
+  text-align: center;
+  color: map.get($colors, gray-medium);
+
+  h2 {
+    font-family: var(--font-comorant);
+    font-size: map.get($font-size, 28);
+    margin-bottom: map.get($spacing, xxs);
+  }
+
+  p {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 14);
+  }
+}

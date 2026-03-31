@@ -1,0 +1,202 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.hero {
+  width: 100%;
+  background-color: map.get($colors, primary);
+}
+
+.embla {
+  position: relative;
+
+  // Quando o mouse entra no carrossel, mostra as setas
+  &:hover {
+    .arrow {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+.emblaViewport {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.emblaContainer {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  touch-action: pan-y; // Melhora o scroll vertical no mobile
+}
+
+.emblaSlide {
+  flex: 0 0 100%;
+  min-width: 0;
+  position: relative;
+}
+
+.heroItem {
+  position: relative;
+  width: 100%;
+}
+
+.heroImages {
+  display: flex;
+  width: 100%;
+}
+
+.heroImageWrap {
+  position: relative;
+  width: 100%;
+  height: auto;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.heroImage {
+  object-fit: cover;
+  width: 100%;
+  max-width: 1500px;
+  height: auto;
+  max-height: 600px;
+  display: block;
+
+  &.mobile {
+    @include apply-breakpoint(sm) {
+      display: none;
+    }
+  }
+
+  &.desktop {
+    &[data-has-mobile='true'] {
+      display: none;
+    }
+
+    @include apply-breakpoint(sm) {
+      &[data-has-mobile='true'] {
+        display: block;
+      }
+    }
+  }
+}
+
+// --- Estilização das Setas ---
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: rgba(0, 0, 0, 0.3); // Fundo semi-transparente
+  color: map.get($colors, white);
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+
+  // Efeito de Esconder/Mostrar
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, background-color 0.2s ease;
+
+  &.left {
+    left: 20px;
+  }
+
+  &.right {
+    right: 20px;
+  }
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
+  &:disabled {
+    opacity: 0 !important; // Some se não houver mais para onde scrollar
+    cursor: not-allowed;
+  }
+
+  // Acessibilidade: Mostra se o usuário usar o Tab
+  &:focus-visible {
+    opacity: 1;
+    outline: 2px solid map.get($colors, white);
+  }
+}
+
+// --- Estilização dos Pontos (Dots) ---
+.controlsDots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+
+  padding: map.get($spacing, xxs);
+  border-radius: 8px;
+
+  button {
+    width: 40px;
+    height: 4px;
+    border-radius: 8px;
+
+    background: map.get($colors, gray-transparent);
+    cursor: pointer;
+
+    padding: 0;
+
+    &[aria-current='true'] {
+      background: map.get($colors, white);
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+// --- Mobile Adjustments ---
+@media (max-width: 768px) {
+  .arrow {
+    // No mobile, hover não existe bem, então costuma-se deixar visível
+    // ou remover se o swipe for intuitivo. Aqui deixaremos visíveis:
+    opacity: 1;
+    pointer-events: auto;
+    width: 36px;
+    height: 36px;
+
+    &.left {
+      left: 10px;
+    }
+    &.right {
+      right: 10px;
+    }
+  }
+
+  .heroImage {
+    min-height: 400px;
+  }
+}

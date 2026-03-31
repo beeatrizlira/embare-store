@@ -1,0 +1,61 @@
+$breakpoints: (
+  //mobile
+  xs: 0,
+  //tablet
+  sm: 576px,
+  md: 768px,
+  //tablet landscape
+  lg: 992px,
+  //desktop
+  xl: 1200px,
+  xxl: 1360px
+);
+
+$colors: (
+  primary: #f5f5f3,
+  secondary: #f0f0ee,
+  white: #ffffff,
+  dark: #161616,
+  text-gray: #7e7e7e,
+  gray-light: #d7d3d3,
+  gray-transparent: #4c4c4c57,
+  gray-dark: #1c1c1c,
+  gray-medium: #404040,
+);
+
+$spacing: (
+  xxxs: 4px,
+  xxs: 8px,
+  xs: 16px,
+  s: 24px,
+  m: 32px,
+  l: 48px,
+  xl: 56px,
+  xxl: 64px,
+  xxxl: 104px,
+);
+
+$font-size: (
+  12: 12px,
+  14: 14px,
+  16: 16px,
+  18: 18px,
+  20: 20px,
+  22: 22px,
+  24: 24px,
+  28: 28px,
+  30: 30px,
+  32: 32px,
+  34: 34px,
+  36: 36px,
+  38: 38px,
+  40: 40px,
+  42: 42px,
+  48: 48px,
+  50: 50px,
+  52: 52px,
+  54: 54px,
+  56: 56px,
+  60: 60px,
+  80: 80px,
+);

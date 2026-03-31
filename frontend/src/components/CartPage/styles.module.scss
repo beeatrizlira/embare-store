@@ -1,0 +1,319 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.section {
+  padding: map.get($spacing, m) map.get($spacing, xs) map.get($spacing, xxl);
+
+  @include apply-breakpoint(lg) {
+    padding: map.get($spacing, xl) map.get($spacing, s) map.get($spacing, xxl);
+  }
+}
+
+.loading {
+  font-family: var(--font-montserrat);
+  color: map.get($colors, text-gray);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: map.get($spacing, xs);
+  margin-bottom: map.get($spacing, s);
+  border-bottom: 1px solid #ece5d9;
+  padding-bottom: map.get($spacing, xs);
+
+  h1 {
+    font-family: var(--font-comorant);
+    font-size: clamp(34px, 7vw, 54px);
+    text-transform: uppercase;
+    color: #1f1a13;
+  }
+
+  button {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 13);
+    color: #7e7362;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: map.get($spacing, s);
+
+  @include apply-breakpoint(lg) {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: map.get($spacing, xs);
+  border: 1px solid #e8e0d3;
+  border-radius: 14px;
+  background: #fff;
+  padding: map.get($spacing, xs);
+
+  @include apply-breakpoint(md) {
+    grid-template-columns: 110px minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.cover {
+  width: 86px;
+  height: 86px;
+  border-radius: 10px;
+  border: 1px solid #ece6da;
+  overflow: hidden;
+  background: #fff;
+
+  @include apply-breakpoint(md) {
+    width: 110px;
+    height: 110px;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.coverPlaceholder {
+  width: 100%;
+  height: 100%;
+  background: #f4f0e8;
+}
+
+.itemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  h2 {
+    font-family: var(--font-comorant);
+    font-size: map.get($font-size, 28);
+    line-height: 0.95;
+    color: #251f18;
+  }
+}
+
+.variant {
+  font-family: var(--font-montserrat);
+  color: map.get($colors, text-gray);
+  font-size: map.get($font-size, 12);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+
+.unitPrice {
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  color: map.get($colors, gray-medium);
+}
+
+.controls {
+  margin-top: map.get($spacing, xs);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: map.get($spacing, xs);
+  grid-column: 1 / -1;
+
+  @include apply-breakpoint(md) {
+    margin-top: 0;
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+  }
+}
+
+.quantity {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #ddd5c9;
+  border-radius: 999px;
+  overflow: hidden;
+
+  button {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+    color: #4b3a26;
+    background: #fffdfa;
+  }
+
+  span {
+    width: 34px;
+    text-align: center;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 13);
+  }
+}
+
+.lineTotal {
+  font-family: var(--font-montserrat);
+  font-weight: 700;
+  color: #20180f;
+}
+
+.remove {
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 12);
+  text-transform: uppercase;
+  color: #9a8770;
+}
+
+.summary {
+  border: 1px solid #e5dccd;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff 0%, #fbf8f1 100%);
+  padding: map.get($spacing, xs);
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+
+  @include apply-breakpoint(lg) {
+    position: sticky;
+    top: 130px;
+  }
+
+  h2 {
+    font-family: var(--font-comorant);
+    font-size: map.get($font-size, 32);
+    text-transform: uppercase;
+    color: #1f1a13;
+  }
+
+  p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-montserrat);
+    color: map.get($colors, gray-medium);
+    font-size: map.get($font-size, 14);
+
+    strong {
+      color: #1f1a13;
+      font-weight: 700;
+    }
+  }
+}
+
+.checkout {
+  width: 100%;
+  border-radius: 10px;
+  padding: map.get($spacing, xs) map.get($spacing, s);
+  border: 1px solid #4a3828;
+  background: linear-gradient(180deg, #3a2b1f 0%, #2f2319 100%);
+  color: #f6efe6;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+}
+
+.emailField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  span {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 12);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b5e4d;
+  }
+
+  input {
+    width: 100%;
+    border: 1px solid #d7ccb8;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #fffcf8;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 14);
+    color: #2b2219;
+
+    &:focus {
+      outline: none;
+      border-color: #9f8a6f;
+      box-shadow: 0 0 0 3px rgba(159, 138, 111, 0.15);
+    }
+  }
+}
+
+.summary .checkoutError {
+  display: block;
+  border: 1px solid #ecc8c1;
+  border-radius: 10px;
+  background: #fff3f1;
+  padding: 10px 12px;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 12);
+  line-height: 1.5;
+  color: #9b3d31;
+}
+
+.summary small {
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 12);
+  line-height: 1.5;
+  color: map.get($colors, text-gray);
+}
+
+.emptyState {
+  border: 1px solid #e8dfd2;
+  border-radius: 16px;
+  padding: map.get($spacing, m);
+  text-align: center;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+
+  h1 {
+    font-family: var(--font-comorant);
+    font-size: map.get($font-size, 36);
+    text-transform: uppercase;
+    color: #201810;
+  }
+
+  p {
+    font-family: var(--font-montserrat);
+    color: map.get($colors, gray-medium);
+  }
+}
+
+.ctaLink {
+  align-self: center;
+  border: 1px solid #d5c8b0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-family: var(--font-montserrat);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #3f3222;
+}

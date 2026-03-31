@@ -1,0 +1,23 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 16px;
+  gap: 16px;
+  row-gap: 32px;
+  box-sizing: border-box;
+
+  background-color: white;
+
+  @include apply-breakpoint(md) {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 32px 64px;
+  }
+
+  @include apply-breakpoint(lg) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

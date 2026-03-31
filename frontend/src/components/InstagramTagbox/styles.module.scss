@@ -1,0 +1,32 @@
+@use 'sass:map';
+@use '@/styles/tokens.scss' as tokens;
+@use '@/styles/mixins.scss' as *;
+
+.section {
+  padding: 64px 0;
+
+  background: #fff;
+
+}
+
+.title {
+  text-align: center;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  margin-bottom: 48px;
+}
+
+/* 🔴 O SEGREDO ESTÁ AQUI */
+.iframe {
+  display: block;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  height: 580px; // 👈 ALTURA REAL
+  border: none;
+
+  @include apply-breakpoint(lg) {
+    max-height: 320px;
+  }
+}

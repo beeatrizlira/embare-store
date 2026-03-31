@@ -1,0 +1,62 @@
+{
+  "kind": "collectionType",
+  "collectionName": "produtos_variantes",
+  "info": {
+    "singularName": "produto-variante",
+    "pluralName": "produtos-variantes",
+    "displayName": "Produtos > Variantes"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "slug": {
+      "type": "string",
+      "unique": true
+    },
+    "produto": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::produto.produto",
+      "inversedBy": "produto_variantes"
+    },
+    "stock": {
+      "type": "integer"
+    },
+    "images": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": ["images", "files"]
+    },
+    "price": {
+      "type": "decimal"
+    },
+    "salePrice": {
+      "type": "decimal"
+    },
+    "cor": {
+      "type": "enumeration",
+      "enum": ["dourado", "prata"]
+    },
+    "tamanho": {
+      "type": "enumeration",
+      "enum": [
+        "t-13",
+        "t-14",
+        "t-15",
+        "t-16",
+        "t-17",
+        "t-18",
+        "t-19",
+        "t-20",
+        "t-21",
+        "t-22",
+        "t-23",
+        "t-24",
+        "t-25",
+        "t-26"
+      ]
+    }
+  }
+}

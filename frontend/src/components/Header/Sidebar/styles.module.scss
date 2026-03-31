@@ -1,0 +1,74 @@
+@use '@/styles/mixins.scss' as *;
+@use '@/styles/tokens.scss' as *;
+@use 'sass:map';
+
+.sidebar {
+  @include apply-breakpoint(lg) {
+    display: none;
+  }
+
+  .sidebarContent {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: map.get($colors, white);
+    z-index: 1000;
+
+    .sidebarHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: map.get($spacing, xs) map.get($spacing, s);
+    }
+
+    .sidebarSearch {
+      padding: map.get($spacing, xs) map.get($spacing, s);
+      border-bottom: 1px solid map.get($colors, secondary);
+      border-top: 1px solid map.get($colors, secondary);
+    }
+    .sidebarCategories {
+      padding: map.get($spacing, m) map.get($spacing, s);
+      padding-bottom: map.get($spacing, xs);
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: map.get($spacing, m);
+      li {
+        font-size: map.get($font-size, 16);
+        text-transform: uppercase;
+        font-family: var(--font-comorant);
+        font-weight: 500;
+        color: map.get($colors, gray-dark);
+
+        a {
+          font-family: var(--font-comorant) !important;
+          color: map.get($colors, gray-dark);
+        }
+      }
+    }
+    .footerLinks {
+      padding: 0 map.get($spacing, s);
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: map.get($spacing, m);
+      ul {
+        display: flex;
+        flex-direction: column;
+        gap: map.get($spacing, m);
+        padding-top: map.get($spacing, xs);
+        border-top: 1px solid map.get($colors, secondary);
+
+        li {
+          font-size: map.get($font-size, 16);
+          text-transform: uppercase;
+          a {
+            color: map.get($colors, text-gray);
+          }
+        }
+      }
+    }
+  }
+}

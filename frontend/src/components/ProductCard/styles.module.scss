@@ -1,0 +1,90 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.container {
+  width: 100%;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background-color: white;
+  border: 1px solid map.get($colors, gray-light);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.data {
+  padding: 18px;
+  height: 100%;
+  border-radius: 0 0 14px 14px;
+  display: flex;
+  gap: map.get($spacing, xxs);
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: white;
+}
+
+.link {
+  display: contents;
+  color: map.get($colors, gray-dark);
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.currentPrice {
+  font-size: map.get($font-size, 14);
+}
+
+.price {
+  display: flex;
+  align-items: center;
+  gap: map.get($spacing, xxs);
+  font-family: var(--font-montserrat);
+}
+
+.oldPrice {
+  color: map.get($colors, text-gray);
+  font-size: map.get($font-size, 12);
+  text-decoration: line-through;
+}
+
+.coverContainer {
+  background: linear-gradient(180deg, #ffffff 0%, #f3f0e8 100%);
+
+  .cover {
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    border-radius: 14px 14px 0 0;
+    display: block;
+    max-height: 230px;
+    box-sizing: border-box;
+    object-fit: contain;
+    padding: 6px;
+
+    @include apply-breakpoint(md) {
+      max-height: 260px;
+    }
+
+    @include apply-breakpoint(md) {
+      max-height: 350px;
+    }
+  }
+}
+
+.name {
+  font-size: 16px;
+  text-align: left;
+  font-family: var(--font-comorant);
+  line-height: 1.2;
+}

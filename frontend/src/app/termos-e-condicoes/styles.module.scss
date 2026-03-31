@@ -1,0 +1,14 @@
+@use '@/styles/tokens.scss' as *;
+@use 'sass:map';
+
+.page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(232, 228, 217, 0.45), transparent 45%),
+    linear-gradient(180deg, #ffffff 0%, #f9f8f5 100%);
+}
+
+.main {
+  padding-top: map.get($spacing, xxs);
+  padding-bottom: map.get($spacing, xxl);
+}

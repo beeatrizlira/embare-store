@@ -1,0 +1,14 @@
+@use '@/styles/tokens' as *;
+@use 'sass:map';
+@use 'sass:math';
+
+@mixin apply-breakpoint($breakpoint) {
+  @if map.has-key($breakpoints, $breakpoint) {
+    $value: map.get($breakpoints, $breakpoint);
+    @media (min-width: $value) {
+      @content;
+    }
+  } @else {
+    @warn "Breakpoints '#{$breakpoint}' não definido.";
+  }
+}

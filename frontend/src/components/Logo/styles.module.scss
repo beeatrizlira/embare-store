@@ -1,0 +1,25 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+.logo {
+  font-size: map.get($font-size, 28);
+  grid-column: 2;
+  font-family: var(--font-bodoni-moda);
+  color: map.get($colors, gray-dark);
+
+  @include apply-breakpoint(lg) {
+    font-size: map.get($font-size, 32);
+  }
+}
+
+.logoLink {
+  display: flex;
+  gap: map.get($spacing, xs);
+  color: inherit;
+
+  &:visited,
+  &:active,
+  &:hover {
+    color: inherit;
+  }
+}

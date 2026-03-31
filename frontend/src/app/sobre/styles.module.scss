@@ -1,0 +1,136 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(236, 230, 217, 0.6), transparent 38%),
+    linear-gradient(180deg, #f6f4ef 0%, #f3f1eb 100%);
+}
+
+
+
+.aboutSection {
+  margin-top: 0;
+  padding-inline: map.get($spacing, xs);
+
+  @include apply-breakpoint(lg) {
+    margin-top: 0;
+    padding-inline: map.get($spacing, s);
+  }
+}
+
+.layout {
+  border: 1px solid #ddd6c7;
+  background: #eceadd;
+  display: grid;
+  grid-template-columns: 1fr;
+
+  @include apply-breakpoint(lg) {
+    min-height: 760px;
+  }
+}
+
+.withCover {
+  @include apply-breakpoint(lg) {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+}
+
+.noCover {
+  grid-template-columns: 1fr;
+}
+
+.mediaColumn {
+  display: grid;
+  grid-template-rows: 1fr 180px;
+  min-height: 460px;
+
+  @include apply-breakpoint(lg) {
+    min-height: 760px;
+    display: flex;
+  }
+}
+
+.cover {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.coverImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mediaFoot {
+  position: relative;
+  background:
+    radial-gradient(circle at 35% 10%, rgba(255, 255, 255, 0.72), transparent 56%),
+    linear-gradient(180deg, #e9e6dc 0%, #e5e1d6 100%);
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 999px;
+    right: 14%;
+    top: -22%;
+    background:
+      radial-gradient(circle at 30% 25%, #fff8eb 0%, #ead9b7 45%, #c9a874 100%);
+    box-shadow: 0 12px 26px rgba(124, 96, 56, 0.25);
+  }
+}
+
+.contentCard {
+  padding: map.get($spacing, s) map.get($spacing, xs);
+  background: #eceadd;
+  border-top: 1px solid #ddd6c7;
+
+  @include apply-breakpoint(md) {
+    padding: map.get($spacing, s) map.get($spacing, s);
+  }
+
+  @include apply-breakpoint(lg) {
+    border-top: 0;
+    border-left: 1px solid #ddd6c7;
+    padding: map.get($spacing, l) map.get($spacing, l) map.get($spacing, m);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+.title {
+  font-family: var(--font-comorant);
+  font-size: clamp(46px, 6vw, 70px);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  color: #14100b;
+  max-width: 580px;
+  margin-bottom: map.get($spacing, s);
+}
+
+.emptyState {
+  text-align: left;
+  padding: map.get($spacing, xxs) 0;
+
+  h2 {
+    font-family: var(--font-montserrat);
+    font-weight: 700;
+    font-size: map.get($font-size, 22);
+    color: #1f1a13;
+    margin-bottom: map.get($spacing, xxs);
+  }
+
+  p {
+    font-family: var(--font-montserrat);
+    color: #51473b;
+    font-size: map.get($font-size, 14);
+    line-height: 1.6;
+  }
+}

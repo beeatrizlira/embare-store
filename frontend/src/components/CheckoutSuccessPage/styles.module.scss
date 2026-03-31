@@ -1,0 +1,187 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.section {
+  min-height: 64vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: map.get($spacing, s) map.get($spacing, xs);
+
+  @include apply-breakpoint(lg) {
+    padding: map.get($spacing, l) map.get($spacing, s);
+  }
+}
+
+.wrapper {
+  width: min(100%, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+}
+
+.breadcrumb {
+  font-family: var(--font-montserrat);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: map.get($colors, text-gray);
+  font-size: map.get($font-size, 12);
+}
+
+.card {
+  border-radius: 18px;
+  border: 1px solid #e7dfd2;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(35, 27, 19, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: map.get($spacing, xs);
+  padding: map.get($spacing, m) map.get($spacing, xs);
+  text-align: center;
+
+  @include apply-breakpoint(md) {
+    padding: map.get($spacing, l) map.get($spacing, l);
+  }
+
+  h1 {
+    font-family: var(--font-comorant);
+    font-size: clamp(34px, 5.6vw, 52px);
+    line-height: 0.95;
+    text-transform: uppercase;
+    color: #1f1a13;
+    max-width: 540px;
+  }
+}
+
+.successBadge {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  border: 1px solid #d8ccbb;
+  background: linear-gradient(180deg, #faf4eb 0%, #f3e7d4 100%);
+  display: grid;
+  place-items: center;
+
+  span {
+    width: 20px;
+    height: 11px;
+    border-left: 3px solid #6a563f;
+    border-bottom: 3px solid #6a563f;
+    transform: rotate(-45deg) translateY(-1px);
+  }
+}
+
+.eyebrow {
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 12);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7f6d58;
+}
+
+.description {
+  max-width: 500px;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  line-height: 1.65;
+  color: #5c4f3f;
+}
+
+.nextSteps {
+  width: min(100%, 520px);
+  border-top: 1px solid #eee6db;
+  border-bottom: 1px solid #eee6db;
+  padding: map.get($spacing, xs) 0;
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xxs);
+
+  p {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 13);
+    color: map.get($colors, gray-medium);
+    line-height: 1.5;
+  }
+}
+
+.actions {
+  width: min(100%, 430px);
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xxs);
+  margin-top: map.get($spacing, xxs);
+
+  @include apply-breakpoint(md) {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+.primaryAction,
+.secondaryAction {
+  width: 100%;
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 13);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.primaryAction {
+  border: 1px solid #443525;
+  background: #35281d;
+  color: #fff8ef;
+
+  &:visited,
+  &:active,
+  &:focus,
+  &:focus-visible,
+  &:hover {
+    color: #fff8ef;
+  }
+
+  &:hover {
+    background: #2f2319;
+  }
+}
+
+.secondaryAction {
+  border: 1px solid #d8cdbb;
+  background: #fff;
+  color: #4e3f2f;
+
+  &:visited,
+  &:active,
+  &:focus,
+  &:focus-visible,
+  &:hover {
+    color: #4e3f2f;
+  }
+
+  &:hover {
+    background: #faf7f2;
+  }
+}
+
+.supportText {
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 12);
+  color: map.get($colors, text-gray);
+  line-height: 1.6;
+
+  a {
+    color: #5a4a38;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}

@@ -1,0 +1,102 @@
+@use 'sass:map';
+@use '@/styles/tokens.scss' as tokens;
+@use '@/styles/mixins.scss' as *;
+
+.footer {
+  border-top: 1px solid map.get(tokens.$colors, secondary);
+  background-color: map.get(tokens.$colors, white);
+  font-family: var(--font-comorant);
+}
+
+.container {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: map.get(tokens.$spacing, l);
+  padding: map.get(tokens.$spacing, l) map.get(tokens.$spacing, s);
+
+  @include apply-breakpoint(lg) {
+    grid-template-columns: repeat(3, 1fr);
+    padding: map.get(tokens.$spacing, xl);
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: map.get(tokens.$spacing, xs);
+
+  h4 {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: map.get(tokens.$spacing, xs);
+  }
+
+  a {
+    font-size: 14px;
+    color: map.get(tokens.$colors, gray-medium);
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.phone {
+  font-size: 14px;
+  color: map.get(tokens.$colors, gray-dark);
+}
+
+.payments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: map.get(tokens.$spacing, xs);
+
+  svg {
+    font-size: 32px;
+  }
+}
+
+.bottom {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  border-top: 1px solid map.get(tokens.$colors, secondary);
+  padding: map.get(tokens.$spacing, s);
+  display: flex;
+  flex-direction: column;
+  gap: map.get(tokens.$spacing, xs);
+  align-items: center;
+  text-align: center;
+
+  @include apply-breakpoint(lg) {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: map.get(tokens.$spacing, s) map.get(tokens.$spacing, xl);
+  }
+}
+
+.social {
+  display: flex;
+  gap: map.get(tokens.$spacing, s);
+
+  a {
+    color: map.get(tokens.$colors, gray-dark);
+
+    svg {
+      font-size: 20px;
+    }
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}
+
+.copy {
+  font-size: 12px;
+  color: map.get(tokens.$colors, gray-medium);
+}

@@ -1,0 +1,18 @@
+{
+  "collectionName": "components_filters_category_filters",
+  "info": {
+    "displayName": "Filtro por Categoria"
+  },
+  "attributes": {
+    "categories": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::categoria.categoria"
+    },
+    "subcategories": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::subcategoria.subcategoria"
+    }
+  }
+}
