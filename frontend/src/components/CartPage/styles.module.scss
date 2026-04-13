@@ -199,19 +199,19 @@
     text-transform: uppercase;
     color: #1f1a13;
   }
+}
 
-  p {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: var(--font-montserrat);
-    color: map.get($colors, gray-medium);
-    font-size: map.get($font-size, 14);
+.summaryLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-montserrat);
+  color: map.get($colors, gray-medium);
+  font-size: map.get($font-size, 14);
 
-    strong {
-      color: #1f1a13;
-      font-weight: 700;
-    }
+  strong {
+    color: #1f1a13;
+    font-weight: 700;
   }
 }
 
@@ -277,7 +277,7 @@
   color: #9b3d31;
 }
 
-.summary small {
+.summaryNote {
   font-family: var(--font-montserrat);
   font-size: map.get($font-size, 12);
   line-height: 1.5;

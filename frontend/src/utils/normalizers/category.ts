@@ -78,7 +78,7 @@ export function normalizeCategories(raw: unknown): SearchCategoryOption[] {
 
       if (!id || !name) return null;
 
-      return {
+      const normalized: SearchCategoryOption = {
         id,
         name,
         slug: getText(category.slug) ?? getText(attributes?.slug),
@@ -86,6 +86,8 @@ export function normalizeCategories(raw: unknown): SearchCategoryOption[] {
           category.subcategorias ?? attributes?.subcategorias,
         ),
       };
+
+      return normalized;
     })
     .filter((item): item is SearchCategoryOption => Boolean(item));
 }

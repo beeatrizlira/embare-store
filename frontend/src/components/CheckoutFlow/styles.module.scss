@@ -1,0 +1,197 @@
+@use '@/styles/tokens.scss' as *;
+@use 'sass:map';
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+  border: 1px solid #eadfce;
+  border-radius: 16px;
+  background: #fffdfa;
+  padding: 16px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: map.get($spacing, xs);
+
+  button {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 12);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #7b684e;
+  }
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  span {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #f3e8d9;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 12);
+    font-weight: 700;
+    color: #5a4631;
+  }
+
+  strong {
+    display: block;
+    font-family: var(--font-comorant);
+    font-size: map.get($font-size, 30);
+    line-height: 1;
+    color: #21170f;
+    text-transform: uppercase;
+  }
+
+  small {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 12);
+    line-height: 1.5;
+    color: #786754;
+  }
+}
+
+.locked,
+.inlineHint,
+.footerNote {
+  margin: 0;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 12);
+  line-height: 1.6;
+  color: #726351;
+}
+
+.summaryGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.summaryItem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: map.get($spacing, xs);
+  padding-bottom: 10px;
+  border-bottom: 1px solid #efe6da;
+
+  &:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  dt,
+  dd {
+    margin: 0;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 13);
+    line-height: 1.5;
+  }
+
+  dt {
+    color: #7a6a59;
+  }
+
+  dd {
+    text-align: right;
+    color: #2a1f16;
+    font-weight: 600;
+  }
+}
+
+.pricing {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid #e8dcc8;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff 0%, #fdf8f1 100%);
+  padding: 14px;
+}
+
+.pricingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: map.get($spacing, xs);
+
+  span,
+  strong {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 13);
+  }
+
+  span {
+    color: #75634d;
+  }
+
+  strong {
+    color: #24180f;
+  }
+}
+
+.totalRow {
+  padding-top: 10px;
+  border-top: 1px solid #efe3d1;
+
+  span,
+  strong {
+    font-size: map.get($font-size, 14);
+    font-weight: 700;
+  }
+}
+
+.inlineError {
+  margin: 0;
+  border: 1px solid #ecc8c1;
+  border-radius: 10px;
+  background: #fff3f1;
+  padding: 10px 12px;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 12);
+  line-height: 1.5;
+  color: #9b3d31;
+}
+
+.checkoutButton {
+  width: 100%;
+  border-radius: 10px;
+  padding: 14px 18px;
+  border: 1px solid #4a3828;
+  background: linear-gradient(180deg, #3a2b1f 0%, #2f2319 100%);
+  color: #f6efe6;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+}

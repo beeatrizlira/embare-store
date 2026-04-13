@@ -7,10 +7,38 @@ interface CheckoutItemInput {
   quantity: number;
 }
 
+interface ShippingInput {
+  service_id: number;
+  service: string;
+  carrier: string;
+  price: number;
+  deadline: number;
+}
+
+interface AddressInput {
+  zipcode: string;
+  street: string;
+  number: string;
+  complement?: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+}
+
+interface CustomerInput {
+  name: string;
+  cpf: string;
+  phone: string;
+  email: string;
+}
+
 interface CreateCheckoutSessionInput {
   customerEmail: string;
   items: CheckoutItemInput[];
   currency?: string;
+  shipping?: ShippingInput;
+  address?: AddressInput;
+  customer?: CustomerInput;
 }
 
 interface CheckoutSessionData {
@@ -51,6 +79,29 @@ export async function createCheckoutSession(
       customerEmail: input.customerEmail,
       items: input.items,
       currency: input.currency ?? 'BRL',
+      ...(input.shipping && {
+        shipping_service_id: input.shipping.service_id,
+        shipping_service: input.shipping.service,
+        shipping_carrier: input.shipping.carrier,
+        shipping_price: input.shipping.price,
+        shipping_deadline: input.shipping.deadline,
+      }),
+      ...(input.address &&
+        input.customer && {
+          recipient_address: {
+            zipcode: input.address.zipcode,
+            street: input.address.street,
+            number: input.address.number,
+            complement: input.address.complement,
+            neighborhood: input.address.neighborhood,
+            city: input.address.city,
+            state: input.address.state,
+            name: input.customer.name,
+            cpf: input.customer.cpf,
+            phone: input.customer.phone,
+            email: input.customer.email,
+          },
+        }),
     }),
   });
 

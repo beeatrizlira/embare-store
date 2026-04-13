@@ -4,6 +4,7 @@
 
 import { factories } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
+import { addToCart, generateLabel } from '../../services/melhorEnvio';
 
 const { ApplicationError } = errors;
 
@@ -889,7 +890,18 @@ export default factories.createCoreService(
         discountTotal = roundCurrency(toNumber(couponValidation.discountAmount));
       }
 
-      const shippingTotal = roundCurrency(Math.max(toNumber(input.shippingTotal ?? 0), 0));
+      // Campos de frete do Melhor Envio enviados pelo frontend
+      const shippingService = normalizeText(input.shipping_service);
+      const shippingCarrier = normalizeText(input.shipping_carrier);
+      const shippingServiceId = toInteger(input.shipping_service_id);
+      const shippingPrice = roundCurrency(Math.max(toNumber(input.shipping_price ?? 0), 0));
+      const shippingDeadline = toInteger(input.shipping_deadline);
+      const recipientAddress = (input.recipient_address ?? null) as Record<string, unknown> | null;
+
+      // Prefere shipping_price (Melhor Envio); mantém shippingTotal para retrocompatibilidade
+      const shippingTotal = shippingPrice > 0
+        ? shippingPrice
+        : roundCurrency(Math.max(toNumber(input.shippingTotal ?? 0), 0));
       const total = roundCurrency(Math.max(subtotal - discountTotal + shippingTotal, 0));
 
       if (total <= 0) {
@@ -942,6 +954,11 @@ export default factories.createCoreService(
       if (input.metadata !== undefined) {
         pedidoData.metadata = input.metadata;
       }
+      if (shippingService) pedidoData.shipping_service = shippingService;
+      if (shippingCarrier) pedidoData.shipping_carrier = shippingCarrier;
+      if (shippingPrice > 0) pedidoData.shipping_price = shippingPrice;
+      if (shippingDeadline !== null) pedidoData.shipping_deadline = shippingDeadline;
+      if (recipientAddress !== null) pedidoData.recipient_address = recipientAddress;
 
       let pedido: any;
 
@@ -992,11 +1009,15 @@ export default factories.createCoreService(
       });
 
       if (shippingCents > 0) {
+        const freteLabel =
+          shippingCarrier && shippingService
+            ? `Frete — ${shippingCarrier} ${shippingService}`
+            : 'Frete';
         stripeLineItems.push({
           quantity: 1,
           price_data: {
             currency: currency.toLowerCase(),
-            product_data: { name: 'Frete' },
+            product_data: { name: freteLabel },
             unit_amount: shippingCents,
           },
         });
@@ -1021,6 +1042,22 @@ export default factories.createCoreService(
       if (orderDocumentId) metadata.orderDocumentId = orderDocumentId;
       if (clienteId) metadata.clienteId = String(clienteId);
       if (user?.id) metadata.userId = String(user.id);
+
+      // Frete e destinatário — necessários para gerar etiqueta no webhook
+      if (shippingServiceId !== null) metadata.shipping_service_id = String(shippingServiceId);
+      if (recipientAddress) {
+        if (recipientAddress.name) metadata.recipient_name = String(recipientAddress.name);
+        if (recipientAddress.cpf) metadata.recipient_cpf = String(recipientAddress.cpf);
+        if (recipientAddress.phone) metadata.recipient_phone = String(recipientAddress.phone);
+        if (recipientAddress.email) metadata.recipient_email = String(recipientAddress.email);
+        if (recipientAddress.zipcode) metadata.recipient_zipcode = String(recipientAddress.zipcode);
+        if (recipientAddress.street) metadata.recipient_street = String(recipientAddress.street);
+        if (recipientAddress.number) metadata.recipient_number = String(recipientAddress.number);
+        if (recipientAddress.complement) metadata.recipient_complement = String(recipientAddress.complement);
+        if (recipientAddress.neighborhood) metadata.recipient_neighborhood = String(recipientAddress.neighborhood);
+        if (recipientAddress.city) metadata.recipient_city = String(recipientAddress.city);
+        if (recipientAddress.state) metadata.recipient_state = String(recipientAddress.state);
+      }
 
       let session: any;
 
@@ -1289,6 +1326,96 @@ export default factories.createCoreService(
                 : object.customer?.id ?? null,
             stripePaymentMethod: paymentMethodTypes[0] ?? null,
           });
+
+          // Melhor Envio — gera etiqueta após confirmação de pagamento.
+          // Erros são logados mas NÃO relançados para não falhar o webhook.
+          if (result.updated) {
+            try {
+              const meta = metadata as Record<string, string>;
+              const serviceId = parseInt(meta.shipping_service_id ?? '', 10);
+              const pedidoId = toInteger((result as any).pedido?.id);
+
+              if (pedidoId && !isNaN(serviceId)) {
+                // Re-busca o pedido com itens para obter productIds e quantidades
+                const pedidoWithItems = (await strapi.db.query('api::pedido.pedido').findOne({
+                  where: { id: pedidoId },
+                  select: ['id'],
+                  populate: { items: true },
+                })) as { id: number; items?: Array<Record<string, unknown>> } | null;
+
+                if (pedidoWithItems?.items?.length) {
+                  // Busca os produtos para obter dimensões (salvas no Passo 1)
+                  const shippingProducts: Array<{
+                    id: number; weight: number; length: number;
+                    width: number; height: number; quantity: number; insurance_value: number;
+                  }> = [];
+
+                  for (const item of pedidoWithItems.items) {
+                    const productId = toInteger(item.productId);
+                    const qty = toInteger(item.quantity);
+                    if (!productId || !qty) continue;
+
+                    const product = (await strapi.db.query('api::produto.produto').findOne({
+                      where: { id: productId },
+                      select: ['id', 'weight', 'length', 'width', 'height', 'price', 'salePrice'],
+                    })) as Record<string, unknown> | null;
+
+                    if (!product?.weight || !product?.length || !product?.width || !product?.height) {
+                      throw new Error(`Produto ${productId} sem dimensões cadastradas.`);
+                    }
+
+                    shippingProducts.push({
+                      id: productId,
+                      weight: toNumber(product.weight),
+                      length: toNumber(product.length),
+                      width: toNumber(product.width),
+                      height: toNumber(product.height),
+                      quantity: qty,
+                      insurance_value: toNumber(product.salePrice ?? product.price),
+                    });
+                  }
+
+                  const toAddress = {
+                    name: meta.recipient_name ?? '',
+                    cpf: meta.recipient_cpf ?? '',
+                    email: meta.recipient_email ?? '',
+                    phone: meta.recipient_phone ?? '',
+                    zipcode: meta.recipient_zipcode ?? '',
+                    street: meta.recipient_street ?? '',
+                    number: meta.recipient_number ?? '',
+                    complement: meta.recipient_complement,
+                    neighborhood: meta.recipient_neighborhood ?? '',
+                    city: meta.recipient_city ?? '',
+                    state: meta.recipient_state ?? '',
+                  };
+
+                  const cartId = await addToCart({
+                    orderId: pedidoId,
+                    serviceId,
+                    toAddress,
+                    products: shippingProducts,
+                  });
+
+                  await strapi.db.query('api::pedido.pedido').update({
+                    where: { id: pedidoId },
+                    data: { melhor_envio_cart_id: cartId },
+                  });
+
+                  const labelUrl = await generateLabel(cartId);
+
+                  await strapi.db.query('api::pedido.pedido').update({
+                    where: { id: pedidoId },
+                    data: { melhor_envio_label_url: labelUrl },
+                  });
+
+                  strapi.log.info(`[melhorenvio] Etiqueta gerada para pedido ${pedidoId}: ${labelUrl}`);
+                }
+              }
+            } catch (meError) {
+              // Log sem relançar — falha no ME não deve invalidar o webhook do Stripe
+              strapi.log.error('[melhorenvio] Falha ao gerar etiqueta após pagamento:', meError);
+            }
+          }
 
           return { handled: true, ...result };
         }

@@ -1,0 +1,168 @@
+@use '@/styles/tokens.scss' as *;
+@use 'sass:map';
+
+@keyframes pulse {
+  0% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.55;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: map.get($spacing, xs);
+}
+
+.card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+  border: 1px solid #dfd2bd;
+  border-radius: 14px;
+  background: #fffdfa;
+  padding: 14px;
+  text-align: left;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: #bca27f;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(73, 51, 27, 0.08);
+  }
+}
+
+.cardSelected {
+  border-color: #4a3828;
+  box-shadow: 0 12px 28px rgba(73, 51, 27, 0.12);
+  background: linear-gradient(180deg, #fffaf2 0%, #fff 100%);
+}
+
+.cardTop,
+.cardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: map.get($spacing, xs);
+}
+
+.cardTop {
+  strong {
+    display: block;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 14);
+    color: #23180f;
+  }
+
+  span {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 12);
+    color: #7f6d56;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  em {
+    flex-shrink: 0;
+    border-radius: 999px;
+    padding: 6px 10px;
+    background: #f2e4cf;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 11);
+    font-style: normal;
+    font-weight: 700;
+    color: #58412a;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+}
+
+.cardBottom {
+  span {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 13);
+    color: #6f614f;
+  }
+
+  strong {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 15);
+    color: #20170f;
+  }
+}
+
+.feedback {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+  border: 1px solid #ead5cf;
+  border-radius: 14px;
+  background: #fff6f4;
+  padding: 14px;
+
+  p {
+    margin: 0;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 13);
+    line-height: 1.5;
+    color: #7a4137;
+  }
+
+  button {
+    align-self: flex-start;
+    border: 1px solid #d7b6ad;
+    border-radius: 999px;
+    padding: 9px 14px;
+    background: #fff;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 12);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #5c372f;
+  }
+}
+
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid #eee2d2;
+  border-radius: 14px;
+  background: #fffdfa;
+  padding: 14px;
+}
+
+.skeletonLine,
+.skeletonLineShort,
+.skeletonFooter {
+  display: block;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #efe6d7 0%, #f9f4eb 50%, #efe6d7 100%);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeletonLine {
+  width: 74%;
+  height: 16px;
+}
+
+.skeletonLineShort {
+  width: 44%;
+  height: 12px;
+}
+
+.skeletonFooter {
+  width: 58%;
+  height: 14px;
+}

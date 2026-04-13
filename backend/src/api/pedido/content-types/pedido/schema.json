@@ -115,6 +115,30 @@
       "repeatable": true,
       "component": "order.order-item",
       "required": true
+    },
+    "shipping_service": {
+      "type": "string"
+    },
+    "shipping_carrier": {
+      "type": "string"
+    },
+    "shipping_price": {
+      "type": "decimal"
+    },
+    "shipping_deadline": {
+      "type": "integer"
+    },
+    "shipping_tracking_code": {
+      "type": "string"
+    },
+    "melhor_envio_cart_id": {
+      "type": "string"
+    },
+    "melhor_envio_label_url": {
+      "type": "string"
+    },
+    "recipient_address": {
+      "type": "json"
     }
   }
 }

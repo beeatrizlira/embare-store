@@ -8,6 +8,12 @@ import { getStrapiMediaUrl } from '@/utils/strapiMedia';
 import { getCartCheckoutPayload, useCartStore, useCartTotals } from '@/store/cart';
 import { createCheckoutSession } from '@/services/Strapi/Checkout';
 import { formatVariantLabel } from '@/utils/variantLabel';
+import CheckoutFlow from '@/components/CheckoutFlow';
+import { onlyDigits } from '@/utils/checkoutMasks';
+import type {
+  CheckoutFlowSubmitData,
+  CheckoutOrderItem,
+} from '@/components/CheckoutFlow/types';
 
 function toCurrency(value: number): string {
   return new Intl.NumberFormat('pt-BR', {
@@ -18,6 +24,25 @@ function toCurrency(value: number): string {
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function buildShippingOrderItems(
+  items: Array<{
+    productId: number;
+    quantity: number;
+  }>,
+): CheckoutOrderItem[] {
+  const merged = new Map<number, number>();
+
+  for (const item of items) {
+    const currentQuantity = merged.get(item.productId) ?? 0;
+    merged.set(item.productId, currentQuantity + item.quantity);
+  }
+
+  return Array.from(merged.entries()).map(([productId, quantity]) => ({
+    productId,
+    quantity,
+  }));
 }
 
 export default function CartPage() {
@@ -32,7 +57,9 @@ export default function CartPage() {
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
 
-  async function handleCheckout() {
+  const shippingOrderItems = buildShippingOrderItems(items);
+
+  async function handleCheckout(flowData: CheckoutFlowSubmitData) {
     const normalizedEmail = customerEmail.trim().toLowerCase();
     if (!isValidEmail(normalizedEmail)) {
       setCheckoutError('Informe um e-mail valido para continuar.');
@@ -47,6 +74,28 @@ export default function CartPage() {
       const session = await createCheckoutSession({
         customerEmail: normalizedEmail,
         items: payloadItems,
+        shipping: {
+          service_id: flowData.shipping.id,
+          service: flowData.shipping.name,
+          carrier: flowData.shipping.carrier,
+          price: flowData.shipping.price,
+          deadline: flowData.shipping.deadline,
+        },
+        address: {
+          zipcode: onlyDigits(flowData.address.zipcode),
+          street: flowData.address.street.trim(),
+          number: flowData.address.number.trim(),
+          complement: flowData.address.complement?.trim(),
+          neighborhood: flowData.address.neighborhood.trim(),
+          city: flowData.address.city.trim(),
+          state: flowData.address.state.trim().toUpperCase(),
+        },
+        customer: {
+          name: flowData.customer.name.trim(),
+          cpf: onlyDigits(flowData.customer.cpf),
+          phone: onlyDigits(flowData.customer.phone),
+          email: normalizedEmail,
+        },
       });
 
       window.location.assign(session.checkoutUrl);
@@ -158,11 +207,11 @@ export default function CartPage() {
 
         <aside className={styles.summary}>
           <h2>Resumo</h2>
-          <p>
+          <p className={styles.summaryLine}>
             <span>Itens</span>
             <strong>{totalItems}</strong>
           </p>
-          <p>
+          <p className={styles.summaryLine}>
             <span>Subtotal</span>
             <strong>{toCurrency(subtotal)}</strong>
           </p>
@@ -185,22 +234,16 @@ export default function CartPage() {
             />
           </label>
 
-          {checkoutError ? (
-            <p className={styles.checkoutError} role="alert">
-              {checkoutError}
-            </p>
-          ) : null}
+          <CheckoutFlow
+            customerEmail={customerEmail}
+            subtotal={subtotal}
+            orderItems={shippingOrderItems}
+            isStartingCheckout={isStartingCheckout}
+            checkoutError={checkoutError}
+            onCheckout={handleCheckout}
+          />
 
-          <button
-            type="button"
-            className={styles.checkout}
-            onClick={handleCheckout}
-            disabled={isStartingCheckout}
-          >
-            {isStartingCheckout ? 'Redirecionando...' : 'Ir para pagamento seguro'}
-          </button>
-
-          <small>
+          <small className={styles.summaryNote}>
             Voce sera redirecionado para uma pagina segura para concluir o pagamento.
           </small>
         </aside>

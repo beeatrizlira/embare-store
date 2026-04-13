@@ -58,6 +58,22 @@
     },
     "stock": {
       "type": "integer"
+    },
+    "weight": {
+      "type": "decimal",
+      "required": true
+    },
+    "length": {
+      "type": "integer",
+      "required": true
+    },
+    "width": {
+      "type": "integer",
+      "required": true
+    },
+    "height": {
+      "type": "integer",
+      "required": true
     }
   }
 }

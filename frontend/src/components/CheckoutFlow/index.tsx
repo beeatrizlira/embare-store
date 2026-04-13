@@ -1,0 +1,253 @@
+'use client';
+
+import { useState } from 'react';
+import styles from './styles.module.scss';
+import CustomerDataForm from '@/components/CustomerDataForm';
+import AddressForm from '@/components/AddressForm';
+import ShippingOptions from '@/components/ShippingOptions';
+import type {
+  CheckoutAddressData,
+  CheckoutCustomerData,
+  CheckoutFlowState,
+  CheckoutFlowSubmitData,
+  CheckoutOrderItem,
+} from './types';
+
+interface CheckoutFlowProps {
+  customerEmail: string;
+  subtotal: number;
+  orderItems: CheckoutOrderItem[];
+  isStartingCheckout: boolean;
+  checkoutError: string;
+  onCheckout: (data: CheckoutFlowSubmitData) => Promise<void>;
+}
+
+function toCurrency(value: number): string {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(value);
+}
+
+function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+export default function CheckoutFlow({
+  customerEmail,
+  subtotal,
+  orderItems,
+  isStartingCheckout,
+  checkoutError,
+  onCheckout,
+}: CheckoutFlowProps) {
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3>(1);
+  const [flowState, setFlowState] = useState<CheckoutFlowState>({
+    customer: null,
+    address: null,
+    shipping: null,
+  });
+
+  const emailReady = isValidEmail(customerEmail.trim().toLowerCase());
+  const shippingPrice = flowState.shipping?.price ?? 0;
+  const total = subtotal + shippingPrice;
+
+  async function handleCustomerSubmit(customer: CheckoutCustomerData) {
+    setFlowState((current) => ({ ...current, customer }));
+    setActiveStep(2);
+  }
+
+  async function handleAddressSubmit(address: CheckoutAddressData) {
+    setFlowState((current) => ({
+      ...current,
+      address,
+      shipping: null,
+    }));
+    setActiveStep(3);
+  }
+
+  async function handleCheckout() {
+    if (!flowState.customer || !flowState.address || !flowState.shipping) {
+      return;
+    }
+
+    await onCheckout({
+      customer: flowState.customer,
+      address: flowState.address,
+      shipping: flowState.shipping,
+    });
+  }
+
+  return (
+    <div className={styles.container}>
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionTitle}>
+            <span>1</span>
+            <div>
+              <strong>Dados pessoais</strong>
+              <small>Nome, CPF e telefone para envio e nota.</small>
+            </div>
+          </div>
+
+          {flowState.customer && activeStep !== 1 ? (
+            <button type="button" onClick={() => setActiveStep(1)}>
+              Editar
+            </button>
+          ) : null}
+        </div>
+
+        {flowState.customer && activeStep !== 1 ? (
+          <dl className={styles.summaryGrid}>
+            <div className={styles.summaryItem}>
+              <dt>Nome</dt>
+              <dd>{flowState.customer.name}</dd>
+            </div>
+            <div className={styles.summaryItem}>
+              <dt>CPF</dt>
+              <dd>{flowState.customer.cpf}</dd>
+            </div>
+            <div className={styles.summaryItem}>
+              <dt>Telefone</dt>
+              <dd>{flowState.customer.phone}</dd>
+            </div>
+          </dl>
+        ) : (
+          <CustomerDataForm
+            initialValue={flowState.customer}
+            onSubmit={handleCustomerSubmit}
+          />
+        )}
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionTitle}>
+            <span>2</span>
+            <div>
+              <strong>Endereco de entrega</strong>
+              <small>Use o CEP para preencher e ajuste o que precisar.</small>
+            </div>
+          </div>
+
+          {flowState.address && activeStep !== 2 ? (
+            <button type="button" onClick={() => setActiveStep(2)}>
+              Editar
+            </button>
+          ) : null}
+        </div>
+
+        {!flowState.customer ? (
+          <p className={styles.locked}>
+            Complete os dados pessoais para liberar esta etapa.
+          </p>
+        ) : flowState.address && activeStep !== 2 ? (
+          <dl className={styles.summaryGrid}>
+            <div className={styles.summaryItem}>
+              <dt>CEP</dt>
+              <dd>{flowState.address.zipcode}</dd>
+            </div>
+            <div className={styles.summaryItem}>
+              <dt>Endereco</dt>
+              <dd>
+                {flowState.address.street}, {flowState.address.number}
+              </dd>
+            </div>
+            <div className={styles.summaryItem}>
+              <dt>Bairro</dt>
+              <dd>{flowState.address.neighborhood}</dd>
+            </div>
+            <div className={styles.summaryItem}>
+              <dt>Cidade / UF</dt>
+              <dd>
+                {flowState.address.city} - {flowState.address.state}
+              </dd>
+            </div>
+          </dl>
+        ) : (
+          <AddressForm
+            initialValue={flowState.address}
+            onSubmit={handleAddressSubmit}
+          />
+        )}
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionTitle}>
+            <span>3</span>
+            <div>
+              <strong>Escolha do frete</strong>
+              <small>As opcoes sao calculadas antes do redirecionamento ao Stripe.</small>
+            </div>
+          </div>
+        </div>
+
+        {!flowState.address ? (
+          <p className={styles.locked}>
+            Complete o endereco para calcular as opcoes de frete.
+          </p>
+        ) : (
+          <>
+            <ShippingOptions
+              zipcode={flowState.address.zipcode}
+              orderItems={orderItems}
+              selectedOption={flowState.shipping}
+              onSelect={(shipping) =>
+                setFlowState((current) => ({ ...current, shipping }))
+              }
+            />
+
+            <div className={styles.pricing}>
+              <div className={styles.pricingRow}>
+                <span>Subtotal</span>
+                <strong>{toCurrency(subtotal)}</strong>
+              </div>
+              <div className={styles.pricingRow}>
+                <span>Frete</span>
+                <strong>
+                  {flowState.shipping ? toCurrency(flowState.shipping.price) : 'Selecione'}
+                </strong>
+              </div>
+              <div className={`${styles.pricingRow} ${styles.totalRow}`}>
+                <span>Total</span>
+                <strong>{toCurrency(total)}</strong>
+              </div>
+            </div>
+
+            {!emailReady ? (
+              <p className={styles.inlineHint}>
+                Informe um e-mail valido acima para finalizar o pagamento.
+              </p>
+            ) : null}
+
+            {checkoutError ? (
+              <p className={styles.inlineError} role="alert">
+                {checkoutError}
+              </p>
+            ) : null}
+
+            <button
+              type="button"
+              className={styles.checkoutButton}
+              onClick={() => void handleCheckout()}
+              disabled={
+                isStartingCheckout ||
+                !emailReady ||
+                !flowState.customer ||
+                !flowState.address ||
+                !flowState.shipping
+              }
+            >
+              {isStartingCheckout ? 'Redirecionando...' : 'Ir para pagamento seguro'}
+            </button>
+
+            <small className={styles.footerNote}>
+              O frete escolhido vai como item separado no Stripe Hosted Checkout.
+            </small>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
