@@ -629,11 +629,14 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] `npm --prefix frontend run test` e `typecheck` saem com 0
-- [ ] `next build` ignora arquivos de teste
+- [x] `npm --prefix frontend run test` e `typecheck` saem com 0
+- [x] `next build` ignora arquivos de teste
 
 **Tests**: none
 **Gate**: build
+**Status**: ✅ Done
+
+**Nota**: `next build` compila e passa no typecheck com os testes; o prerender falha por um problema pré-existente: `useSearchParams` sem `Suspense` em `components/Search` (Header), acusado em `/checkout/sucesso`.
 
 **Commit**: `chore(frontend): configura vitest e testing library`
 
