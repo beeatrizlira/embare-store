@@ -546,13 +546,14 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes de integração via HTTP (Stripe falso injetado no container): `paymentMethod: "boleto"` → 400; Pix cria sessão só com Pix; cartão cria sessão com parcelamento; Stripe falhando → 500 e pedido cancelado; total zero → 400
-- [ ] Suíte de regressão (T3) verde
-- [ ] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: ≥ 5 testes de integração novos passam, regressão inalterada
+- [x] Testes de integração via HTTP (Stripe falso injetado no container): `paymentMethod: "boleto"` → 400; Pix cria sessão só com Pix; cartão cria sessão com parcelamento; Stripe falhando → 500 e pedido cancelado; total zero → 400
+- [x] Suíte de regressão (T3) verde
+- [x] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: ≥ 5 testes de integração novos passam, regressão inalterada
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `refactor(pedido): checkout passa a usar o módulo checkout`
 
