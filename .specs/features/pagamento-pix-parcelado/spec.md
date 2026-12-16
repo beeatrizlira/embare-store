@@ -195,11 +195,11 @@ O checkout aceita só cartão à vista. Em joias, a cliente brasileira espera Pi
 | PAY-15 | P1: Pagar com cartão parcelado | Execute | Implementing |
 | PAY-16 | P1: Pagar com cartão parcelado | Execute | Implementing |
 | PAY-17 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-18 | P1: Ver o status real depois de pagar | Design | Pending |
-| PAY-19 | P1: Ver o status real depois de pagar | Design | Pending |
+| PAY-18 | P1: Ver o status real depois de pagar | Execute | Implementing |
+| PAY-19 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-20 | P1: Ver o status real depois de pagar | Design | Pending |
-| PAY-21 | P1: Ver o status real depois de pagar | Design | Pending |
-| PAY-22 | P1: Ver o status real depois de pagar | Design | Pending |
+| PAY-21 | P1: Ver o status real depois de pagar | Execute | Implementing |
+| PAY-22 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-23 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-24 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-25 | P1: Ver o status real depois de pagar | Execute | Implementing |

@@ -738,12 +738,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes com timers falsos: pendente → consulta a cada 3 s; pago → para e retorna `confirmed`; `failed`/`canceled`/`refunded` → `not_completed`; 60 s pendente → `timeout`; 404 → `not_found`; erro de rede conta como tentativa
-- [ ] Gate check passes: `npm --prefix frontend run test`
-- [ ] Test count: ≥ 7 testes unitários passam
+- [x] Testes com timers falsos: pendente → consulta a cada 3 s; pago → para e retorna `confirmed`; `failed`/`canceled`/`refunded` → `not_completed`; 60 s pendente → `timeout`; 404 → `not_found`; erro de rede conta como tentativa
+- [x] Gate check passes: `npm --prefix frontend run test`
+- [x] Test count: ≥ 7 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(frontend): consulta status do pedido após o pagamento`
 
