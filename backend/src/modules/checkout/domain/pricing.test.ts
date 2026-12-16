@@ -30,6 +30,18 @@ describe('calculateOrderTotals', () => {
     });
   });
 
+  it('PAY-05: arredonda o desconto Pix de meio centavo para cima', () => {
+    const totals = calculateOrderTotals({
+      lines: [Money.fromCents(10)],
+      couponDiscount: Money.fromCents(0),
+      shipping: Money.fromCents(0),
+      method: 'pix',
+    });
+
+    expect(totals.pixDiscount.cents).toBe(1);
+    expect(totals.total.cents).toBe(9);
+  });
+
   it('PAY-16: cartao no mesmo carrinho nao tem desconto Pix e totaliza R$ 195,00', () => {
     const totals = calculateOrderTotals({
       lines: [reais(200)],

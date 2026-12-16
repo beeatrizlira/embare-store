@@ -63,6 +63,7 @@ describe('CheckoutSuccessPage', () => {
     const status = await renderPage();
 
     expect(within(status).getByText('Estamos confirmando seu pagamento')).toBeInTheDocument();
+    expect(within(status).getByText(/PED-123/)).toBeInTheDocument();
     expect(clearCart).not.toHaveBeenCalled();
   });
 
@@ -72,6 +73,7 @@ describe('CheckoutSuccessPage', () => {
     const status = await renderPage();
 
     expect(within(status).getByText('Pagamento não concluído')).toBeInTheDocument();
+    expect(within(status).getByText(/PED-123/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Voltar ao carrinho' })).toHaveAttribute('href', '/carrinho');
     expect(clearCart).not.toHaveBeenCalled();
   });
@@ -86,6 +88,7 @@ describe('CheckoutSuccessPage', () => {
         'Ainda não recebemos a confirmação do pagamento. Se você já pagou, aguarde alguns minutos e atualize a página.',
       ),
     ).toBeInTheDocument();
+    expect(within(status).getByText(/PED-123/)).toBeInTheDocument();
     expect(clearCart).not.toHaveBeenCalled();
   });
 

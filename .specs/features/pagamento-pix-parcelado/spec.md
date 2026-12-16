@@ -123,7 +123,7 @@ O checkout aceita só cartão à vista. Em joias, a cliente brasileira espera Pi
 7. PAY-23: IF o `session_id` estiver ausente, fora do formato `cs_test_…`/`cs_live_…` ou não corresponder a um pedido THEN a API SHALL responder 404.
 8. PAY-24: WHEN a API de status responder 404 THEN a página SHALL exibir "Não encontramos este pedido."
 9. PAY-25: The API de status SHALL retornar somente `orderNumber`, `status`, `paymentStatus`, `paymentMethod` e `total`.
-10. PAY-26: The página SHALL anunciar cada mudança de status a leitores de tela por uma região `role="status"`.
+10. PAY-26: The página SHALL exibir o texto de cada estado dentro de uma região com `role="status"` e `aria-live="polite"`, para leitores de tela anunciarem a mudança.
 
 **Independent Test**: Abrir a página com o `session_id` de um pedido pendente, disparar o webhook de pagamento e ver a mensagem mudar para "Pedido confirmado" em até 3 s.
 
