@@ -519,12 +519,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes de integração: baixa e devolução de estoque nas versões rascunho e publicada; falta de estoque lança `StockShortageError`; cupom no limite retorna falso
-- [ ] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: ≥ 4 testes de integração novos passam
+- [x] Testes de integração: baixa e devolução de estoque nas versões rascunho e publicada; falta de estoque lança `StockShortageError`; cupom no limite retorna falso
+- [x] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: ≥ 4 testes de integração novos passam
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): adiciona adaptadores de estoque, cupom e etiqueta`
 

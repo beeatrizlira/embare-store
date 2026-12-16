@@ -4,6 +4,7 @@ import {
   buildPricedOrderItems,
   resolvePublicAssetBaseUrl,
 } from '../../../modules/checkout/infrastructure/strapi/catalog';
+import { StrapiLabelScheduler } from '../../../modules/checkout/infrastructure/strapi/label-scheduler';
 import {
   generateUniqueOrderNumber,
   getOrCreateClienteByUserId,
@@ -553,13 +554,7 @@ export default factories.createCoreService(ORDER_UID as any, ({ strapi }) => ({
   },
 
   scheduleShippingLabel(orderId: number) {
-    setImmediate(() => {
-      (strapi.service('api::shipping.shipping') as any)
-        .createLabelForOrder(orderId)
-        .catch((error: unknown) =>
-          strapi.log.error(`[melhorenvio] falha ao gerar etiqueta do pedido ${orderId}`, error),
-        );
-    });
+    new StrapiLabelScheduler(strapi).schedule(orderId);
   },
 
   async processStripeEvent(event: any) {
