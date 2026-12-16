@@ -223,12 +223,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes: "pix" e "card" aceitos; ausente, "boleto", "PIX " e número lançam `InvalidPaymentMethodError` com "Escolha a forma de pagamento."
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 5 testes unitários passam
+- [x] Testes: "pix" e "card" aceitos; ausente, "boleto", "PIX " e número lançam `InvalidPaymentMethodError` com "Escolha a forma de pagamento."
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 5 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): adiciona forma de pagamento e erros de domínio`
 
