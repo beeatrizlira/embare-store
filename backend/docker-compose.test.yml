@@ -1,0 +1,13 @@
+name: embare-store-test
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: embare-store-test-pg
+    environment:
+      POSTGRES_USER: strapi_test
+      POSTGRES_PASSWORD: strapi_test
+      POSTGRES_DB: strapi_test
+    ports:
+      - "127.0.0.1:54329:5432"
+    tmpfs:
+      - /var/lib/postgresql/data

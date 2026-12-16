@@ -12,6 +12,7 @@
     "start": "strapi start",
     "strapi": "strapi",
     "test:unit": "vitest run --config vitest.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "typecheck": "tsc --noEmit --incremental false -p tsconfig.json && tsc -p tsconfig.modules.json",
     "upgrade": "npx @strapi/upgrade latest",
     "upgrade:dry": "npx @strapi/upgrade latest --dry"

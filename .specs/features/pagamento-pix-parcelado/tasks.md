@@ -140,13 +140,14 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Teste de fumaça: Strapi sobe e `GET /api/pedidos` responde 404
-- [ ] Banco é recriado a cada execução; nenhum dado de teste vaza entre arquivos
-- [ ] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: 1 teste de integração passa
+- [x] Teste de fumaça: Strapi sobe e `GET /api/pedidos` responde 404
+- [x] Banco é recriado a cada execução; nenhum dado de teste vaza entre arquivos
+- [x] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: 1 teste de integração passa
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `test(backend): adiciona harness de integração com postgres`
 
