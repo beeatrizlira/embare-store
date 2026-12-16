@@ -24,10 +24,13 @@ interface CustomerInput {
   email: string;
 }
 
+export type PaymentMethod = 'pix' | 'card';
+
 interface CreateCheckoutSessionInput {
   customerEmail: string;
   items: CheckoutItemInput[];
   shippingServiceId: number;
+  paymentMethod: PaymentMethod;
   address?: AddressInput;
   customer?: CustomerInput;
 }
@@ -70,6 +73,7 @@ export async function createCheckoutSession(
       customerEmail: input.customerEmail,
       items: input.items,
       shipping_service_id: input.shippingServiceId,
+      paymentMethod: input.paymentMethod,
       ...(input.address &&
         input.customer && {
           recipient_address: {
@@ -101,4 +105,32 @@ export async function createCheckoutSession(
   }
 
   return data as CheckoutSessionData;
+}
+
+export interface CheckoutStatus {
+  orderNumber: string;
+  status: string;
+  paymentStatus: string;
+  paymentMethod: PaymentMethod | null;
+  total: number;
+}
+
+export type CheckoutStatusResult = { found: true; status: CheckoutStatus } | { found: false };
+
+export async function getCheckoutStatus(sessionId: string): Promise<CheckoutStatusResult> {
+  const response = await fetch(
+    `${STRAPI_URL}/api/checkout/status/${encodeURIComponent(sessionId)}`,
+    { cache: 'no-store' },
+  );
+
+  if (response.status === 404) {
+    return { found: false };
+  }
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !payload?.data) {
+    throw new Error('Nao foi possivel consultar o pedido.');
+  }
+
+  return { found: true, status: payload.data as CheckoutStatus };
 }

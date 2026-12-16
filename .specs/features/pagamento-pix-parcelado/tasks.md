@@ -657,12 +657,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes com `fetch` falso: corpo enviado contém `paymentMethod` e nenhum campo de total; status 200 → dados; 404 → resultado `not_found`; 500 → erro
-- [ ] Gate check passes: `npm --prefix frontend run test`
-- [ ] Test count: ≥ 4 testes unitários passam
+- [x] Testes com `fetch` falso: corpo enviado contém `paymentMethod` e nenhum campo de total; status 200 → dados; 404 → resultado `not_found`; 500 → erro
+- [x] Gate check passes: `npm --prefix frontend run test`
+- [x] Test count: ≥ 4 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(frontend): envia forma de pagamento e consulta status do checkout`
 
