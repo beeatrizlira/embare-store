@@ -130,7 +130,6 @@ async function querySingleProductByFilter(
   const payload = await res.json();
   const productRaw = Array.isArray(payload?.data) ? payload.data[0] : null;
   if (!productRaw) return null;
-  console.log(productRaw)
   return normalizeProduct(productRaw);
 }
 

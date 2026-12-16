@@ -649,6 +649,50 @@ export interface ApiCupomCupom extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiEnderecoEndereco extends Struct.CollectionTypeSchema {
+  collectionName: 'enderecos';
+  info: {
+    displayName: 'Endere\u00E7os';
+    pluralName: 'enderecos';
+    singularName: 'endereco';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    city: Schema.Attribute.String;
+    cliente: Schema.Attribute.Relation<'manyToOne', 'api::cliente.cliente'> &
+      Schema.Attribute.Required;
+    complement: Schema.Attribute.String;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    is_default: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::endereco.endereco'
+    > &
+      Schema.Attribute.Private;
+    neighborhood: Schema.Attribute.String;
+    number: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    state: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 2;
+      }>;
+    street: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    zipcode: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 8;
+      }>;
+  };
+}
+
 export interface ApiFaqPageFaqPage extends Struct.SingleTypeSchema {
   collectionName: 'faq_pages';
   info: {
@@ -714,6 +758,8 @@ export interface ApiPedidoPedido extends Struct.CollectionTypeSchema {
       'api::pedido.pedido'
     > &
       Schema.Attribute.Private;
+    melhor_envio_cart_id: Schema.Attribute.String;
+    melhor_envio_label_url: Schema.Attribute.String;
     metadata: Schema.Attribute.JSON;
     notes: Schema.Attribute.Text;
     orderNumber: Schema.Attribute.String &
@@ -726,6 +772,12 @@ export interface ApiPedidoPedido extends Struct.CollectionTypeSchema {
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'unpaid'>;
     publishedAt: Schema.Attribute.DateTime;
+    recipient_address: Schema.Attribute.JSON;
+    shipping_carrier: Schema.Attribute.String;
+    shipping_deadline: Schema.Attribute.Integer;
+    shipping_price: Schema.Attribute.Decimal;
+    shipping_service: Schema.Attribute.String;
+    shipping_tracking_code: Schema.Attribute.String;
     shippingAddress: Schema.Attribute.JSON;
     shippingTotal: Schema.Attribute.Decimal & Schema.Attribute.DefaultTo<0>;
     status: Schema.Attribute.Enumeration<
@@ -858,10 +910,12 @@ export interface ApiProdutoProduto extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     description: Schema.Attribute.RichText;
+    height: Schema.Attribute.Integer & Schema.Attribute.Required;
     images: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios',
       true
     >;
+    length: Schema.Attribute.Integer & Schema.Attribute.Required;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -887,6 +941,8 @@ export interface ApiProdutoProduto extends Struct.CollectionTypeSchema {
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    weight: Schema.Attribute.Decimal & Schema.Attribute.Required;
+    width: Schema.Attribute.Integer & Schema.Attribute.Required;
   };
 }
 
@@ -1472,6 +1528,7 @@ declare module '@strapi/strapi' {
       'api::cliente.cliente': ApiClienteCliente;
       'api::colecao.colecao': ApiColecaoColecao;
       'api::cupom.cupom': ApiCupomCupom;
+      'api::endereco.endereco': ApiEnderecoEndereco;
       'api::faq-page.faq-page': ApiFaqPageFaqPage;
       'api::pedido.pedido': ApiPedidoPedido;
       'api::privacy-page.privacy-page': ApiPrivacyPagePrivacyPage;

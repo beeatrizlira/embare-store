@@ -1,18 +1,40 @@
-/**
- * pedido service
- */
-
 import { factories } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
-import { addToCart, generateLabel } from '../../services/melhorEnvio';
+import { normalizeCartItems, type CartItem } from '../../../utils/cart';
+import {
+  applyOrderStock,
+  registerCouponUsage,
+  releaseCouponUsage,
+  StockShortageError,
+} from '../utils/inventory';
 
 const { ApplicationError } = errors;
 
+const ORDER_UID = 'api::pedido.pedido';
+const PAYABLE_STATUSES = ['unpaid', 'failed'];
+const PAID_STATUSES = ['paid', 'partially_refunded'];
+const RECIPIENT_REQUIRED_FIELDS = [
+  'name',
+  'cpf',
+  'email',
+  'phone',
+  'zipcode',
+  'street',
+  'number',
+  'neighborhood',
+  'city',
+  'state',
+] as const;
+
 let cachedStripeClient: any = null;
 
-function isPaidStatus(status: unknown): boolean {
-  return ['paid', 'partially_refunded', 'refunded'].includes(String(status));
-}
+type StripeRefs = {
+  orderId?: unknown;
+  stripeCheckoutSessionId?: string | null;
+  stripePaymentIntentId?: string | null;
+  stripeCustomerId?: string | null;
+  stripePaymentMethod?: string | null;
+};
 
 function toNumber(value: unknown): number {
   const parsed = Number(value);
@@ -38,6 +60,10 @@ function normalizeCouponCode(value: unknown): string {
   return normalizeText(value).toUpperCase();
 }
 
+function onlyDigits(value: unknown): string {
+  return normalizeText(value).replace(/\D/g, '');
+}
+
 function roundCurrency(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
@@ -57,7 +83,7 @@ async function generateUniqueOrderNumber(strapi: any): Promise<string> {
   for (let i = 0; i < 12; i++) {
     const candidate = createOrderNumberCandidate();
 
-    const existing = await strapi.db.query('api::pedido.pedido').findOne({
+    const existing = await strapi.db.query(ORDER_UID).findOne({
       where: { orderNumber: candidate },
       select: ['id'],
     });
@@ -76,129 +102,14 @@ function fromCents(value: number): number {
   return roundCurrency(value / 100);
 }
 
-function toErrorMessage(error: unknown): string {
-  if (typeof error === 'string' && error.trim()) return error.trim();
-
-  const source = error as
-    | {
-        message?: unknown;
-        raw?: { message?: unknown };
-      }
-    | null;
-
-  const rawMessage =
-    source?.raw?.message ??
-    source?.message;
-
-  if (typeof rawMessage === 'string' && rawMessage.trim()) {
-    return rawMessage.trim();
-  }
-
-  return 'Erro desconhecido.';
-}
-
-function throwCheckoutStepError(step: string, error: unknown): never {
-  throw new ApplicationError(`[${step}] ${toErrorMessage(error)}`);
-}
-
-type IdDebugEntry = {
-  path: string;
-  type: string;
-  value: string;
-};
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isIdLikeKey(key: string): boolean {
-  const normalized = key.toLowerCase();
-  return normalized === 'id' || normalized.endsWith('id') || normalized.endsWith('_id');
-}
-
-function formatDebugValue(value: unknown): string {
-  if (value === null) return 'null';
-  if (value === undefined) return 'undefined';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  if (Array.isArray(value)) return `[array:${value.length}]`;
-  if (isPlainObject(value)) {
-    try {
-      return JSON.stringify(value).slice(0, 180);
-    } catch {
-      return '[object]';
-    }
-  }
-  return String(value);
-}
-
-function collectIdDebugEntries(
-  value: unknown,
-  path = 'data',
-  entries: IdDebugEntry[] = [],
-): IdDebugEntry[] {
-  if (Array.isArray(value)) {
-    value.forEach((item, index) => {
-      collectIdDebugEntries(item, `${path}[${index}]`, entries);
-    });
-    return entries;
-  }
-
-  if (!isPlainObject(value)) {
-    return entries;
-  }
-
-  for (const [key, fieldValue] of Object.entries(value)) {
-    const nextPath = `${path}.${key}`;
-    const fieldType = Array.isArray(fieldValue)
-      ? 'array'
-      : fieldValue === null
-        ? 'null'
-        : typeof fieldValue;
-
-    if (isIdLikeKey(key)) {
-      entries.push({
-        path: nextPath,
-        type: fieldType,
-        value: formatDebugValue(fieldValue),
-      });
-    }
-
-    // Campos JSON livres nao participam de resolucao de IDs internos do Strapi.
-    if (key === 'shippingAddress' || key === 'billingAddress' || key === 'metadata') {
-      continue;
-    }
-
-    if (Array.isArray(fieldValue) || isPlainObject(fieldValue)) {
-      collectIdDebugEntries(fieldValue, nextPath, entries);
-    }
-  }
-
-  return entries;
-}
-
-function formatIdDebugEntries(entries: IdDebugEntry[]): string {
-  if (entries.length === 0) return 'sem-campos-id';
-
-  return entries
-    .slice(0, 40)
-    .map((entry) => `${entry.path}(${entry.type})=${entry.value}`)
-    .join(' | ');
-}
-
-function parseOrderId(value: unknown): number | null {
+function parsePositiveId(value: unknown): number | null {
   const parsed = toInteger(value);
   if (parsed === null || parsed <= 0) return null;
   return parsed;
 }
 
 function pickUnitPrice(product: Record<string, unknown>, variant: Record<string, unknown> | null) {
-  const candidates = [
-    variant?.salePrice,
-    variant?.price,
-    product.salePrice,
-    product.price,
-  ];
+  const candidates = [variant?.salePrice, variant?.price, product.salePrice, product.price];
 
   for (const value of candidates) {
     const price = roundCurrency(toNumber(value));
@@ -217,35 +128,9 @@ function normalizeBaseUrl(value: unknown): string {
 }
 
 function ensureStripeSessionIdInSuccessUrl(value: string): string {
-  const normalized = normalizeText(value);
-  if (!normalized) return '';
-
-  const placeholder = '{CHECKOUT_SESSION_ID}';
-
-  try {
-    const parsed = new URL(normalized);
-    const hasSessionParam =
-      parsed.searchParams.has('session_id') ||
-      parsed.searchParams.has('checkout_session_id') ||
-      parsed.searchParams.has('stripe_checkout_session_id');
-
-    if (!hasSessionParam) {
-      parsed.searchParams.set('session_id', placeholder);
-    }
-
-    return parsed.toString();
-  } catch {
-    if (
-      normalized.includes('session_id=') ||
-      normalized.includes('checkout_session_id=') ||
-      normalized.includes('stripe_checkout_session_id=')
-    ) {
-      return normalized;
-    }
-
-    const separator = normalized.includes('?') ? '&' : '?';
-    return `${normalized}${separator}session_id=${encodeURIComponent(placeholder)}`;
-  }
+  if (value.includes('{CHECKOUT_SESSION_ID}')) return value;
+  const separator = value.includes('?') ? '&' : '?';
+  return `${value}${separator}session_id={CHECKOUT_SESSION_ID}`;
 }
 
 function inferPublicBaseUrlFromStripeUrls(): string {
@@ -259,7 +144,7 @@ function inferPublicBaseUrlFromStripeUrls(): string {
       const parsed = new URL(normalized);
       return `${parsed.protocol}//${parsed.host}`;
     } catch {
-      // ignora URL inválida e tenta próximo fallback
+      continue;
     }
   }
 
@@ -267,9 +152,7 @@ function inferPublicBaseUrlFromStripeUrls(): string {
 }
 
 function getPublicAssetBaseUrl(): string {
-  const explicitBase = normalizeBaseUrl(
-    process.env.STRAPI_PUBLIC_URL ?? process.env.PUBLIC_URL,
-  );
+  const explicitBase = normalizeBaseUrl(process.env.STRAPI_PUBLIC_URL ?? process.env.PUBLIC_URL);
   if (explicitBase) return explicitBase;
   return inferPublicBaseUrlFromStripeUrls();
 }
@@ -287,30 +170,14 @@ function extractFirstMediaPath(value: unknown): string {
 
   if (typeof value !== 'object') return '';
 
-  const source = value as Record<string, unknown>;
-  const directUrl = normalizeText(source.url);
-  if (directUrl) return directUrl;
-
-  const attributes = source.attributes as Record<string, unknown> | undefined;
-  const attributesUrl = normalizeText(attributes?.url);
-  if (attributesUrl) return attributesUrl;
-
-  const dataField = source.data;
-  if (dataField !== undefined) {
-    return extractFirstMediaPath(dataField);
-  }
-
-  return '';
+  return normalizeText((value as Record<string, unknown>).url);
 }
 
 function toPublicMediaUrl(path: string): string {
   const normalizedPath = normalizeText(path);
   if (!normalizedPath) return '';
 
-  if (
-    normalizedPath.startsWith('http://') ||
-    normalizedPath.startsWith('https://')
-  ) {
+  if (normalizedPath.startsWith('http://') || normalizedPath.startsWith('https://')) {
     return normalizedPath;
   }
 
@@ -327,70 +194,48 @@ function toPublicMediaUrl(path: string): string {
 function getStripeClient() {
   const secretKey = String(process.env.STRIPE_SECRET_KEY ?? '').trim();
   if (!secretKey) {
-    throw new ApplicationError('STRIPE_SECRET_KEY nao configurada.');
+    throw new Error('STRIPE_SECRET_KEY nao configurada.');
   }
 
-  if (cachedStripeClient) {
-    return cachedStripeClient;
-  }
-
-  try {
+  if (!cachedStripeClient) {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const Stripe = require('stripe');
     cachedStripeClient = new Stripe(secretKey);
-    return cachedStripeClient;
-  } catch (_error) {
+  }
+
+  return cachedStripeClient;
+}
+
+function normalizeRecipient(value: unknown, fallbackEmail: string): Record<string, string> {
+  const source =
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {};
+
+  const text = (field: string) => normalizeText(source[field]).slice(0, 120);
+
+  const recipient: Record<string, string> = {
+    name: text('name'),
+    cpf: onlyDigits(source.cpf).slice(0, 11),
+    email: normalizeEmail(source.email) || fallbackEmail,
+    phone: onlyDigits(source.phone).slice(0, 13),
+    zipcode: onlyDigits(source.zipcode).slice(0, 8),
+    street: text('street'),
+    number: text('number'),
+    complement: text('complement'),
+    neighborhood: text('neighborhood'),
+    city: text('city'),
+    state: text('state').toUpperCase().slice(0, 2),
+  };
+
+  const missing = RECIPIENT_REQUIRED_FIELDS.filter((field) => !recipient[field]);
+  if (missing.length > 0) {
     throw new ApplicationError(
-      'Dependencia "stripe" nao instalada. Execute: npm install stripe',
+      'Preencha nome, CPF, telefone, e-mail e o endereco completo para a entrega.',
     );
   }
-}
 
-function normalizeCartItems(rawItems: unknown) {
-  if (!Array.isArray(rawItems) || rawItems.length === 0) {
-    throw new ApplicationError('Envie ao menos 1 item no carrinho.');
-  }
-
-  const merged = new Map<string, { productId: number; productVariantId: number | null; quantity: number }>();
-
-  for (const rawItem of rawItems) {
-    const item = (rawItem ?? {}) as Record<string, unknown>;
-    const productId = toInteger(item.productId);
-    const productVariantId = toInteger(item.productVariantId);
-    const quantity = toInteger(item.quantity);
-
-    if (!productId || productId < 1) {
-      throw new ApplicationError('Cada item precisa de productId valido.');
-    }
-
-    if (!quantity || quantity < 1) {
-      throw new ApplicationError(
-        `Quantidade invalida para productId ${productId}.`,
-      );
-    }
-
-    const key = `${productId}:${productVariantId ?? 0}`;
-    const current = merged.get(key);
-
-    if (current) {
-      current.quantity += quantity;
-      continue;
-    }
-
-    merged.set(key, { productId, productVariantId: productVariantId ?? null, quantity });
-  }
-
-  return Array.from(merged.values());
-}
-
-function buildVariantDescription(variant: Record<string, unknown> | null): string {
-  if (!variant) return '';
-
-  const parts = [variant.cor, variant.tamanho]
-    .map((value) => normalizeText(value))
-    .filter(Boolean);
-
-  return parts.join(' / ');
+  return recipient;
 }
 
 function validateStockOrFail(stockValue: unknown, requestedQuantity: number, label: string) {
@@ -402,192 +247,20 @@ function validateStockOrFail(stockValue: unknown, requestedQuantity: number, lab
   if (stock === null) return;
 
   if (requestedQuantity > stock) {
-    throw new ApplicationError(
-      `Estoque insuficiente para ${label}. Disponivel: ${stock}.`,
-    );
+    throw new ApplicationError(`Estoque insuficiente para ${label}. Disponivel: ${stock}.`);
   }
 }
 
-type StockMovementDirection = 'decrease' | 'increase';
+function buildVariantDescription(variant: Record<string, unknown> | null): string {
+  if (!variant) return '';
 
-function hasManagedStock(stockValue: unknown): boolean {
-  return !(stockValue === null || stockValue === undefined || stockValue === '');
-}
-
-function buildStockLabel(parts: unknown[], fallback: string): string {
-  const label = parts
-    .map((part) => normalizeText(part))
+  return [variant.cor, variant.tamanho]
+    .map((value) => normalizeText(value))
     .filter(Boolean)
     .join(' / ');
-
-  return label || fallback;
 }
 
-async function syncStockAcrossDocumentVersions(
-  strapi: any,
-  uid: 'api::produto.produto' | 'api::produto-variante.produto-variante',
-  entity: Record<string, unknown>,
-  nextStock: number,
-) {
-  const entityId = toInteger(entity.id);
-  const documentId = normalizeText(entity.documentId);
-
-  if (!documentId) {
-    if (entityId !== null) {
-      await strapi.db.query(uid).update({
-        where: { id: entityId },
-        data: { stock: nextStock },
-      });
-    }
-    return;
-  }
-
-  const versions = (await strapi.db.query(uid).findMany({
-    where: { documentId },
-    select: ['id'],
-  })) as Array<Record<string, unknown>> | null;
-
-  if (!Array.isArray(versions) || versions.length === 0) {
-    if (entityId !== null) {
-      await strapi.db.query(uid).update({
-        where: { id: entityId },
-        data: { stock: nextStock },
-      });
-    }
-    return;
-  }
-
-  for (const version of versions) {
-    const versionId = toInteger(version.id);
-    if (versionId === null) continue;
-
-    await strapi.db.query(uid).update({
-      where: { id: versionId },
-      data: { stock: nextStock },
-    });
-  }
-}
-
-async function applyStockMovementForOrder(
-  strapi: any,
-  orderId: number,
-  direction: StockMovementDirection,
-) {
-  const order = (await strapi.db.query('api::pedido.pedido').findOne({
-    where: { id: orderId },
-    select: ['id'],
-    populate: { items: true },
-  })) as { id: number; items?: Array<Record<string, unknown>> } | null;
-
-  if (!order?.id || !Array.isArray(order.items) || order.items.length === 0) {
-    return;
-  }
-
-  const directionFactor = direction === 'decrease' ? -1 : 1;
-
-  for (const item of order.items) {
-    const quantity = toInteger(item.quantity);
-    if (!quantity || quantity < 1) continue;
-
-    const variantId = toInteger(item.productVariantId);
-    const productId = toInteger(item.productId);
-    const itemName = normalizeText(item.productName);
-
-    if (variantId) {
-      const variant = (await strapi.db
-        .query('api::produto-variante.produto-variante')
-        .findOne({
-          where: { id: variantId },
-          select: ['id', 'documentId', 'stock', 'cor', 'tamanho'],
-          populate: { produto: { select: ['name'] } },
-        })) as Record<string, unknown> | null;
-
-      if (!variant) {
-        throw new ApplicationError(
-          `Variante ${variantId} do pedido ${orderId} nao encontrada para ajuste de estoque.`,
-        );
-      }
-
-      if (hasManagedStock(variant.stock)) {
-        const currentStock = toInteger(variant.stock);
-        const variantEntityId = toInteger(variant.id);
-
-        if (currentStock !== null && variantEntityId !== null) {
-          const nextStock = currentStock + directionFactor * quantity;
-          const productFromVariant = variant.produto as
-            | Record<string, unknown>
-            | undefined;
-          const label = buildStockLabel(
-            [
-              productFromVariant?.name,
-              variant.cor,
-              variant.tamanho,
-              item.variantDescription,
-              itemName,
-            ],
-            `variante ${variantId}`,
-          );
-
-          if (nextStock < 0) {
-            throw new ApplicationError(
-              `Estoque insuficiente para ${label}. Disponivel: ${currentStock}.`,
-            );
-          }
-
-          await syncStockAcrossDocumentVersions(
-            strapi,
-            'api::produto-variante.produto-variante',
-            variant,
-            nextStock,
-          );
-        }
-      }
-
-      continue;
-    }
-
-    if (!productId) continue;
-
-    const product = (await strapi.db.query('api::produto.produto').findOne({
-      where: { id: productId },
-      select: ['id', 'documentId', 'name', 'stock'],
-    })) as Record<string, unknown> | null;
-
-    if (!product) {
-      throw new ApplicationError(
-        `Produto ${productId} do pedido ${orderId} nao encontrado para ajuste de estoque.`,
-      );
-    }
-
-    if (!hasManagedStock(product.stock)) continue;
-
-    const currentStock = toInteger(product.stock);
-    const productEntityId = toInteger(product.id);
-
-    if (currentStock === null || productEntityId === null) continue;
-
-    const nextStock = currentStock + directionFactor * quantity;
-    const label = buildStockLabel([product.name, itemName], `produto ${productId}`);
-
-    if (nextStock < 0) {
-      throw new ApplicationError(
-        `Estoque insuficiente para ${label}. Disponivel: ${currentStock}.`,
-      );
-    }
-
-    await syncStockAcrossDocumentVersions(
-      strapi,
-      'api::produto.produto',
-      product,
-      nextStock,
-    );
-  }
-}
-
-function distributeDiscountByLine(
-  lineTotalsInCents: number[],
-  discountInCents: number,
-) {
+function distributeDiscountByLine(lineTotalsInCents: number[], discountInCents: number) {
   if (discountInCents <= 0 || lineTotalsInCents.length === 0) {
     return lineTotalsInCents.slice();
   }
@@ -605,16 +278,10 @@ function distributeDiscountByLine(
     const lineTotal = discounted[i];
     if (lineTotal <= 0) continue;
 
-    let lineDiscount = 0;
-
-    if (i === discounted.length - 1) {
-      lineDiscount = Math.min(remainingDiscount, lineTotal);
-    } else {
-      lineDiscount = Math.min(
-        Math.round((lineTotal / remainingBase) * remainingDiscount),
-        lineTotal,
-      );
-    }
+    const lineDiscount =
+      i === discounted.length - 1
+        ? Math.min(remainingDiscount, lineTotal)
+        : Math.min(Math.round((lineTotal / remainingBase) * remainingDiscount), lineTotal);
 
     discounted[i] = Math.max(lineTotal - lineDiscount, 0);
     remainingDiscount -= lineDiscount;
@@ -647,10 +314,7 @@ async function getOrCreateClienteByUserId(strapi: any, user: any) {
   });
 }
 
-async function buildPricedOrderItems(
-  strapi: any,
-  cartItems: Array<{ productId: number; productVariantId: number | null; quantity: number }>,
-) {
+async function buildPricedOrderItems(strapi: any, cartItems: CartItem[]) {
   const pricedItems: Array<Record<string, unknown>> = [];
   const stripeImageUrls: Array<string | null> = [];
 
@@ -658,11 +322,7 @@ async function buildPricedOrderItems(
     const product = await strapi.db.query('api::produto.produto').findOne({
       where: { id: item.productId },
       select: ['id', 'name', 'slug', 'price', 'salePrice', 'stock', 'publishedAt'],
-      populate: {
-        images: {
-          select: ['url'],
-        },
-      },
+      populate: { images: { select: ['url'] } },
     });
 
     if (!product) {
@@ -673,15 +333,7 @@ async function buildPricedOrderItems(
       throw new ApplicationError(`Produto "${product.name}" nao esta publicado.`);
     }
 
-    const productEntityId = toInteger(product.id);
-    if (!productEntityId) {
-      throw new ApplicationError(
-        `ID invalido retornado para o produto ${item.productId}.`,
-      );
-    }
-
     let variant: Record<string, unknown> | null = null;
-    let variantEntityId: number | null = null;
 
     if (item.productVariantId) {
       variant = await strapi.db.query('api::produto-variante.produto-variante').findOne({
@@ -690,11 +342,7 @@ async function buildPricedOrderItems(
           produto: { id: item.productId },
         },
         select: ['id', 'price', 'salePrice', 'stock', 'cor', 'tamanho', 'publishedAt'],
-        populate: {
-          images: {
-            select: ['url'],
-          },
-        },
+        populate: { images: { select: ['url'] } },
       });
 
       if (!variant) {
@@ -704,781 +352,465 @@ async function buildPricedOrderItems(
       }
 
       if (!variant.publishedAt) {
-        throw new ApplicationError(
-          `Variante ${item.productVariantId} nao esta publicada.`,
-        );
-      }
-
-      variantEntityId = toInteger(variant.id);
-      if (!variantEntityId) {
-        throw new ApplicationError(
-          `ID invalido retornado para a variante ${item.productVariantId}.`,
-        );
+        throw new ApplicationError(`Variante ${item.productVariantId} nao esta publicada.`);
       }
     }
 
     const unitPrice = pickUnitPrice(product, variant);
     if (unitPrice === null) {
-      throw new ApplicationError(
-        `Produto "${product.name}" sem preco valido para checkout.`,
-      );
+      throw new ApplicationError(`Produto "${product.name}" sem preco valido para checkout.`);
     }
 
-    if (variant) {
-      validateStockOrFail(
-        variant.stock,
-        item.quantity,
-        `${product.name} (variante ${variantEntityId})`,
-      );
-    } else {
-      validateStockOrFail(product.stock, item.quantity, String(product.name));
-    }
-
-    const lineTotal = roundCurrency(item.quantity * unitPrice);
     const variantDescription = buildVariantDescription(variant);
+    const productName = normalizeText(product.name) || `Produto ${product.id}`;
 
-    const productName = normalizeText(product.name) || `Produto ${productEntityId}`;
+    validateStockOrFail(
+      variant ? variant.stock : product.stock,
+      item.quantity,
+      variantDescription ? `${productName} (${variantDescription})` : productName,
+    );
 
     const orderItem: Record<string, unknown> = {
-      productId: productEntityId,
+      productId: product.id,
       quantity: item.quantity,
       unitPrice,
-      lineTotal,
+      lineTotal: roundCurrency(item.quantity * unitPrice),
       productName,
     };
 
     const productSlug = normalizeText(product.slug);
     if (productSlug) orderItem.productSlug = productSlug;
     if (variantDescription) orderItem.variantDescription = variantDescription;
-    if (variantEntityId) orderItem.productVariantId = variantEntityId;
+    if (variant) orderItem.productVariantId = variant.id;
 
     const mediaPath =
-      extractFirstMediaPath((variant as Record<string, unknown> | null)?.images) ||
-      extractFirstMediaPath(product.images);
-    const publicMediaUrl = toPublicMediaUrl(mediaPath);
-    stripeImageUrls.push(publicMediaUrl || null);
+      extractFirstMediaPath(variant?.images) || extractFirstMediaPath(product.images);
+    stripeImageUrls.push(toPublicMediaUrl(mediaPath) || null);
 
     pricedItems.push(orderItem);
   }
 
-  return {
-    items: pricedItems,
-    stripeImageUrls,
-  };
+  return { items: pricedItems, stripeImageUrls };
 }
 
-async function findOrderByStripeReferences(
-  strapi: any,
-  payload: {
-    orderId?: number | string;
-    stripeCheckoutSessionId?: string | null;
-    stripePaymentIntentId?: string | null;
-  },
-) {
-  const orderIdRaw = payload.orderId;
-  const orderId = parseOrderId(orderIdRaw);
-  const orderDocumentId =
-    orderId === null ? normalizeText(orderIdRaw) : '';
-  const sessionId = normalizeText(payload.stripeCheckoutSessionId);
-  const paymentIntentId = normalizeText(payload.stripePaymentIntentId);
+async function findOrderByStripeReferences(strapi: any, refs: StripeRefs) {
+  const orderId = parsePositiveId(refs.orderId);
+  const orderDocumentId = orderId === null ? normalizeText(refs.orderId) : '';
+  const sessionId = normalizeText(refs.stripeCheckoutSessionId);
+  const paymentIntentId = normalizeText(refs.stripePaymentIntentId);
 
   const where =
     orderId !== null
       ? { id: orderId }
       : orderDocumentId
         ? { documentId: orderDocumentId }
-      : paymentIntentId
-        ? { stripePaymentIntentId: paymentIntentId }
-        : sessionId
-          ? { stripeCheckoutSessionId: sessionId }
-          : null;
+        : paymentIntentId
+          ? { stripePaymentIntentId: paymentIntentId }
+          : sessionId
+            ? { stripeCheckoutSessionId: sessionId }
+            : null;
 
-  if (!where) {
-    return null;
-  }
+  if (!where) return null;
 
-  return strapi.db.query('api::pedido.pedido').findOne({
+  return strapi.db.query(ORDER_UID).findOne({
     where,
-    select: ['id', 'status', 'paymentStatus'],
-    populate: { coupon: { select: ['id'] } },
+    select: ['id', 'notes', 'stockApplied'],
+    populate: { items: true, coupon: { select: ['id'] } },
   });
 }
 
-export default factories.createCoreService(
-  'api::pedido.pedido' as any,
-  ({ strapi }) => ({
-    async createCheckoutSessionForUser(payload: {
-      user?: any | null;
-      payload: Record<string, unknown>;
-    }) {
-      const user = payload.user ?? null;
-      const input = payload.payload ?? {};
+function stripeIdOf(value: unknown): string | null {
+  if (typeof value === 'string') return value;
+  return normalizeText((value as { id?: unknown } | null)?.id) || null;
+}
 
-      const customerEmail = normalizeEmail(input.customerEmail ?? user?.email);
-      if (!customerEmail) {
-        throw new ApplicationError(
-          'Informe um email valido para continuar com o pagamento.',
-        );
-      }
+function extractStripeRefs(type: string, object: any): StripeRefs {
+  const isSession = type.startsWith('checkout.session.');
+  const isPaymentIntent = type.startsWith('payment_intent.');
 
-      const currency = normalizeText(input.currency ?? 'BRL').toUpperCase() || 'BRL';
-      if (currency !== 'BRL') {
-        throw new ApplicationError('No momento, apenas BRL esta habilitado no checkout.');
-      }
+  return {
+    orderId: object.metadata?.orderId ?? (isSession ? object.client_reference_id : undefined),
+    stripeCheckoutSessionId: isSession ? stripeIdOf(object) : null,
+    stripePaymentIntentId: isPaymentIntent ? stripeIdOf(object) : stripeIdOf(object.payment_intent),
+    stripeCustomerId: stripeIdOf(object.customer),
+    stripePaymentMethod: Array.isArray(object.payment_method_types)
+      ? object.payment_method_types[0] ?? null
+      : null,
+  };
+}
 
-      const successUrl = normalizeText(process.env.STRIPE_SUCCESS_URL);
-      const cancelUrl = normalizeText(process.env.STRIPE_CANCEL_URL);
-      if (!successUrl || !cancelUrl) {
-        throw new ApplicationError(
-          'Defina STRIPE_SUCCESS_URL e STRIPE_CANCEL_URL no ambiente.',
-        );
-      }
-      const successUrlWithSessionId = ensureStripeSessionIdInSuccessUrl(successUrl);
+function appendNote(current: unknown, note: string): string {
+  const existing = normalizeText(current);
+  const line = `[${new Date().toISOString()}] ${note}`;
+  return existing ? `${existing}\n${line}` : line;
+}
 
-      const stripe = getStripeClient();
+function stripeData(refs: StripeRefs) {
+  return {
+    stripeCheckoutSessionId: normalizeText(refs.stripeCheckoutSessionId) || undefined,
+    stripePaymentIntentId: normalizeText(refs.stripePaymentIntentId) || undefined,
+    stripeCustomerId: normalizeText(refs.stripeCustomerId) || undefined,
+    stripePaymentMethod: normalizeText(refs.stripePaymentMethod) || undefined,
+  };
+}
 
-      let cartItems: Array<{
-        productId: number;
-        productVariantId: number | null;
-        quantity: number;
-      }>;
+export default factories.createCoreService(ORDER_UID as any, ({ strapi }) => ({
+  async createCheckoutSessionForUser(payload: {
+    user?: any | null;
+    payload: Record<string, unknown>;
+  }) {
+    const user = payload.user ?? null;
+    const input = payload.payload ?? {};
 
-      try {
-        cartItems = normalizeCartItems(input.items);
-      } catch (error) {
-        throwCheckoutStepError('checkout:items', error);
-      }
+    const customerEmail = normalizeEmail(input.customerEmail ?? user?.email);
+    if (!customerEmail) {
+      throw new ApplicationError('Informe um email valido para continuar com o pagamento.');
+    }
 
-      let orderItems: Array<Record<string, unknown>>;
-      let stripeImageUrls: Array<string | null>;
+    const successUrl = normalizeText(process.env.STRIPE_SUCCESS_URL);
+    const cancelUrl = normalizeText(process.env.STRIPE_CANCEL_URL);
+    if (!successUrl || !cancelUrl) {
+      throw new Error('Defina STRIPE_SUCCESS_URL e STRIPE_CANCEL_URL no ambiente.');
+    }
 
-      try {
-        const pricedOrder = await buildPricedOrderItems(strapi, cartItems);
-        orderItems = pricedOrder.items;
-        stripeImageUrls = pricedOrder.stripeImageUrls;
-      } catch (error) {
-        throwCheckoutStepError('checkout:price-items', error);
-      }
+    const stripe = getStripeClient();
+    const cartItems = normalizeCartItems(input.items);
+    const recipient = normalizeRecipient(input.recipient_address, customerEmail);
+    const { items: orderItems, stripeImageUrls } = await buildPricedOrderItems(strapi, cartItems);
 
-      const subtotal = roundCurrency(
-        orderItems.reduce((acc, item) => acc + toNumber(item.lineTotal), 0),
-      );
+    const subtotal = roundCurrency(
+      orderItems.reduce((acc, item) => acc + toNumber(item.lineTotal), 0),
+    );
 
-      let couponId: number | null = null;
-      let couponCode = '';
-      let discountTotal = 0;
+    let couponId: number | null = null;
+    let couponCode = '';
+    let discountTotal = 0;
 
-      const requestedCouponCode = normalizeCouponCode(input.couponCode);
-      if (requestedCouponCode) {
-        const cupomService = strapi.service('api::cupom.cupom') as any;
-        const couponValidation = await cupomService.validateForSubtotal(
-          requestedCouponCode,
-          subtotal,
-          customerEmail,
-          user?.id ?? null,
-        );
-
-        if (!couponValidation?.valid) {
-          throw new ApplicationError(
-            couponValidation?.message ?? 'Cupom invalido.',
-          );
-        }
-
-        const parsedCouponId = parseOrderId(couponValidation.couponId);
-        couponId = parsedCouponId;
-        couponCode = normalizeCouponCode(couponValidation.code ?? requestedCouponCode);
-        discountTotal = roundCurrency(toNumber(couponValidation.discountAmount));
-      }
-
-      // Campos de frete do Melhor Envio enviados pelo frontend
-      const shippingService = normalizeText(input.shipping_service);
-      const shippingCarrier = normalizeText(input.shipping_carrier);
-      const shippingServiceId = toInteger(input.shipping_service_id);
-      const shippingPrice = roundCurrency(Math.max(toNumber(input.shipping_price ?? 0), 0));
-      const shippingDeadline = toInteger(input.shipping_deadline);
-      const recipientAddress = (input.recipient_address ?? null) as Record<string, unknown> | null;
-
-      // Prefere shipping_price (Melhor Envio); mantém shippingTotal para retrocompatibilidade
-      const shippingTotal = shippingPrice > 0
-        ? shippingPrice
-        : roundCurrency(Math.max(toNumber(input.shippingTotal ?? 0), 0));
-      const total = roundCurrency(Math.max(subtotal - discountTotal + shippingTotal, 0));
-
-      if (total <= 0) {
-        throw new ApplicationError('Total do pedido deve ser maior que zero.');
-      }
-
-      const subtotalCents = orderItems.reduce(
-        (acc, item) => acc + toCents(item.lineTotal),
-        0,
-      );
-      const discountCents = Math.min(toCents(discountTotal), subtotalCents);
-      const shippingCents = toCents(shippingTotal);
-      const discountedLineCents = distributeDiscountByLine(
-        orderItems.map((item) => toCents(item.lineTotal)),
-        discountCents,
-      );
-
-      const cliente = user?.id
-        ? await getOrCreateClienteByUserId(strapi, user)
-        : null;
-      const clienteId = toInteger((cliente as any)?.id);
-      const orderNumber = await generateUniqueOrderNumber(strapi);
-
-      const pedidoData: Record<string, unknown> = {
-        orderNumber,
+    const requestedCouponCode = normalizeCouponCode(input.couponCode);
+    if (requestedCouponCode) {
+      const couponValidation = await (strapi.service('api::cupom.cupom') as any).validateForSubtotal(
+        requestedCouponCode,
+        subtotal,
         customerEmail,
-        status: 'pending_payment',
-        paymentStatus: 'unpaid',
-        currency,
-        items: orderItems,
+        user?.id ?? null,
+      );
+
+      if (!couponValidation?.valid) {
+        throw new ApplicationError(couponValidation?.message ?? 'Cupom invalido.');
+      }
+
+      couponId = parsePositiveId(couponValidation.couponId);
+      couponCode = normalizeCouponCode(couponValidation.code ?? requestedCouponCode);
+      discountTotal = roundCurrency(toNumber(couponValidation.discountAmount));
+    }
+
+    const shippingOption = await (strapi.service('api::shipping.shipping') as any).findOption({
+      zipcode: recipient.zipcode,
+      orderItems: cartItems,
+      serviceId: parsePositiveId(input.shipping_service_id),
+    });
+    const shippingTotal = roundCurrency(toNumber(shippingOption.price));
+    const total = roundCurrency(Math.max(subtotal - discountTotal + shippingTotal, 0));
+
+    if (total <= 0) {
+      throw new ApplicationError('Total do pedido deve ser maior que zero.');
+    }
+
+    const subtotalCents = orderItems.reduce((acc, item) => acc + toCents(item.lineTotal), 0);
+    const discountCents = Math.min(toCents(discountTotal), subtotalCents);
+    const shippingCents = toCents(shippingTotal);
+    const discountedLineCents = distributeDiscountByLine(
+      orderItems.map((item) => toCents(item.lineTotal)),
+      discountCents,
+    );
+
+    const cliente = user?.id ? await getOrCreateClienteByUserId(strapi, user) : null;
+    const clienteId = toInteger(cliente?.id);
+
+    const pedidoData: Record<string, unknown> = {
+      orderNumber: await generateUniqueOrderNumber(strapi),
+      customerEmail,
+      customerName: recipient.name,
+      status: 'pending_payment',
+      paymentStatus: 'unpaid',
+      currency: 'BRL',
+      items: orderItems,
+      subtotal,
+      discountTotal,
+      shippingTotal,
+      total,
+      shipping_service: shippingOption.name,
+      shipping_carrier: shippingOption.carrier,
+      shipping_service_id: shippingOption.id,
+      shipping_price: shippingTotal,
+      shipping_deadline: shippingOption.deadline,
+      recipient_address: recipient,
+    };
+
+    if (clienteId) pedidoData.cliente = clienteId;
+    if (couponCode) pedidoData.couponCode = couponCode;
+    if (couponId !== null) pedidoData.coupon = couponId;
+
+    const pedido: any = await strapi.entityService.create(ORDER_UID as any, {
+      data: pedidoData as any,
+    });
+
+    const orderId = parsePositiveId(pedido?.id);
+    if (orderId === null) {
+      throw new Error('Falha ao identificar pedido criado.');
+    }
+
+    const stripeLineItems = orderItems.map((item, index) => {
+      const variantDescription = normalizeText(item.variantDescription);
+      const quantity = toInteger(item.quantity) ?? 1;
+      const lineNameBase = variantDescription
+        ? `${item.productName} (${variantDescription})`
+        : String(item.productName);
+      const productData: Record<string, unknown> = {
+        name: quantity > 1 ? `${lineNameBase} x${quantity}` : lineNameBase,
+      };
+      const stripeImageUrl = stripeImageUrls[index];
+      if (stripeImageUrl) {
+        productData.images = [stripeImageUrl];
+      }
+
+      return {
+        quantity: 1,
+        price_data: {
+          currency: 'brl',
+          product_data: productData,
+          unit_amount: discountedLineCents[index],
+        },
+      };
+    });
+
+    if (shippingCents > 0) {
+      stripeLineItems.push({
+        quantity: 1,
+        price_data: {
+          currency: 'brl',
+          product_data: { name: `Frete - ${shippingOption.carrier} ${shippingOption.name}` },
+          unit_amount: shippingCents,
+        },
+      });
+    }
+
+    const stripeTotalCents = stripeLineItems.reduce(
+      (acc, item) => acc + item.price_data.unit_amount * item.quantity,
+      0,
+    );
+    if (stripeTotalCents !== toCents(total)) {
+      throw new Error(
+        `Total do Stripe divergente: esperado ${total.toFixed(2)}, calculado ${fromCents(stripeTotalCents).toFixed(2)}.`,
+      );
+    }
+
+    const metadata = { orderId: String(orderId) };
+
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      customer_email: customerEmail,
+      client_reference_id: String(orderId),
+      success_url: ensureStripeSessionIdInSuccessUrl(successUrl),
+      cancel_url: cancelUrl,
+      payment_method_types: ['card'],
+      line_items: stripeLineItems,
+      metadata,
+      payment_intent_data: { metadata },
+    });
+
+    await strapi.db.query(ORDER_UID).update({
+      where: { id: orderId },
+      data: {
+        stripeCheckoutSessionId: normalizeText(session.id) || undefined,
+        stripePaymentIntentId:
+          typeof session.payment_intent === 'string' ? session.payment_intent : undefined,
+      },
+    });
+
+    return {
+      data: {
+        orderId,
+        orderNumber: pedido.orderNumber,
+        currency: 'BRL',
         subtotal,
         discountTotal,
         shippingTotal,
         total,
-      };
+        couponCode: couponCode || null,
+        stripeCheckoutSessionId: session.id,
+        checkoutUrl: session.url,
+      },
+    };
+  },
 
-      const customerName = normalizeText(input.customerName ?? user?.username);
-      if (customerName) pedidoData.customerName = customerName;
-      if (clienteId) pedidoData.cliente = clienteId;
-      if (couponCode) pedidoData.couponCode = couponCode;
-      if (couponId !== null) pedidoData.coupon = couponId;
-      if (input.shippingAddress !== undefined) {
-        pedidoData.shippingAddress = input.shippingAddress;
-      }
-      if (input.billingAddress !== undefined) {
-        pedidoData.billingAddress = input.billingAddress;
-      }
-      const notes = normalizeText(input.notes);
-      if (notes) pedidoData.notes = notes;
-      if (input.metadata !== undefined) {
-        pedidoData.metadata = input.metadata;
-      }
-      if (shippingService) pedidoData.shipping_service = shippingService;
-      if (shippingCarrier) pedidoData.shipping_carrier = shippingCarrier;
-      if (shippingPrice > 0) pedidoData.shipping_price = shippingPrice;
-      if (shippingDeadline !== null) pedidoData.shipping_deadline = shippingDeadline;
-      if (recipientAddress !== null) pedidoData.recipient_address = recipientAddress;
+  async confirmPaymentFromStripe(refs: StripeRefs) {
+    const order = await findOrderByStripeReferences(strapi, refs);
+    if (!order) {
+      return { updated: false, message: 'Pedido nao identificado.' };
+    }
 
-      let pedido: any;
+    const couponId = parsePositiveId(order.coupon?.id);
+    const paidData = {
+      status: 'paid',
+      paymentStatus: 'paid',
+      paidAt: new Date(),
+      ...stripeData(refs),
+    };
 
-      try {
-        pedido = await strapi.entityService.create('api::pedido.pedido', {
-          data: pedidoData as any,
-        });
-      } catch (error) {
-        const idDebugEntries = collectIdDebugEntries(pedidoData);
-        const idDebug = formatIdDebugEntries(idDebugEntries);
-        strapi.log.error('[checkout:create-order] snapshot', idDebug);
-        throwCheckoutStepError(
-          'checkout:create-order',
-          `${toErrorMessage(error)} | ${idDebug}`,
+    const claimPayment = async (data: Record<string, unknown>) => {
+      const { count } = await strapi.db.query(ORDER_UID).updateMany({
+        where: { id: order.id, paymentStatus: { $in: PAYABLE_STATUSES } },
+        data,
+      });
+      return count > 0;
+    };
+
+    const reviewNotes: string[] = [];
+    let claimed = false;
+
+    try {
+      claimed = await strapi.db.transaction(async ({ trx }) => {
+        if (!(await claimPayment({ ...paidData, stockApplied: true }))) return false;
+        await applyOrderStock(strapi, trx, order.items ?? [], 'decrease');
+        if (couponId && !(await registerCouponUsage(strapi, trx, couponId))) {
+          reviewNotes.push('Cupom usado acima do limite configurado.');
+        }
+        return true;
+      });
+    } catch (error) {
+      if (!(error instanceof StockShortageError)) throw error;
+
+      reviewNotes.push(
+        `Pagamento confirmado sem estoque suficiente (${error.message}). Verifique a reposicao ou reembolse a cliente.`,
+      );
+      claimed = await strapi.db.transaction(async ({ trx }) => {
+        if (!(await claimPayment({ ...paidData, stockApplied: false }))) return false;
+        if (couponId) await registerCouponUsage(strapi, trx, couponId);
+        return true;
+      });
+    }
+
+    if (!claimed) {
+      return { updated: false, orderId: order.id, message: 'Pagamento ja registrado.' };
+    }
+
+    if (reviewNotes.length > 0) {
+      await strapi.db.query(ORDER_UID).update({
+        where: { id: order.id },
+        data: { needsReview: true, notes: appendNote(order.notes, reviewNotes.join(' ')) },
+      });
+      strapi.log.warn(`[pedido ${order.id}] precisa de revisao: ${reviewNotes.join(' ')}`);
+    }
+
+    return { updated: true, orderId: order.id, needsReview: reviewNotes.length > 0 };
+  },
+
+  async markPaymentFailedFromStripe(refs: StripeRefs) {
+    const order = await findOrderByStripeReferences(strapi, refs);
+    if (!order) {
+      return { updated: false, message: 'Pedido nao identificado.' };
+    }
+
+    const { count } = await strapi.db.query(ORDER_UID).updateMany({
+      where: { id: order.id, paymentStatus: 'unpaid' },
+      data: { status: 'payment_failed', paymentStatus: 'failed', ...stripeData(refs) },
+    });
+
+    return { updated: count > 0 };
+  },
+
+  async markExpiredFromStripe(refs: StripeRefs) {
+    const order = await findOrderByStripeReferences(strapi, refs);
+    if (!order) {
+      return { updated: false, message: 'Pedido nao identificado.' };
+    }
+
+    const { count } = await strapi.db.query(ORDER_UID).updateMany({
+      where: { id: order.id, paymentStatus: { $in: PAYABLE_STATUSES } },
+      data: { status: 'canceled', canceledAt: new Date() },
+    });
+
+    return { updated: count > 0 };
+  },
+
+  async markRefundedFromStripe(refs: StripeRefs, fullRefund: boolean) {
+    const order = await findOrderByStripeReferences(strapi, refs);
+    if (!order) {
+      return { updated: false, message: 'Pedido nao identificado.' };
+    }
+
+    if (!fullRefund) {
+      const { count } = await strapi.db.query(ORDER_UID).updateMany({
+        where: { id: order.id, paymentStatus: 'paid' },
+        data: { paymentStatus: 'partially_refunded' },
+      });
+      return { updated: count > 0 };
+    }
+
+    const couponId = parsePositiveId(order.coupon?.id);
+
+    const updated = await strapi.db.transaction(async ({ trx }) => {
+      const { count } = await strapi.db.query(ORDER_UID).updateMany({
+        where: { id: order.id, paymentStatus: { $in: PAID_STATUSES } },
+        data: { status: 'refunded', paymentStatus: 'refunded', stockApplied: false },
+      });
+      if (!count) return false;
+
+      if (order.stockApplied) {
+        await applyOrderStock(strapi, trx, order.items ?? [], 'increase');
+      }
+      if (couponId) await releaseCouponUsage(strapi, trx, couponId);
+      return true;
+    });
+
+    return { updated };
+  },
+
+  scheduleShippingLabel(orderId: number) {
+    setImmediate(() => {
+      (strapi.service('api::shipping.shipping') as any)
+        .createLabelForOrder(orderId)
+        .catch((error: unknown) =>
+          strapi.log.error(`[melhorenvio] falha ao gerar etiqueta do pedido ${orderId}`, error),
         );
-      }
+    });
+  },
 
-      const orderId = parseOrderId((pedido as any)?.id);
-      const orderDocumentId = normalizeText((pedido as any)?.documentId);
-      if (orderId === null && !orderDocumentId) {
-        throw new ApplicationError('Falha ao identificar pedido criado.');
-      }
+  async processStripeEvent(event: any) {
+    const type = String(event?.type ?? '');
+    const object = event?.data?.object ?? {};
+    const refs = extractStripeRefs(type, object);
 
-      const stripeLineItems = orderItems.map((item, index) => {
-        const variantDescription = normalizeText(item.variantDescription);
-        const quantity = toInteger(item.quantity) ?? 1;
-        const lineNameBase = variantDescription
-          ? `${item.productName} (${variantDescription})`
-          : String(item.productName);
-        const lineName =
-          quantity > 1 ? `${lineNameBase} x${quantity}` : lineNameBase;
-        const productData: Record<string, unknown> = {
-          name: lineName,
-        };
-        const stripeImageUrl = stripeImageUrls[index];
-        if (stripeImageUrl) {
-          productData.images = [stripeImageUrl];
+    switch (type) {
+      case 'checkout.session.completed':
+      case 'checkout.session.async_payment_succeeded': {
+        if (object.payment_status !== 'paid') {
+          return { handled: true, updated: false, message: 'Pagamento ainda pendente.' };
         }
 
-        return {
-          quantity: 1,
-          price_data: {
-            currency: currency.toLowerCase(),
-            product_data: productData,
-            unit_amount: discountedLineCents[index],
-          },
-        };
-      });
-
-      if (shippingCents > 0) {
-        const freteLabel =
-          shippingCarrier && shippingService
-            ? `Frete — ${shippingCarrier} ${shippingService}`
-            : 'Frete';
-        stripeLineItems.push({
-          quantity: 1,
-          price_data: {
-            currency: currency.toLowerCase(),
-            product_data: { name: freteLabel },
-            unit_amount: shippingCents,
-          },
-        });
+        const result = await this.confirmPaymentFromStripe(refs);
+        if (result.updated && !result.needsReview && result.orderId) {
+          this.scheduleShippingLabel(result.orderId);
+        }
+        return { handled: true, ...result };
       }
 
-      const stripeTotalCents = stripeLineItems.reduce((acc, item) => {
-        const unitAmount = toNumber(item.price_data?.unit_amount);
-        const quantity = toNumber(item.quantity ?? 1);
-        return acc + Math.round(unitAmount * quantity);
-      }, 0);
+      case 'checkout.session.async_payment_failed':
+      case 'payment_intent.payment_failed':
+        return { handled: true, ...(await this.markPaymentFailedFromStripe(refs)) };
 
-      const expectedTotalCents = toCents(total);
-      if (stripeTotalCents !== expectedTotalCents) {
-        throw new ApplicationError(
-          `Falha ao montar total no Stripe. Esperado ${fromCents(expectedTotalCents).toFixed(2)} e calculado ${fromCents(stripeTotalCents).toFixed(2)}.`,
-        );
-      }
+      case 'checkout.session.expired':
+        return { handled: true, ...(await this.markExpiredFromStripe(refs)) };
 
-      const metadata: Record<string, string> = {
-        orderId: orderId !== null ? String(orderId) : orderDocumentId,
-      };
-      if (orderDocumentId) metadata.orderDocumentId = orderDocumentId;
-      if (clienteId) metadata.clienteId = String(clienteId);
-      if (user?.id) metadata.userId = String(user.id);
-
-      // Frete e destinatário — necessários para gerar etiqueta no webhook
-      if (shippingServiceId !== null) metadata.shipping_service_id = String(shippingServiceId);
-      if (recipientAddress) {
-        if (recipientAddress.name) metadata.recipient_name = String(recipientAddress.name);
-        if (recipientAddress.cpf) metadata.recipient_cpf = String(recipientAddress.cpf);
-        if (recipientAddress.phone) metadata.recipient_phone = String(recipientAddress.phone);
-        if (recipientAddress.email) metadata.recipient_email = String(recipientAddress.email);
-        if (recipientAddress.zipcode) metadata.recipient_zipcode = String(recipientAddress.zipcode);
-        if (recipientAddress.street) metadata.recipient_street = String(recipientAddress.street);
-        if (recipientAddress.number) metadata.recipient_number = String(recipientAddress.number);
-        if (recipientAddress.complement) metadata.recipient_complement = String(recipientAddress.complement);
-        if (recipientAddress.neighborhood) metadata.recipient_neighborhood = String(recipientAddress.neighborhood);
-        if (recipientAddress.city) metadata.recipient_city = String(recipientAddress.city);
-        if (recipientAddress.state) metadata.recipient_state = String(recipientAddress.state);
-      }
-
-      let session: any;
-
-      try {
-        session = await stripe.checkout.sessions.create({
-          mode: 'payment',
-          customer_email: customerEmail,
-          client_reference_id:
-            orderId !== null ? String(orderId) : orderDocumentId,
-          success_url: successUrlWithSessionId,
-          cancel_url: cancelUrl,
-          payment_method_types: ['card'],
-          line_items: stripeLineItems,
-          metadata,
-          payment_intent_data: {
-            metadata,
-          },
-        });
-      } catch (error) {
-        throwCheckoutStepError('checkout:stripe-session', error);
-      }
-
-      const whereForUpdate =
-        orderId !== null ? { id: orderId } : { documentId: orderDocumentId };
-
-      try {
-        await strapi.db.query('api::pedido.pedido').update({
-          where: whereForUpdate,
-          data: {
-            stripeCheckoutSessionId: normalizeText(session.id) || undefined,
-            stripePaymentIntentId:
-              typeof session.payment_intent === 'string'
-                ? session.payment_intent
-                : undefined,
-            stripeCustomerId:
-              typeof session.customer === 'string' ? session.customer : undefined,
-          },
-        });
-      } catch (error) {
-        throwCheckoutStepError('checkout:link-session', error);
-      }
-
-      return {
-        data: {
-          orderId,
-          orderDocumentId: orderDocumentId || null,
-          orderNumber: pedido.orderNumber,
-          currency,
-          subtotal,
-          discountTotal,
-          shippingTotal,
-          total,
-          couponCode: couponCode || null,
-          stripeCheckoutSessionId: session.id,
-          checkoutUrl: session.url,
-        },
-      };
-    },
-
-    async confirmCheckoutBySessionId(payload: {
-      stripeCheckoutSessionId?: string | null;
-    }) {
-      const sessionId = normalizeText(payload.stripeCheckoutSessionId);
-      if (!sessionId) {
-        throw new ApplicationError('Informe stripeCheckoutSessionId.');
-      }
-
-      const stripe = getStripeClient();
-      let session: any;
-
-      try {
-        session = await stripe.checkout.sessions.retrieve(sessionId);
-      } catch (error) {
-        throwCheckoutStepError('checkout:retrieve-session', error);
-      }
-
-      const sessionStatus = normalizeText(session?.status);
-      const paymentStatus = normalizeText(session?.payment_status);
-
-      if (sessionStatus !== 'complete' || paymentStatus !== 'paid') {
+      case 'charge.refunded':
         return {
           handled: true,
-          updated: false,
-          message:
-            'Pagamento ainda nao confirmado no Stripe para esta sessao.',
-          sessionStatus: sessionStatus || null,
-          paymentStatus: paymentStatus || null,
+          ...(await this.markRefundedFromStripe(refs, Boolean(object.refunded))),
         };
-      }
 
-      const metadata = (session?.metadata ?? {}) as Record<string, unknown>;
-      const paymentMethodTypes = Array.isArray(session?.payment_method_types)
-        ? session.payment_method_types
-        : [];
-
-      const result = await this.confirmPaymentFromStripe({
-        orderId:
-          metadata.orderId ??
-          session?.client_reference_id ??
-          session?.metadata?.orderId,
-        stripeCheckoutSessionId: session?.id ?? null,
-        stripePaymentIntentId:
-          typeof session?.payment_intent === 'string'
-            ? session.payment_intent
-            : session?.payment_intent?.id ?? null,
-        stripeCustomerId:
-          typeof session?.customer === 'string'
-            ? session.customer
-            : session?.customer?.id ?? null,
-        stripePaymentMethod: paymentMethodTypes[0] ?? null,
-      });
-
-      return {
-        handled: true,
-        ...result,
-      };
-    },
-
-    async confirmPaymentFromStripe(payload: {
-      orderId?: number | string;
-      stripeCheckoutSessionId?: string | null;
-      stripePaymentIntentId?: string | null;
-      stripeCustomerId?: string | null;
-      stripePaymentMethod?: string | null;
-    }) {
-      const sessionId = normalizeText(payload.stripeCheckoutSessionId);
-      const paymentIntentId = normalizeText(payload.stripePaymentIntentId);
-
-      const pedido = await findOrderByStripeReferences(strapi, payload);
-      if (!pedido) {
-        return { updated: false, message: 'Pedido nao identificado.' };
-      }
-
-      if (String(pedido.paymentStatus) === 'refunded') {
-        return {
-          updated: false,
-          message: 'Pedido ja esta reembolsado. Evento ignorado.',
-        };
-      }
-
-      const alreadyPaid = isPaidStatus(pedido.paymentStatus);
-      if (!alreadyPaid) {
-        await applyStockMovementForOrder(strapi, pedido.id, 'decrease');
-      }
-      const now = new Date().toISOString();
-
-      const updated = await strapi.db.query('api::pedido.pedido').update({
-        where: { id: pedido.id },
-        data: {
-          status: 'paid',
-          paymentStatus: 'paid',
-          paidAt: alreadyPaid ? undefined : now,
-          stripeCheckoutSessionId: sessionId || undefined,
-          stripePaymentIntentId: paymentIntentId || undefined,
-          stripeCustomerId: normalizeText(payload.stripeCustomerId) || undefined,
-          stripePaymentMethod: normalizeText(payload.stripePaymentMethod) || undefined,
-        },
-      });
-
-      if (!alreadyPaid && pedido.coupon?.id) {
-        const cupom = await strapi.db.query('api::cupom.cupom').findOne({
-          where: { id: pedido.coupon.id },
-          select: ['id', 'usageCount'],
-        });
-
-        if (cupom?.id) {
-          const currentUsage = Number(cupom.usageCount ?? 0);
-          await strapi.db.query('api::cupom.cupom').update({
-            where: { id: cupom.id },
-            data: { usageCount: currentUsage + 1 },
-          });
-        }
-      }
-
-      return { updated: true, pedido: updated };
-    },
-
-    async markPaymentFailedFromStripe(payload: {
-      orderId?: number | string;
-      stripeCheckoutSessionId?: string | null;
-      stripePaymentIntentId?: string | null;
-      stripeCustomerId?: string | null;
-    }) {
-      const pedido = await findOrderByStripeReferences(strapi, payload);
-      if (!pedido) {
-        return { updated: false, message: 'Pedido nao identificado.' };
-      }
-
-      if (isPaidStatus(pedido.paymentStatus)) {
-        return {
-          updated: false,
-          message: 'Pedido ja pago/reembolsado. Falha ignorada.',
-        };
-      }
-
-      const updated = await strapi.db.query('api::pedido.pedido').update({
-        where: { id: pedido.id },
-        data: {
-          status: 'payment_failed',
-          paymentStatus: 'failed',
-          stripeCheckoutSessionId:
-            normalizeText(payload.stripeCheckoutSessionId) || undefined,
-          stripePaymentIntentId:
-            normalizeText(payload.stripePaymentIntentId) || undefined,
-          stripeCustomerId: normalizeText(payload.stripeCustomerId) || undefined,
-        },
-      });
-
-      return { updated: true, pedido: updated };
-    },
-
-    async markRefundedFromStripe(payload: {
-      orderId?: number | string;
-      stripePaymentIntentId?: string | null;
-    }) {
-      const pedido = await findOrderByStripeReferences(strapi, payload);
-      if (!pedido) {
-        return { updated: false, message: 'Pedido nao identificado.' };
-      }
-
-      if (String(pedido.paymentStatus) === 'refunded') {
-        return { updated: false, message: 'Pedido ja reembolsado.' };
-      }
-
-      if (isPaidStatus(pedido.paymentStatus)) {
-        await applyStockMovementForOrder(strapi, pedido.id, 'increase');
-      }
-
-      const updated = await strapi.db.query('api::pedido.pedido').update({
-        where: { id: pedido.id },
-        data: {
-          status: 'refunded',
-          paymentStatus: 'refunded',
-          stripePaymentIntentId:
-            normalizeText(payload.stripePaymentIntentId) || undefined,
-        },
-      });
-
-      return { updated: true, pedido: updated };
-    },
-
-    async processStripeEvent(event: any) {
-      const type = String(event?.type ?? '');
-      const object = event?.data?.object ?? {};
-
-      switch (type) {
-        case 'checkout.session.completed': {
-          const metadata = (object.metadata ?? {}) as Record<string, unknown>;
-          const paymentMethodTypes = Array.isArray(object.payment_method_types)
-            ? object.payment_method_types
-            : [];
-
-          const result = await this.confirmPaymentFromStripe({
-            orderId:
-              metadata.orderId ??
-              object.client_reference_id ??
-              object.metadata?.orderId,
-            stripeCheckoutSessionId: object.id ?? null,
-            stripePaymentIntentId:
-              typeof object.payment_intent === 'string'
-                ? object.payment_intent
-                : object.payment_intent?.id ?? null,
-            stripeCustomerId:
-              typeof object.customer === 'string'
-                ? object.customer
-                : object.customer?.id ?? null,
-            stripePaymentMethod: paymentMethodTypes[0] ?? null,
-          });
-
-          // Melhor Envio — gera etiqueta após confirmação de pagamento.
-          // Erros são logados mas NÃO relançados para não falhar o webhook.
-          if (result.updated) {
-            try {
-              const meta = metadata as Record<string, string>;
-              const serviceId = parseInt(meta.shipping_service_id ?? '', 10);
-              const pedidoId = toInteger((result as any).pedido?.id);
-
-              if (pedidoId && !isNaN(serviceId)) {
-                // Re-busca o pedido com itens para obter productIds e quantidades
-                const pedidoWithItems = (await strapi.db.query('api::pedido.pedido').findOne({
-                  where: { id: pedidoId },
-                  select: ['id'],
-                  populate: { items: true },
-                })) as { id: number; items?: Array<Record<string, unknown>> } | null;
-
-                if (pedidoWithItems?.items?.length) {
-                  // Busca os produtos para obter dimensões (salvas no Passo 1)
-                  const shippingProducts: Array<{
-                    id: number; weight: number; length: number;
-                    width: number; height: number; quantity: number; insurance_value: number;
-                  }> = [];
-
-                  for (const item of pedidoWithItems.items) {
-                    const productId = toInteger(item.productId);
-                    const qty = toInteger(item.quantity);
-                    if (!productId || !qty) continue;
-
-                    const product = (await strapi.db.query('api::produto.produto').findOne({
-                      where: { id: productId },
-                      select: ['id', 'weight', 'length', 'width', 'height', 'price', 'salePrice'],
-                    })) as Record<string, unknown> | null;
-
-                    if (!product?.weight || !product?.length || !product?.width || !product?.height) {
-                      throw new Error(`Produto ${productId} sem dimensões cadastradas.`);
-                    }
-
-                    shippingProducts.push({
-                      id: productId,
-                      weight: toNumber(product.weight),
-                      length: toNumber(product.length),
-                      width: toNumber(product.width),
-                      height: toNumber(product.height),
-                      quantity: qty,
-                      insurance_value: toNumber(product.salePrice ?? product.price),
-                    });
-                  }
-
-                  const toAddress = {
-                    name: meta.recipient_name ?? '',
-                    cpf: meta.recipient_cpf ?? '',
-                    email: meta.recipient_email ?? '',
-                    phone: meta.recipient_phone ?? '',
-                    zipcode: meta.recipient_zipcode ?? '',
-                    street: meta.recipient_street ?? '',
-                    number: meta.recipient_number ?? '',
-                    complement: meta.recipient_complement,
-                    neighborhood: meta.recipient_neighborhood ?? '',
-                    city: meta.recipient_city ?? '',
-                    state: meta.recipient_state ?? '',
-                  };
-
-                  const cartId = await addToCart({
-                    orderId: pedidoId,
-                    serviceId,
-                    toAddress,
-                    products: shippingProducts,
-                  });
-
-                  await strapi.db.query('api::pedido.pedido').update({
-                    where: { id: pedidoId },
-                    data: { melhor_envio_cart_id: cartId },
-                  });
-
-                  const labelUrl = await generateLabel(cartId);
-
-                  await strapi.db.query('api::pedido.pedido').update({
-                    where: { id: pedidoId },
-                    data: { melhor_envio_label_url: labelUrl },
-                  });
-
-                  strapi.log.info(`[melhorenvio] Etiqueta gerada para pedido ${pedidoId}: ${labelUrl}`);
-                }
-              }
-            } catch (meError) {
-              // Log sem relançar — falha no ME não deve invalidar o webhook do Stripe
-              strapi.log.error('[melhorenvio] Falha ao gerar etiqueta após pagamento:', meError);
-            }
-          }
-
-          return { handled: true, ...result };
-        }
-
-        case 'checkout.session.async_payment_failed': {
-          const metadata = (object.metadata ?? {}) as Record<string, unknown>;
-          const result = await this.markPaymentFailedFromStripe({
-            orderId:
-              metadata.orderId ??
-              object.client_reference_id ??
-              object.metadata?.orderId,
-            stripeCheckoutSessionId: object.id ?? null,
-            stripePaymentIntentId:
-              typeof object.payment_intent === 'string'
-                ? object.payment_intent
-                : object.payment_intent?.id ?? null,
-            stripeCustomerId:
-              typeof object.customer === 'string'
-                ? object.customer
-                : object.customer?.id ?? null,
-          });
-
-          return { handled: true, ...result };
-        }
-
-        case 'payment_intent.payment_failed': {
-          const metadata = (object.metadata ?? {}) as Record<string, unknown>;
-          const result = await this.markPaymentFailedFromStripe({
-            orderId: (metadata.orderId as string | number | undefined) ?? null,
-            stripePaymentIntentId: object.id ?? null,
-            stripeCustomerId:
-              typeof object.customer === 'string'
-                ? object.customer
-                : object.customer?.id ?? null,
-          });
-
-          return { handled: true, ...result };
-        }
-
-        case 'charge.refunded': {
-          if (!object.refunded) {
-            return {
-              handled: true,
-              updated: false,
-              message: 'Reembolso parcial recebido. Sem ajuste automatico.',
-            };
-          }
-
-          const metadata = (object.metadata ?? {}) as Record<string, unknown>;
-          const result = await this.markRefundedFromStripe({
-            orderId: (metadata.orderId as string | number | undefined) ?? null,
-            stripePaymentIntentId:
-              typeof object.payment_intent === 'string'
-                ? object.payment_intent
-                : object.payment_intent?.id ?? null,
-          });
-
-          return { handled: true, ...result };
-        }
-
-        default:
-          return { handled: false, updated: false, message: 'Evento ignorado.' };
-      }
-    },
-  }),
-);
+      default:
+        return { handled: false, updated: false, message: 'Evento ignorado.' };
+    }
+  },
+}));

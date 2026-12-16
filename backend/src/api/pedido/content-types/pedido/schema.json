@@ -46,9 +46,23 @@
     },
     "paymentStatus": {
       "type": "enumeration",
-      "enum": ["unpaid", "paid", "partially_refunded", "refunded", "failed"],
+      "enum": [
+        "unpaid",
+        "paid",
+        "partially_refunded",
+        "refunded",
+        "failed"
+      ],
       "default": "unpaid",
       "required": true
+    },
+    "needsReview": {
+      "type": "boolean",
+      "default": false
+    },
+    "stockApplied": {
+      "type": "boolean",
+      "default": false
     },
     "currency": {
       "type": "string",
@@ -121,6 +135,9 @@
     },
     "shipping_carrier": {
       "type": "string"
+    },
+    "shipping_service_id": {
+      "type": "integer"
     },
     "shipping_price": {
       "type": "decimal"

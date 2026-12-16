@@ -6,6 +6,7 @@ export default {
       handler: 'cupom.validate',
       config: {
         auth: false,
+        middlewares: [{ name: 'global::rate-limit', config: { max: 10, windowMs: 60_000 } }],
       },
     },
   ],

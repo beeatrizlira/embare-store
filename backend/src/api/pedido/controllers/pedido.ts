@@ -1,8 +1,5 @@
-/**
- * pedido controller
- */
-
 import { factories } from '@strapi/strapi';
+import { resolveOptionalUser } from '../../../utils/optional-user';
 
 let cachedStripeClient: any = null;
 
@@ -36,20 +33,13 @@ function getStripeClient() {
     throw new Error('STRIPE_SECRET_KEY nao configurada.');
   }
 
-  if (cachedStripeClient) {
-    return cachedStripeClient;
-  }
-
-  try {
+  if (!cachedStripeClient) {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const Stripe = require('stripe');
     cachedStripeClient = new Stripe(secretKey);
-    return cachedStripeClient;
-  } catch (_error) {
-    throw new Error(
-      'Dependencia "stripe" nao instalada. Execute: npm install stripe',
-    );
   }
+
+  return cachedStripeClient;
 }
 
 function getSingleHeaderValue(value: unknown): string {
@@ -83,20 +73,16 @@ export default factories.createCoreController(
   'api::pedido.pedido' as any,
   ({ strapi }) => ({
     async createCheckoutSession(ctx) {
-      const user = ctx.state.user;
+      const user = await resolveOptionalUser(strapi, ctx);
       const payload = ctx.request.body ?? {};
       const service = strapi.service('api::pedido.pedido') as any;
-      console.log(user, payload)
+
       try {
         ctx.body = await service.createCheckoutSessionForUser({
           user,
           payload,
         });
       } catch (error: any) {
-        const message =
-          typeof error?.message === 'string' && error.message.trim()
-            ? error.message
-            : 'Falha ao iniciar checkout.';
         const errorName = String(error?.name ?? '');
 
         if (
@@ -104,11 +90,11 @@ export default factories.createCoreController(
           errorName === 'ValidationError' ||
           errorName === 'YupValidationError'
         ) {
-          return ctx.badRequest(message);
+          return ctx.badRequest(error.message);
         }
 
         strapi.log.error('[checkout/session] erro inesperado', error);
-        return ctx.internalServerError(message);
+        return ctx.internalServerError('Nao foi possivel iniciar o pagamento agora.');
       }
     },
 
@@ -141,10 +127,8 @@ export default factories.createCoreController(
           stripeSignature,
           webhookSecret,
         );
-      } catch (error: any) {
-        return ctx.badRequest(
-          `Webhook invalido: ${error?.message ?? 'assinatura invalida'}.`,
-        );
+      } catch {
+        return ctx.badRequest('Assinatura do webhook invalida.');
       }
 
       const store = strapi.store({ type: 'core', name: 'stripe-webhooks' });

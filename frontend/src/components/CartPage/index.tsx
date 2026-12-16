@@ -74,13 +74,7 @@ export default function CartPage() {
       const session = await createCheckoutSession({
         customerEmail: normalizedEmail,
         items: payloadItems,
-        shipping: {
-          service_id: flowData.shipping.id,
-          service: flowData.shipping.name,
-          carrier: flowData.shipping.carrier,
-          price: flowData.shipping.price,
-          deadline: flowData.shipping.deadline,
-        },
+        shippingServiceId: flowData.shipping.id,
         address: {
           zipcode: onlyDigits(flowData.address.zipcode),
           street: flowData.address.street.trim(),

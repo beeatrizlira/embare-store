@@ -367,7 +367,6 @@ async function resolveCustomerEmail(
 async function validateAndNormalize(event: any, isUpdate = false) {
 
   const { data, where } = event.params;
-  console.log(data.items)
   const current = isUpdate ? await getCurrentOrder(where) : null;
   const currentId = current?.id ?? undefined;
 

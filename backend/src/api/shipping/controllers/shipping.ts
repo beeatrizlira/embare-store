@@ -1,22 +1,21 @@
-export default ({ strapi }: { strapi: any }) => ({
+import type { Core } from '@strapi/strapi';
+
+export default ({ strapi }: { strapi: Core.Strapi }) => ({
   async calculate(ctx: any) {
     const body = ctx.request.body ?? {};
 
     try {
-      const service = strapi.service('api::shipping.shipping') as any;
-      ctx.body = await service.calculate({
+      ctx.body = await strapi.service('api::shipping.shipping').calculate({
         zipcode: body.zipcode,
         orderItems: body.orderItems,
       });
-    } catch (err: any) {
-      const status = err?.status ?? 500;
-      const message =
-        typeof err?.message === 'string' && err.message.trim()
-          ? err.message
-          : 'Erro ao calcular frete.';
+    } catch (error: any) {
+      if (error?.name === 'ApplicationError') {
+        return ctx.badRequest(error.message);
+      }
 
-      ctx.status = status;
-      ctx.body = { error: { message } };
+      strapi.log.error('[shipping/calculate] falha ao calcular frete', error);
+      return ctx.internalServerError('Nao foi possivel calcular o frete agora.');
     }
   },
 });

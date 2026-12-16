@@ -1,30 +1,20 @@
-/**
- * Serviço Melhor Envio
- *
- * Centraliza toda comunicação com a API do Melhor Envio.
- * O token NUNCA deve ser exposto fora deste arquivo.
- */
-
-// ---------------------------------------------------------------------------
-// Tipos
-// ---------------------------------------------------------------------------
-
 export interface ShippingProduct {
   id: number;
-  width: number;  // cm
+  name?: string;
+  width: number; // cm
   height: number; // cm
   length: number; // cm
   weight: number; // kg
   quantity: number;
-  insurance_value?: number; // valor declarado para seguro
+  insurance_value?: number; // BRL por unidade
 }
 
 export interface ShippingOption {
   id: number;
   name: string;
   carrier: string;
-  price: number;   // BRL
-  deadline: number; // dias úteis
+  price: number; // BRL
+  deadline: number; // dias uteis
 }
 
 export interface RecipientAddress {
@@ -41,17 +31,11 @@ export interface RecipientAddress {
   state: string;
 }
 
-// ---------------------------------------------------------------------------
-// Cache simples com TTL de 10 minutos
-// ---------------------------------------------------------------------------
-
-interface CacheEntry {
-  data: ShippingOption[];
-  expiresAt: number;
-}
-
-const cache = new Map<string, CacheEntry>();
+const REQUEST_TIMEOUT_MS = 15_000;
 const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_MAX_ENTRIES = 500;
+
+const cache = new Map<string, { data: ShippingOption[]; expiresAt: number }>();
 
 function getCached(key: string): ShippingOption[] | null {
   const entry = cache.get(key);
@@ -64,100 +48,57 @@ function getCached(key: string): ShippingOption[] | null {
 }
 
 function setCached(key: string, data: ShippingOption[]): void {
+  if (cache.size >= CACHE_MAX_ENTRIES) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
   cache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
-// ---------------------------------------------------------------------------
-// Helper de fetch
-// ---------------------------------------------------------------------------
-
 function getBaseUrl(): string {
-  const sandbox = process.env.MELHOR_ENVIO_SANDBOX !== 'false';
-  return sandbox
-    ? 'https://sandbox.melhorenvio.com.br'
-    : 'https://melhorenvio.com.br';
+  return process.env.MELHOR_ENVIO_SANDBOX === 'false'
+    ? 'https://melhorenvio.com.br'
+    : 'https://sandbox.melhorenvio.com.br';
 }
 
-async function melhorEnvioFetch<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
-  const token = process.env.MELHOR_ENVIO_TOKEN;
-  if (!token) {
-    throw new Error('MELHOR_ENVIO_TOKEN não configurado.');
-  }
+function requireEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`${name} nao configurado.`);
+  return value;
+}
 
-  const url = `${getBaseUrl()}${path}`;
-
-  const response = await fetch(url, {
-    ...options,
+async function melhorEnvioFetch<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(`${getBaseUrl()}${path}`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
-      'User-Agent': 'Embare Store (contato@embare.com.br)',
-      ...(options.headers ?? {}),
+      Authorization: `Bearer ${requireEnv('MELHOR_ENVIO_TOKEN')}`,
+      'User-Agent': `Embare Store (${requireEnv('MELHOR_ENVIO_FROM_EMAIL')})`,
     },
   });
 
   if (!response.ok) {
-    let detail = '';
-    try {
-      const body = await response.json();
-      detail = body?.message ?? JSON.stringify(body);
-    } catch {
-      detail = await response.text();
-    }
-    throw new Error(
-      `Melhor Envio [${response.status}] ${path}: ${detail}`,
-    );
+    const detail = await response.text().catch(() => '');
+    throw new Error(`Melhor Envio [${response.status}] ${path}: ${detail.slice(0, 500)}`);
   }
 
   return response.json() as Promise<T>;
 }
 
-// ---------------------------------------------------------------------------
-// 1. calculateShipping
-// ---------------------------------------------------------------------------
-
-/**
- * Calcula opções de frete para um conjunto de produtos.
- *
- * @param toZipcode  CEP de destino (só dígitos)
- * @param products   Lista de produtos com dimensões e quantidade
- * @returns          Opções de frete sem erros, ordenadas por preço
- */
 export async function calculateShipping(params: {
   toZipcode: string;
   products: ShippingProduct[];
 }): Promise<ShippingOption[]> {
   const { toZipcode, products } = params;
 
-  // Chave de cache: destino + produtos ordenados por id para ser determinística
   const sortedProducts = [...products].sort((a, b) => a.id - b.id);
   const cacheKey = `${toZipcode}:${JSON.stringify(sortedProducts)}`;
 
   const cached = getCached(cacheKey);
   if (cached) return cached;
-
-  const fromZipcode = process.env.MELHOR_ENVIO_FROM_ZIPCODE;
-  if (!fromZipcode) {
-    throw new Error('MELHOR_ENVIO_FROM_ZIPCODE não configurado.');
-  }
-
-  const body = {
-    from: { postal_code: fromZipcode },
-    to: { postal_code: toZipcode },
-    products: products.map((p) => ({
-      id: String(p.id),
-      width: p.width,
-      height: p.height,
-      length: p.length,
-      weight: p.weight,
-      insurance_value: p.insurance_value ?? 0,
-      quantity: p.quantity,
-    })),
-  };
 
   type MeCalcItem = {
     id: number;
@@ -168,12 +109,20 @@ export async function calculateShipping(params: {
     error?: string;
   };
 
-  const results = await melhorEnvioFetch<MeCalcItem[]>(
-    '/api/v2/me/shipment/calculate',
-    { method: 'POST', body: JSON.stringify(body) },
-  );
+  const results = await melhorEnvioFetch<MeCalcItem[]>('/api/v2/me/shipment/calculate', {
+    from: { postal_code: requireEnv('MELHOR_ENVIO_FROM_ZIPCODE') },
+    to: { postal_code: toZipcode },
+    products: products.map((p) => ({
+      id: String(p.id),
+      width: p.width,
+      height: p.height,
+      length: p.length,
+      weight: p.weight,
+      insurance_value: p.insurance_value ?? 0,
+      quantity: p.quantity,
+    })),
+  });
 
-  // Filtra serviços com erro (transportadora indisponível, CEP não atendido etc.)
   const options: ShippingOption[] = results
     .filter((item) => !item.error && item.price)
     .map((item) => ({
@@ -189,16 +138,18 @@ export async function calculateShipping(params: {
   return options;
 }
 
-// ---------------------------------------------------------------------------
-// 2. addToCart
-// ---------------------------------------------------------------------------
+function buildSingleVolume(products: ShippingProduct[]) {
+  return products.reduce(
+    (volume, p) => ({
+      width: Math.max(volume.width, p.width),
+      length: Math.max(volume.length, p.length),
+      height: volume.height + p.height * p.quantity,
+      weight: volume.weight + p.weight * p.quantity,
+    }),
+    { width: 0, length: 0, height: 0, weight: 0 },
+  );
+}
 
-/**
- * Insere o pedido no carrinho do Melhor Envio.
- * Deve ser chamado após pagamento confirmado.
- *
- * @returns ID do pedido criado no Melhor Envio (melhor_envio_cart_id)
- */
 export async function addToCart(params: {
   orderId: string | number;
   serviceId: number;
@@ -207,27 +158,20 @@ export async function addToCart(params: {
 }): Promise<string> {
   const { orderId, serviceId, toAddress, products } = params;
 
-  const fromName = process.env.MELHOR_ENVIO_FROM_NAME;
-  const fromDocument = process.env.MELHOR_ENVIO_FROM_DOCUMENT;
-  const fromEmail = process.env.MELHOR_ENVIO_FROM_EMAIL;
-  const fromPhone = process.env.MELHOR_ENVIO_FROM_PHONE;
-  const fromZipcode = process.env.MELHOR_ENVIO_FROM_ZIPCODE;
-
-  if (!fromName || !fromDocument || !fromEmail || !fromPhone || !fromZipcode) {
-    throw new Error(
-      'Variáveis MELHOR_ENVIO_FROM_* não configuradas completamente.',
-    );
-  }
-
-  const body = {
+  const result = await melhorEnvioFetch<{ id: string }>('/api/v2/me/cart', {
     service: serviceId,
-    agency: null,
     from: {
-      name: fromName,
-      document: fromDocument,
-      email: fromEmail,
-      phone: fromPhone,
-      postal_code: fromZipcode,
+      name: requireEnv('MELHOR_ENVIO_FROM_NAME'),
+      document: requireEnv('MELHOR_ENVIO_FROM_DOCUMENT'),
+      email: requireEnv('MELHOR_ENVIO_FROM_EMAIL'),
+      phone: requireEnv('MELHOR_ENVIO_FROM_PHONE'),
+      postal_code: requireEnv('MELHOR_ENVIO_FROM_ZIPCODE'),
+      address: requireEnv('MELHOR_ENVIO_FROM_ADDRESS'),
+      number: requireEnv('MELHOR_ENVIO_FROM_NUMBER'),
+      district: requireEnv('MELHOR_ENVIO_FROM_DISTRICT'),
+      city: requireEnv('MELHOR_ENVIO_FROM_CITY'),
+      state_abbr: requireEnv('MELHOR_ENVIO_FROM_STATE'),
+      country_id: 'BR',
     },
     to: {
       name: toAddress.name,
@@ -244,16 +188,12 @@ export async function addToCart(params: {
       country_id: 'BR',
     },
     products: products.map((p) => ({
-      name: `Produto #${p.id}`,
+      name: p.name ?? `Produto #${p.id}`,
       quantity: p.quantity,
       unitary_value: p.insurance_value ?? 0,
     })),
-    volumes: products.map((p) => ({
-      height: p.height,
-      width: p.width,
-      length: p.length,
-      weight: p.weight,
-    })),
+    // Correios, J&T e Loggi aceitam um unico volume por envio.
+    volumes: [buildSingleVolume(products)],
     tag: String(orderId),
     options: {
       insurance_value: products.reduce(
@@ -262,62 +202,39 @@ export async function addToCart(params: {
       ),
       receipt: false,
       own_hand: false,
-      collect: false,
+      non_commercial: true,
     },
-  };
-
-  type MeCartResponse = { id: string };
-
-  const result = await melhorEnvioFetch<MeCartResponse>(
-    '/api/v2/me/cart',
-    { method: 'POST', body: JSON.stringify(body) },
-  );
+  });
 
   return result.id;
 }
 
-// ---------------------------------------------------------------------------
-// 3. generateLabel
-// ---------------------------------------------------------------------------
-
-/**
- * Gera a etiqueta de envio para um pedido já inserido no carrinho.
- *
- * @param cartId  ID retornado por addToCart
- * @returns       URL da etiqueta PDF
- */
-export async function generateLabel(cartId: string): Promise<string> {
-  type MeGenerateResponse = { [cartId: string]: { link: string } };
-
-  const result = await melhorEnvioFetch<MeGenerateResponse>(
-    '/api/v2/me/shipment/generate',
-    {
-      method: 'POST',
-      body: JSON.stringify({ orders: [cartId] }),
-    },
-  );
-
-  const labelData = result[cartId];
-  if (!labelData?.link) {
-    throw new Error(
-      `Melhor Envio não retornou link de etiqueta para o pedido ${cartId}.`,
-    );
-  }
-
-  return labelData.link;
+export async function purchaseLabel(cartId: string): Promise<void> {
+  await melhorEnvioFetch('/api/v2/me/shipment/checkout', { orders: [cartId] });
 }
 
-// ---------------------------------------------------------------------------
-// 4. getTracking
-// ---------------------------------------------------------------------------
-
-/**
- * Consulta o rastreamento de um pedido.
- *
- * @param trackingCode  Código de rastreamento (ex: AA123456789BR)
- */
-export async function getTracking(trackingCode: string): Promise<unknown> {
-  return melhorEnvioFetch(
-    `/api/v2/me/shipment/tracking?orders[]=${encodeURIComponent(trackingCode)}`,
+export async function generateLabel(cartId: string): Promise<void> {
+  const result = await melhorEnvioFetch<Record<string, { status?: boolean; message?: string }>>(
+    '/api/v2/me/shipment/generate',
+    { orders: [cartId] },
   );
+
+  if (!result[cartId]?.status) {
+    throw new Error(
+      `Melhor Envio nao gerou a etiqueta ${cartId}: ${result[cartId]?.message ?? 'sem detalhes'}.`,
+    );
+  }
+}
+
+export async function printLabel(cartId: string): Promise<string> {
+  const result = await melhorEnvioFetch<{ url?: string }>('/api/v2/me/shipment/print', {
+    mode: 'private',
+    orders: [cartId],
+  });
+
+  if (!result.url) {
+    throw new Error(`Melhor Envio nao retornou o link de impressao da etiqueta ${cartId}.`);
+  }
+
+  return result.url;
 }

@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { ProductNormalized } from '@/utils/normalizers/product';
 import { getStrapiMediaUrl } from '@/utils/strapiMedia';
+import MarkdownContent from '@/components/MarkdownContent';
 import styles from './styles.module.scss';
 import { useCartStore } from '@/store/cart';
 
@@ -93,11 +94,6 @@ export default function ProductDetail({ product }: ProductDetailProps) {
       x: Math.max(0, Math.min(100, x)),
       y: Math.max(0, Math.min(100, y)),
     });
-  }
-
-  function hasHtmlContent(content?: string): boolean {
-    if (!content) return false;
-    return /<\/?[a-z][\s\S]*>/i.test(content);
   }
 
   function onSelectColor(color: string) {
@@ -289,11 +285,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
         {product.description && (
           <div className={styles.description}>
             <h2>Descricao</h2>
-            {hasHtmlContent(product.description) ? (
-              <div dangerouslySetInnerHTML={{ __html: product.description }} />
-            ) : (
-              <p>{product.description}</p>
-            )}
+            <MarkdownContent content={product.description} />
           </div>
         )}
       </div>

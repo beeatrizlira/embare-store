@@ -7,14 +7,6 @@ interface CheckoutItemInput {
   quantity: number;
 }
 
-interface ShippingInput {
-  service_id: number;
-  service: string;
-  carrier: string;
-  price: number;
-  deadline: number;
-}
-
 interface AddressInput {
   zipcode: string;
   street: string;
@@ -35,8 +27,7 @@ interface CustomerInput {
 interface CreateCheckoutSessionInput {
   customerEmail: string;
   items: CheckoutItemInput[];
-  currency?: string;
-  shipping?: ShippingInput;
+  shippingServiceId: number;
   address?: AddressInput;
   customer?: CustomerInput;
 }
@@ -78,14 +69,7 @@ export async function createCheckoutSession(
     body: JSON.stringify({
       customerEmail: input.customerEmail,
       items: input.items,
-      currency: input.currency ?? 'BRL',
-      ...(input.shipping && {
-        shipping_service_id: input.shipping.service_id,
-        shipping_service: input.shipping.service,
-        shipping_carrier: input.shipping.carrier,
-        shipping_price: input.shipping.price,
-        shipping_deadline: input.shipping.deadline,
-      }),
+      shipping_service_id: input.shippingServiceId,
       ...(input.address &&
         input.customer && {
           recipient_address: {

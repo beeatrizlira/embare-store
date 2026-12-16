@@ -9,7 +9,7 @@ interface MarkdownContentProps {
 function sanitizeHref(value: string): string {
   const href = value.trim();
   if (
-    href.startsWith('/') ||
+    (href.startsWith('/') && !href.startsWith('//')) ||
     href.startsWith('#') ||
     href.startsWith('mailto:') ||
     href.startsWith('tel:')
