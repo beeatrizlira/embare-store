@@ -184,7 +184,7 @@ O checkout aceita só cartão à vista. Em joias, a cliente brasileira espera Pi
 | PAY-04 | P1: Escolher a forma de pagamento | Execute | Implementing |
 | PAY-05 | P1: Pagar com Pix | Execute | Implementing |
 | PAY-06 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-07 | P1: Pagar com Pix | Design | Pending |
+| PAY-07 | P1: Pagar com Pix | Execute | Implementing |
 | PAY-08 | P1: Pagar com Pix | Execute | Implementing |
 | PAY-09 | P1: Pagar com Pix | Execute | Implementing |
 | PAY-10 | P1: Pagar com Pix | Execute | Implementing |

@@ -1,5 +1,6 @@
 import { factories } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
+import { ensureStripeSessionIdInSuccessUrl } from '../../../modules/checkout/infrastructure/stripe/stripe-payment-gateway';
 import { normalizeCartItems, type CartItem } from '../../../utils/cart';
 import {
   applyOrderStock,
@@ -125,12 +126,6 @@ function normalizeBaseUrl(value: unknown): string {
   const base = normalizeText(value);
   if (!base) return '';
   return base.replace(/\/+$/, '');
-}
-
-function ensureStripeSessionIdInSuccessUrl(value: string): string {
-  if (value.includes('{CHECKOUT_SESSION_ID}')) return value;
-  const separator = value.includes('?') ? '&' : '?';
-  return `${value}${separator}session_id={CHECKOUT_SESSION_ID}`;
 }
 
 function inferPublicBaseUrlFromStripeUrls(): string {

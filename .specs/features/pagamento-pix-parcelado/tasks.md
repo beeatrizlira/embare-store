@@ -411,12 +411,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes com cliente Stripe falso: Pix → `['pix']`, `expires_after_seconds: 1800`, `expires_at` = agora + 1860; cartão → `['card']`, `installments.enabled: true`, sem `expires_at`; `completed` pago → `paid`; `completed` não pago → `pending`; `async_payment_succeeded` → `paid`; `async_payment_failed` → `failed`; `expired` → `expired`; `charge.refunded` total e parcial; evento desconhecido → `ignored`; assinatura inválida lança
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 12 testes unitários passam
+- [x] Testes com cliente Stripe falso: Pix → `['pix']`, `expires_after_seconds: 1800`, `expires_at` = agora + 1860; cartão → `['card']`, `installments.enabled: true`, sem `expires_at`; `completed` pago → `paid`; `completed` não pago → `pending`; `async_payment_succeeded` → `paid`; `async_payment_failed` → `failed`; `expired` → `expired`; `charge.refunded` total e parcial; evento desconhecido → `ignored`; assinatura inválida lança
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 12 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): adiciona gateway stripe com pix e parcelamento`
 
