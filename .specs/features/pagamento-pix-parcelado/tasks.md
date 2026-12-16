@@ -277,12 +277,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes: cada linha da tabela do design; `pending` não muda nada; `failed` e `expired` não aceitam origem `paid`
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 7 testes unitários passam
+- [x] Testes: cada linha da tabela do design; `pending` não muda nada; `failed` e `expired` não aceitam origem `paid`
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 7 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): define transições válidas do pagamento`
 

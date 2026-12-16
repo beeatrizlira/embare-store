@@ -187,11 +187,11 @@ O checkout aceita só cartão à vista. Em joias, a cliente brasileira espera Pi
 | PAY-07 | P1: Pagar com Pix | Design | Pending |
 | PAY-08 | P1: Pagar com Pix | Design | Pending |
 | PAY-09 | P1: Pagar com Pix | Design | Pending |
-| PAY-10 | P1: Pagar com Pix | Design | Pending |
+| PAY-10 | P1: Pagar com Pix | Execute | Implementing |
 | PAY-11 | P1: Pagar com Pix | Design | Pending |
 | PAY-12 | P1: Pagar com Pix | Design | Pending |
-| PAY-13 | P1: Pagar com Pix | Design | Pending |
-| PAY-14 | P1: Pagar com Pix | Design | Pending |
+| PAY-13 | P1: Pagar com Pix | Execute | Implementing |
+| PAY-14 | P1: Pagar com Pix | Execute | Implementing |
 | PAY-15 | P1: Pagar com cartão parcelado | Design | Pending |
 | PAY-16 | P1: Pagar com cartão parcelado | Execute | Implementing |
 | PAY-17 | P1: Ver o status real depois de pagar | Design | Pending |
