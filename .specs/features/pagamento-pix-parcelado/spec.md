@@ -197,13 +197,13 @@ O checkout aceita só cartão à vista. Em joias, a cliente brasileira espera Pi
 | PAY-17 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-18 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-19 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-20 | P1: Ver o status real depois de pagar | Design | Pending |
+| PAY-20 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-21 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-22 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-23 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-24 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-25 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-26 | P1: Ver o status real depois de pagar | Design | Pending |
+| PAY-26 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-27 | Edge case | Execute | Implementing |
 | PAY-28 | Edge case | Execute | Implementing |
 | PAY-29 | Edge case | Execute | Implementing |

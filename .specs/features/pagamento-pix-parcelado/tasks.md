@@ -765,12 +765,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes: cada estado mostra o texto exato da spec e o número do pedido quando houver; carrinho limpo só em `confirmed`; `not_completed` tem link para o carrinho; textos dentro de `role="status"`; sem `session_id` → "Não encontramos este pedido."
-- [ ] Gate check passes: build
-- [ ] Test count: ≥ 6 testes unitários passam
+- [x] Testes: cada estado mostra o texto exato da spec e o número do pedido quando houver; carrinho limpo só em `confirmed`; `not_completed` tem link para o carrinho; textos dentro de `role="status"`; sem `session_id` → "Não encontramos este pedido."
+- [x] Gate check passes: build
+- [x] Test count: ≥ 6 testes unitários passam
 
 **Tests**: unit
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `feat(frontend): página de sucesso mostra o status real do pedido`
 
