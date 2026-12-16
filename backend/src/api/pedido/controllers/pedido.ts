@@ -3,7 +3,11 @@ import {
   InvalidWebhookSignatureError,
   type PaymentEvent,
 } from '../../../modules/checkout/application/ports';
-import { CheckoutError, PaymentUnavailableError } from '../../../modules/checkout/domain/errors';
+import {
+  CheckoutError,
+  CheckoutNotFoundError,
+  PaymentUnavailableError,
+} from '../../../modules/checkout/domain/errors';
 import { buildCheckoutModule } from '../../../modules/checkout/infrastructure/container';
 import { resolveOptionalUser } from '../../../utils/optional-user';
 
@@ -97,6 +101,15 @@ export default factories.createCoreController(
             strapi.log.error('[checkout/session] erro inesperado', error);
           }
           return ctx.internalServerError(new PaymentUnavailableError().publicMessage);
+        }
+      },
+
+      async checkoutStatus(ctx) {
+        try {
+          ctx.body = { data: await checkout.getCheckoutStatus.execute(ctx.params.sessionId) };
+        } catch (error) {
+          if (error instanceof CheckoutNotFoundError) return ctx.notFound(error.publicMessage);
+          throw error;
         }
       },
 

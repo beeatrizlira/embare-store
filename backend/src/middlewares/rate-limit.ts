@@ -3,6 +3,7 @@ import type { Core } from '@strapi/strapi';
 type RateLimitConfig = {
   max?: number;
   windowMs?: number;
+  scope?: string;
 };
 
 type Bucket = {
@@ -25,7 +26,7 @@ export default (config: RateLimitConfig, _context: { strapi: Core.Strapi }) => {
 
   return async (ctx: any, next: () => Promise<unknown>) => {
     const now = Date.now();
-    const key = `${ctx.method}:${ctx.path}:${ctx.request.ip}`;
+    const key = `${config?.scope ?? `${ctx.method}:${ctx.path}`}:${ctx.request.ip}`;
     const bucket = buckets.get(key);
 
     if (!bucket || bucket.resetAt <= now) {

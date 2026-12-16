@@ -205,7 +205,7 @@ O checkout aceita só cartão à vista. Em joias, a cliente brasileira espera Pi
 | PAY-25 | P1: Ver o status real depois de pagar | Execute | Implementing |
 | PAY-26 | P1: Ver o status real depois de pagar | Design | Pending |
 | PAY-27 | Edge case | Execute | Implementing |
-| PAY-28 | Edge case | Design | Pending |
+| PAY-28 | Edge case | Execute | Implementing |
 | PAY-29 | Edge case | Execute | Implementing |
 | PAY-30 | Edge case | Execute | Implementing |
 | PAY-31 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |

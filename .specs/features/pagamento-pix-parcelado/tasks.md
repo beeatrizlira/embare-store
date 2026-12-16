@@ -602,12 +602,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes de integração: sessão existente → 200 com as 5 chaves; formato inválido → 404; inexistente → 404; 61ª requisição no minuto → 429
-- [ ] Gate check passes: build
-- [ ] Test count: ≥ 4 testes de integração novos passam
+- [x] Testes de integração: sessão existente → 200 com as 5 chaves; formato inválido → 404; inexistente → 404; 61ª requisição no minuto → 429
+- [x] Gate check passes: build
+- [x] Test count: ≥ 4 testes de integração novos passam
 
 **Tests**: integration
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `feat(pedido): adiciona consulta pública de status do checkout`
 
