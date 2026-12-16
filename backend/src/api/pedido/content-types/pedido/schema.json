@@ -56,6 +56,13 @@
       "default": "unpaid",
       "required": true
     },
+    "paymentMethod": {
+      "type": "enumeration",
+      "enum": [
+        "pix",
+        "card"
+      ]
+    },
     "needsReview": {
       "type": "boolean",
       "default": false
@@ -74,6 +81,10 @@
       "required": true
     },
     "discountTotal": {
+      "type": "decimal",
+      "default": 0
+    },
+    "pixDiscount": {
       "type": "decimal",
       "default": 0
     },

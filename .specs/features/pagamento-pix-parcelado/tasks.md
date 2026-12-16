@@ -438,12 +438,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] `paymentMethod` (enum pix/card, opcional) e `pixDiscount` (decimal, padrão 0) no schema
-- [ ] Suíte de regressão (T3) continua verde
-- [ ] Gate check passes: build
+- [x] `paymentMethod` (enum pix/card, opcional) e `pixDiscount` (decimal, padrão 0) no schema
+- [x] Suíte de regressão (T3) continua verde
+- [x] Gate check passes: build
 
 **Tests**: none
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `feat(pedido): adiciona forma de pagamento e desconto pix ao pedido`
 

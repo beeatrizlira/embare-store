@@ -761,22 +761,26 @@ export interface ApiPedidoPedido extends Struct.CollectionTypeSchema {
     melhor_envio_cart_id: Schema.Attribute.String;
     melhor_envio_label_url: Schema.Attribute.String;
     metadata: Schema.Attribute.JSON;
+    needsReview: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     notes: Schema.Attribute.Text;
     orderNumber: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.Unique;
     paidAt: Schema.Attribute.DateTime;
+    paymentMethod: Schema.Attribute.Enumeration<['pix', 'card']>;
     paymentStatus: Schema.Attribute.Enumeration<
       ['unpaid', 'paid', 'partially_refunded', 'refunded', 'failed']
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'unpaid'>;
+    pixDiscount: Schema.Attribute.Decimal & Schema.Attribute.DefaultTo<0>;
     publishedAt: Schema.Attribute.DateTime;
     recipient_address: Schema.Attribute.JSON;
     shipping_carrier: Schema.Attribute.String;
     shipping_deadline: Schema.Attribute.Integer;
     shipping_price: Schema.Attribute.Decimal;
     shipping_service: Schema.Attribute.String;
+    shipping_service_id: Schema.Attribute.Integer;
     shipping_tracking_code: Schema.Attribute.String;
     shippingAddress: Schema.Attribute.JSON;
     shippingTotal: Schema.Attribute.Decimal & Schema.Attribute.DefaultTo<0>;
@@ -794,6 +798,7 @@ export interface ApiPedidoPedido extends Struct.CollectionTypeSchema {
     > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'pending_payment'>;
+    stockApplied: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     stripeCheckoutSessionId: Schema.Attribute.String & Schema.Attribute.Unique;
     stripeCustomerId: Schema.Attribute.String;
     stripePaymentIntentId: Schema.Attribute.String;
