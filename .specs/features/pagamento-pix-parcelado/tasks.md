@@ -196,12 +196,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes escritos antes: valores não inteiros e negativos rejeitados; 5% de R$ 180,00 = R$ 9,00; 5% de R$ 0,10 = R$ 0,01 (meio para cima); rateio de R$ 10,00 em [1, 1, 1] soma exatamente R$ 10,00
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 10 testes unitários passam
+- [x] Testes escritos antes: valores não inteiros e negativos rejeitados; 5% de R$ 180,00 = R$ 9,00; 5% de R$ 0,10 = R$ 0,01 (meio para cima); rateio de R$ 10,00 em [1, 1, 1] soma exatamente R$ 10,00
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 10 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): adiciona value object Money em centavos`
 

@@ -182,7 +182,7 @@ O checkout aceita só cartão à vista. Em joias, a cliente brasileira espera Pi
 | PAY-02 | P1: Escolher a forma de pagamento | Design | Pending |
 | PAY-03 | P1: Escolher a forma de pagamento | Design | Pending |
 | PAY-04 | P1: Escolher a forma de pagamento | Design | Pending |
-| PAY-05 | P1: Pagar com Pix | Design | Pending |
+| PAY-05 | P1: Pagar com Pix | Execute | Implementing |
 | PAY-06 | P1: Pagar com Pix | Design | Pending |
 | PAY-07 | P1: Pagar com Pix | Design | Pending |
 | PAY-08 | P1: Pagar com Pix | Design | Pending |
