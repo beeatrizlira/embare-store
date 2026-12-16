@@ -75,7 +75,7 @@ export default function CartPage() {
         customerEmail: normalizedEmail,
         items: payloadItems,
         shippingServiceId: flowData.shipping.id,
-        paymentMethod: 'card',
+        paymentMethod: flowData.paymentMethod,
         address: {
           zipcode: onlyDigits(flowData.address.zipcode),
           street: flowData.address.street.trim(),

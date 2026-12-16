@@ -1,3 +1,4 @@
+import type { PaymentMethod } from '@/services/Strapi/Checkout';
 import type { ShippingOption } from '@/services/Strapi/Shipping';
 
 export interface CheckoutCustomerData {
@@ -25,10 +26,12 @@ export interface CheckoutFlowState {
   customer: CheckoutCustomerData | null;
   address: CheckoutAddressData | null;
   shipping: ShippingOption | null;
+  paymentMethod: PaymentMethod | null;
 }
 
 export interface CheckoutFlowSubmitData {
   customer: CheckoutCustomerData;
   address: CheckoutAddressData;
   shipping: ShippingOption;
+  paymentMethod: PaymentMethod;
 }

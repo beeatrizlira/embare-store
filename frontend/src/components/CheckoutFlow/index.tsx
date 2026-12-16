@@ -5,6 +5,8 @@ import styles from './styles.module.scss';
 import CustomerDataForm from '@/components/CustomerDataForm';
 import AddressForm from '@/components/AddressForm';
 import ShippingOptions from '@/components/ShippingOptions';
+import PaymentMethodSelector from '@/components/PaymentMethodSelector';
+import { pixPreview } from '@/utils/pixPreview';
 import type {
   CheckoutAddressData,
   CheckoutCustomerData,
@@ -46,11 +48,13 @@ export default function CheckoutFlow({
     customer: null,
     address: null,
     shipping: null,
+    paymentMethod: null,
   });
 
   const emailReady = isValidEmail(customerEmail.trim().toLowerCase());
   const shippingPrice = flowState.shipping?.price ?? 0;
-  const total = subtotal + shippingPrice;
+  const preview = pixPreview(subtotal, shippingPrice);
+  const total = flowState.paymentMethod === 'pix' ? preview.pixTotal : preview.cardTotal;
 
   async function handleCustomerSubmit(customer: CheckoutCustomerData) {
     setFlowState((current) => ({ ...current, customer }));
@@ -67,7 +71,7 @@ export default function CheckoutFlow({
   }
 
   async function handleCheckout() {
-    if (!flowState.customer || !flowState.address || !flowState.shipping) {
+    if (!flowState.customer || !flowState.address || !flowState.shipping || !flowState.paymentMethod) {
       return;
     }
 
@@ -75,6 +79,7 @@ export default function CheckoutFlow({
       customer: flowState.customer,
       address: flowState.address,
       shipping: flowState.shipping,
+      paymentMethod: flowState.paymentMethod,
     });
   }
 
@@ -177,8 +182,8 @@ export default function CheckoutFlow({
           <div className={styles.sectionTitle}>
             <span>3</span>
             <div>
-              <strong>Escolha do frete</strong>
-              <small>As opcoes sao calculadas antes do redirecionamento ao Stripe.</small>
+              <strong>Frete e pagamento</strong>
+              <small>Escolha como receber e como pagar.</small>
             </div>
           </div>
         </div>
@@ -197,6 +202,17 @@ export default function CheckoutFlow({
                 setFlowState((current) => ({ ...current, shipping }))
               }
             />
+
+            {flowState.shipping ? (
+              <PaymentMethodSelector
+                subtotal={subtotal}
+                shippingPrice={shippingPrice}
+                value={flowState.paymentMethod}
+                onChange={(paymentMethod) =>
+                  setFlowState((current) => ({ ...current, paymentMethod }))
+                }
+              />
+            ) : null}
 
             <div className={styles.pricing}>
               <div className={styles.pricingRow}>
@@ -236,14 +252,15 @@ export default function CheckoutFlow({
                 !emailReady ||
                 !flowState.customer ||
                 !flowState.address ||
-                !flowState.shipping
+                !flowState.shipping ||
+                !flowState.paymentMethod
               }
             >
               {isStartingCheckout ? 'Redirecionando...' : 'Ir para pagamento seguro'}
             </button>
 
             <small className={styles.footerNote}>
-              O frete escolhido vai como item separado no Stripe Hosted Checkout.
+              O pagamento é concluído em ambiente seguro.
             </small>
           </>
         )}

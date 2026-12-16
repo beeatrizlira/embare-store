@@ -711,12 +711,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes: botão desabilitado sem método e habilitado ao escolher; `onCheckout` recebe o método escolhido; textos "Stripe Hosted Checkout" e "redirecionamento ao Stripe" não aparecem
-- [ ] Gate check passes: `npm --prefix frontend run test`
-- [ ] Test count: ≥ 3 testes unitários passam
+- [x] Testes: botão desabilitado sem método e habilitado ao escolher; `onCheckout` recebe o método escolhido; textos "Stripe Hosted Checkout" e "redirecionamento ao Stripe" não aparecem
+- [x] Gate check passes: `npm --prefix frontend run test`
+- [x] Test count: ≥ 3 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(frontend): adiciona escolha de pagamento ao checkout`
 
