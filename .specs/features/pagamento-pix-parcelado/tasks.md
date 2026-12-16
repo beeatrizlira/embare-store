@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/pagamento-pix-parcelado/design.md`
-**Status**: Draft
+**Status**: Done
 **Branch**: `feat/pagamento-pix-parcelado` (local; push só com autorização)
 
 ---

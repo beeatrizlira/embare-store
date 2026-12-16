@@ -53,10 +53,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/pagamento-pix-parcelado`
-- **Phase / Task**: Planejamento concluído; aguardando aprovação de spec, design e tasks
-- **Completed**: none
+- **Phase / Task**: Execute concluído; Verifier PASS na rodada 2 (`validation.md`)
+- **Completed**: T1–T25 + correção do Verifier (0aa69c1)
 - **In-progress** (file:line): none
-- **Next step**: Após aprovação, criar o branch `feat/pagamento-pix-parcelado` e executar T1
-- **Blockers**: none
-- **Uncommitted files**: `.specs/`, `CHECKLIST-LANCAMENTO.md`
-- **Branch**: main
+- **Next step**: UAT manual no Stripe em modo de teste (Pix, cartão parcelado, Pix expirado); depois decidir push/merge do branch
+- **Blockers**: chaves de teste do Stripe e configuração do painel (eventos async_payment_*, parcelamento 6x) dependem da usuária
+- **Uncommitted files**: `CHECKLIST-LANCAMENTO.md`
+- **Branch**: feat/pagamento-pix-parcelado (local, não enviado)

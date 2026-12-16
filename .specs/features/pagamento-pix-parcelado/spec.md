@@ -178,43 +178,43 @@ O checkout aceita só cartão à vista. Em joias, a cliente brasileira espera Pi
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| PAY-01 | P1: Escolher a forma de pagamento | Execute | Implementing |
-| PAY-02 | P1: Escolher a forma de pagamento | Execute | Implementing |
-| PAY-03 | P1: Escolher a forma de pagamento | Execute | Implementing |
-| PAY-04 | P1: Escolher a forma de pagamento | Execute | Implementing |
-| PAY-05 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-06 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-07 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-08 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-09 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-10 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-11 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-12 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-13 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-14 | P1: Pagar com Pix | Execute | Implementing |
-| PAY-15 | P1: Pagar com cartão parcelado | Execute | Implementing |
-| PAY-16 | P1: Pagar com cartão parcelado | Execute | Implementing |
-| PAY-17 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-18 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-19 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-20 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-21 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-22 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-23 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-24 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-25 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-26 | P1: Ver o status real depois de pagar | Execute | Implementing |
-| PAY-27 | Edge case | Execute | Implementing |
-| PAY-28 | Edge case | Execute | Implementing |
-| PAY-29 | Edge case | Execute | Implementing |
-| PAY-30 | Edge case | Execute | Implementing |
-| PAY-31 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
-| PAY-32 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
-| PAY-33 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
-| PAY-34 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
-| PAY-35 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
-| PAY-36 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
-| PAY-37 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
+| PAY-01 | P1: Escolher a forma de pagamento | Execute | Verified |
+| PAY-02 | P1: Escolher a forma de pagamento | Execute | Verified |
+| PAY-03 | P1: Escolher a forma de pagamento | Execute | Verified |
+| PAY-04 | P1: Escolher a forma de pagamento | Execute | Verified |
+| PAY-05 | P1: Pagar com Pix | Execute | Verified |
+| PAY-06 | P1: Pagar com Pix | Execute | Verified |
+| PAY-07 | P1: Pagar com Pix | Execute | Verified |
+| PAY-08 | P1: Pagar com Pix | Execute | Verified |
+| PAY-09 | P1: Pagar com Pix | Execute | Verified |
+| PAY-10 | P1: Pagar com Pix | Execute | Verified |
+| PAY-11 | P1: Pagar com Pix | Execute | Verified |
+| PAY-12 | P1: Pagar com Pix | Execute | Verified |
+| PAY-13 | P1: Pagar com Pix | Execute | Verified |
+| PAY-14 | P1: Pagar com Pix | Execute | Verified |
+| PAY-15 | P1: Pagar com cartão parcelado | Execute | Verified |
+| PAY-16 | P1: Pagar com cartão parcelado | Execute | Verified |
+| PAY-17 | P1: Ver o status real depois de pagar | Execute | Verified |
+| PAY-18 | P1: Ver o status real depois de pagar | Execute | Verified |
+| PAY-19 | P1: Ver o status real depois de pagar | Execute | Verified |
+| PAY-20 | P1: Ver o status real depois de pagar | Execute | Verified |
+| PAY-21 | P1: Ver o status real depois de pagar | Execute | Verified |
+| PAY-22 | P1: Ver o status real depois de pagar | Execute | Verified |
+| PAY-23 | P1: Ver o status real depois de pagar | Execute | Verified |
+| PAY-24 | P1: Ver o status real depois de pagar | Execute | Verified |
+| PAY-25 | P1: Ver o status real depois de pagar | Execute | Verified |
+| PAY-26 | P1: Ver o status real depois de pagar | Execute | Verified |
+| PAY-27 | Edge case | Execute | Verified |
+| PAY-28 | Edge case | Execute | Verified |
+| PAY-29 | Edge case | Execute | Verified |
+| PAY-30 | Edge case | Execute | Verified |
+| PAY-31 | P1: Manter as garantias atuais do pagamento | Execute | Verified |
+| PAY-32 | P1: Manter as garantias atuais do pagamento | Execute | Verified |
+| PAY-33 | P1: Manter as garantias atuais do pagamento | Execute | Verified |
+| PAY-34 | P1: Manter as garantias atuais do pagamento | Execute | Verified |
+| PAY-35 | P1: Manter as garantias atuais do pagamento | Execute | Verified |
+| PAY-36 | P1: Manter as garantias atuais do pagamento | Execute | Verified |
+| PAY-37 | P1: Manter as garantias atuais do pagamento | Execute | Verified |
 
 **Coverage:** 37 total, 37 mapped to tasks (see tasks.md), 0 unmapped
 
