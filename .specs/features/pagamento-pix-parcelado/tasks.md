@@ -465,12 +465,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes de integração: cria com Money convertido para reais; `applyTransition(paid)` duas vezes → segunda retorna falso; `failed` em pedido pago → falso; rollback da transação desfaz a transição
-- [ ] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: ≥ 6 testes de integração novos passam
+- [x] Testes de integração: cria com Money convertido para reais; `applyTransition(paid)` duas vezes → segunda retorna falso; `failed` em pedido pago → falso; rollback da transação desfaz a transição
+- [x] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: ≥ 6 testes de integração novos passam
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): adiciona repositório de pedidos e transações strapi`
 

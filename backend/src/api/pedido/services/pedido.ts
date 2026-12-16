@@ -1,5 +1,9 @@
 import { factories } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
+import {
+  generateUniqueOrderNumber,
+  getOrCreateClienteByUserId,
+} from '../../../modules/checkout/infrastructure/strapi/order-repository';
 import { ensureStripeSessionIdInSuccessUrl } from '../../../modules/checkout/infrastructure/stripe/stripe-payment-gateway';
 import { normalizeCartItems, type CartItem } from '../../../utils/cart';
 import {
@@ -67,32 +71,6 @@ function onlyDigits(value: unknown): string {
 
 function roundCurrency(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
-}
-
-function createOrderNumberCandidate() {
-  const now = new Date();
-  const date =
-    now.getFullYear().toString() +
-    String(now.getMonth() + 1).padStart(2, '0') +
-    String(now.getDate()).padStart(2, '0');
-
-  const random = Math.random().toString(36).slice(2, 8).toUpperCase();
-  return `PED-${date}-${random}`;
-}
-
-async function generateUniqueOrderNumber(strapi: any): Promise<string> {
-  for (let i = 0; i < 12; i++) {
-    const candidate = createOrderNumberCandidate();
-
-    const existing = await strapi.db.query(ORDER_UID).findOne({
-      where: { orderNumber: candidate },
-      select: ['id'],
-    });
-
-    if (!existing) return candidate;
-  }
-
-  throw new ApplicationError('Nao foi possivel gerar numero de pedido unico.');
 }
 
 function toCents(value: unknown): number {
@@ -289,24 +267,6 @@ function distributeDiscountByLine(lineTotalsInCents: number[], discountInCents: 
   }
 
   return discounted;
-}
-
-async function getOrCreateClienteByUserId(strapi: any, user: any) {
-  const existing = await strapi.db.query('api::cliente.cliente').findOne({
-    where: { user: { id: user.id } },
-    select: ['id'],
-  });
-
-  if (existing) return existing;
-
-  return strapi.db.query('api::cliente.cliente').create({
-    data: {
-      user: user.id,
-      fullName: user.username ?? null,
-      isActive: true,
-    },
-    select: ['id'],
-  });
 }
 
 async function buildPricedOrderItems(strapi: any, cartItems: CartItem[]) {

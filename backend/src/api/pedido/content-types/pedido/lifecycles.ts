@@ -190,6 +190,7 @@ async function getCurrentOrder(where: any) {
       'customerEmail',
       'subtotal',
       'discountTotal',
+      'pixDiscount',
       'shippingTotal',
       'total',
       'currency',
@@ -419,6 +420,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
       ? subtotalFromItems
       : toNumber(data.subtotal ?? current?.subtotal);
   const discountTotal = toNumber(data.discountTotal ?? current?.discountTotal ?? 0);
+  const pixDiscount = toNumber(data.pixDiscount ?? current?.pixDiscount ?? 0);
   const shippingTotal = toNumber(data.shippingTotal ?? current?.shippingTotal ?? 0);
   const informedTotal =
     data.total !== undefined && data.total !== null
@@ -427,7 +429,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
         ? toNumber(current.total)
         : null;
 
-  if (subtotal < 0 || discountTotal < 0 || shippingTotal < 0) {
+  if (subtotal < 0 || discountTotal < 0 || pixDiscount < 0 || shippingTotal < 0) {
     throw new ApplicationError('Valores monetarios do pedido nao podem ser negativos.');
   }
 
@@ -435,7 +437,9 @@ async function validateAndNormalize(event: any, isUpdate = false) {
     data.subtotal = subtotalFromItems;
   }
 
-  const computedTotal = roundCurrency(Math.max(subtotal - discountTotal + shippingTotal, 0));
+  const computedTotal = roundCurrency(
+    Math.max(subtotal - discountTotal - pixDiscount + shippingTotal, 0),
+  );
 
   if (informedTotal === null) {
     data.total = computedTotal;
