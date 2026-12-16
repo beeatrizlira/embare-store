@@ -112,13 +112,14 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] `npm --prefix backend run test:unit` roda e sai com 0 (sem testes ainda)
-- [ ] `npm --prefix backend run typecheck` checa `src/modules/**` com `strict: true` e o resto com a config atual
-- [ ] `tsconfig.json` exclui `tests/` e `vitest*.ts`
-- [ ] `strapi build` não gera arquivos de teste em `dist/`
+- [x] `npm --prefix backend run test:unit` roda e sai com 0 (sem testes ainda)
+- [x] `npm --prefix backend run typecheck` checa `src/modules/**` com `strict: true` e o resto com a config atual
+- [x] `tsconfig.json` exclui `tests/` e `vitest*.ts`
+- [x] `strapi build` não gera arquivos de teste em `dist/`
 
 **Tests**: none
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `chore(backend): configura vitest e typecheck estrito para modules`
 

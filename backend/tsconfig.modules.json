@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "incremental": false
+  },
+  "include": ["src/modules/**/*.ts", "vitest*.ts"],
+  "exclude": ["node_modules"]
+}
