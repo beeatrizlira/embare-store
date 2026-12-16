@@ -357,12 +357,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes com fakes: um por AC listado; `pending` não toca estoque; segundo `paid` não baixa estoque; falta de estoque → pago + revisão + sem etiqueta
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 12 testes unitários passam
+- [x] Testes com fakes: um por AC listado; `pending` não toca estoque; segundo `paid` não baixa estoque; falta de estoque → pago + revisão + sem etiqueta
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 12 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): cria caso de uso de eventos de pagamento`
 
