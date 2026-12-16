@@ -304,11 +304,12 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Todas as portas do design declaradas; fakes em `application/testing/fakes.ts`, fora do build do Strapi
-- [ ] Gate check passes: `npm --prefix backend run typecheck`
+- [x] Todas as portas do design declaradas; fakes em `application/testing/fakes.ts`, fora do build do Strapi
+- [x] Gate check passes: `npm --prefix backend run typecheck`
 
 **Tests**: none
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): declara portas da aplicação e fakes de teste`
 
