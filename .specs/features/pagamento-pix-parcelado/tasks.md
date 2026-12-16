@@ -384,12 +384,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes: formato inválido, vazio e inexistente → `CheckoutNotFoundError`; resposta tem exatamente as 5 chaves do AC, sem e-mail, nome, endereço ou CPF
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 5 testes unitários passam
+- [x] Testes: formato inválido, vazio e inexistente → `CheckoutNotFoundError`; resposta tem exatamente as 5 chaves do AC, sem e-mail, nome, endereço ou CPF
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 5 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): cria consulta pública de status do checkout`
 
