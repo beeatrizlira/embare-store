@@ -250,12 +250,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes: Pix com R$ 200 + cupom R$ 20 + frete R$ 15 → desconto Pix R$ 9,00 e total R$ 186,00; cartão no mesmo carrinho → total R$ 195,00; cupom que zera produtos → desconto Pix 0; total ≤ 0 → `NonPositiveTotalError`; cupom maior que subtotal limitado ao subtotal; soma de `discountedLines` + frete = total
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 8 testes unitários passam
+- [x] Testes: Pix com R$ 200 + cupom R$ 20 + frete R$ 15 → desconto Pix R$ 9,00 e total R$ 186,00; cartão no mesmo carrinho → total R$ 195,00; cupom que zera produtos → desconto Pix 0; total ≤ 0 → `NonPositiveTotalError`; cupom maior que subtotal limitado ao subtotal; soma de `discountedLines` + frete = total
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 8 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): calcula totais com desconto pix`
 
