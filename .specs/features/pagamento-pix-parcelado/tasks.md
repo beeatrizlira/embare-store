@@ -684,12 +684,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes: prévia de R$ 180 + frete R$ 15 → desconto R$ 9,00 e total R$ 186,00; componente mostra "Pix" e "Cartão de crédito" com seus totais; selecionar Pix mostra o desconto; rádios acessíveis por papel e nome
-- [ ] Gate check passes: `npm --prefix frontend run test`
-- [ ] Test count: ≥ 5 testes unitários passam
+- [x] Testes: prévia de R$ 180 + frete R$ 15 → desconto R$ 9,00 e total R$ 186,00; componente mostra "Pix" e "Cartão de crédito" com seus totais; selecionar Pix mostra o desconto; rádios acessíveis por papel e nome
+- [x] Gate check passes: `npm --prefix frontend run test`
+- [x] Test count: ≥ 5 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(frontend): adiciona seletor de forma de pagamento`
 

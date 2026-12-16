@@ -1,0 +1,103 @@
+@use '@/styles/tokens.scss' as *;
+@use 'sass:map';
+
+.fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+}
+
+.legend {
+  margin-bottom: map.get($spacing, xs);
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  font-weight: 600;
+  color: #23180f;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: map.get($spacing, xs);
+}
+
+.option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'radio label total'
+    'radio detail total';
+  align-items: center;
+  column-gap: map.get($spacing, xs);
+  border: 1px solid #dfd2bd;
+  border-radius: 14px;
+  background: #fffdfa;
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+  input {
+    grid-area: radio;
+    accent-color: #4a3828;
+  }
+
+  &:hover {
+    border-color: #bca27f;
+  }
+
+  &:focus-within {
+    outline: 2px solid #4a3828;
+    outline-offset: 2px;
+  }
+}
+
+.optionSelected {
+  border-color: #4a3828;
+  box-shadow: 0 12px 28px rgba(73, 51, 27, 0.12);
+  background: linear-gradient(180deg, #fffaf2 0%, #fff 100%);
+}
+
+.optionLabel {
+  grid-area: label;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  font-weight: 600;
+  color: #23180f;
+}
+
+.optionDetail {
+  grid-area: detail;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 12);
+  color: #6b5a45;
+}
+
+.optionTotal {
+  grid-area: total;
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  color: #23180f;
+}
+
+.pixSummary {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 12);
+    color: #4a3828;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
