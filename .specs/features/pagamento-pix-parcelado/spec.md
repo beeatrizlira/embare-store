@@ -208,13 +208,13 @@ O checkout aceita só cartão à vista. Em joias, a cliente brasileira espera Pi
 | PAY-28 | Edge case | Design | Pending |
 | PAY-29 | Edge case | Design | Pending |
 | PAY-30 | Edge case | Design | Pending |
-| PAY-31 | P1: Manter as garantias atuais do pagamento | Design | Pending |
-| PAY-32 | P1: Manter as garantias atuais do pagamento | Design | Pending |
-| PAY-33 | P1: Manter as garantias atuais do pagamento | Design | Pending |
-| PAY-34 | P1: Manter as garantias atuais do pagamento | Design | Pending |
-| PAY-35 | P1: Manter as garantias atuais do pagamento | Design | Pending |
-| PAY-36 | P1: Manter as garantias atuais do pagamento | Design | Pending |
-| PAY-37 | P1: Manter as garantias atuais do pagamento | Design | Pending |
+| PAY-31 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
+| PAY-32 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
+| PAY-33 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
+| PAY-34 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
+| PAY-35 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
+| PAY-36 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
+| PAY-37 | P1: Manter as garantias atuais do pagamento | Execute | Implementing |
 
 **Coverage:** 37 total, 37 mapped to tasks (see tasks.md), 0 unmapped
 

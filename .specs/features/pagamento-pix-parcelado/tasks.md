@@ -168,13 +168,14 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Um teste por AC de PAY-31 a PAY-37, mais validações existentes do checkout (sem frete, endereço incompleto, quantidade 50, preço falso ignorado)
-- [ ] Todos passam no código atual, sem mudar código de produção
-- [ ] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: ≥ 15 testes de integração passam
+- [x] Um teste por AC de PAY-31 a PAY-37, mais validações existentes do checkout (sem frete, endereço incompleto, quantidade 50, preço falso ignorado)
+- [x] Todos passam no código atual, sem mudar código de produção
+- [x] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: ≥ 15 testes de integração passam
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `test(backend): fixa comportamento atual do pagamento com testes de regressão`
 
