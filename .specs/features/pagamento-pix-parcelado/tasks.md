@@ -574,13 +574,14 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes de integração dos eventos Pix: `completed` não pago mantém pendente e estoque; `async_payment_succeeded` confirma com estoque e cupom; `async_payment_failed` → `payment_failed`; `expired` → `canceled`
-- [ ] Suíte de regressão (T3) verde
-- [ ] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: ≥ 4 testes de integração novos passam, regressão inalterada
+- [x] Testes de integração dos eventos Pix: `completed` não pago mantém pendente e estoque; `async_payment_succeeded` confirma com estoque e cupom; `async_payment_failed` → `payment_failed`; `expired` → `canceled`
+- [x] Suíte de regressão (T3) verde
+- [x] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: ≥ 4 testes de integração novos passam, regressão inalterada
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `refactor(pedido): webhook do stripe passa a usar o módulo checkout`
 

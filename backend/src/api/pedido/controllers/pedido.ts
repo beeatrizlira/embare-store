@@ -1,9 +1,11 @@
 import { factories } from '@strapi/strapi';
+import {
+  InvalidWebhookSignatureError,
+  type PaymentEvent,
+} from '../../../modules/checkout/application/ports';
 import { CheckoutError, PaymentUnavailableError } from '../../../modules/checkout/domain/errors';
 import { buildCheckoutModule } from '../../../modules/checkout/infrastructure/container';
 import { resolveOptionalUser } from '../../../utils/optional-user';
-
-let cachedStripeClient: any = null;
 
 const CLIENT_ERROR_NAMES = new Set(['ApplicationError', 'ValidationError', 'YupValidationError']);
 
@@ -39,21 +41,6 @@ async function getOrCreateClienteByUserId(strapi: any, user: any) {
     },
     select: ['id'],
   });
-}
-
-function getStripeClient() {
-  const secretKey = String(process.env.STRIPE_SECRET_KEY ?? '').trim();
-  if (!secretKey) {
-    throw new Error('STRIPE_SECRET_KEY nao configurada.');
-  }
-
-  if (!cachedStripeClient) {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const Stripe = require('stripe');
-    cachedStripeClient = new Stripe(secretKey);
-  }
-
-  return cachedStripeClient;
 }
 
 function getSingleHeaderValue(value: unknown): string {
@@ -114,15 +101,8 @@ export default factories.createCoreController(
       },
 
       async stripeWebhook(ctx) {
-        const webhookSecret = String(process.env.STRIPE_WEBHOOK_SECRET ?? '').trim();
-        if (!webhookSecret) {
-          return ctx.internalServerError('STRIPE_WEBHOOK_SECRET nao configurada.');
-        }
-
-        const stripeSignature = getSingleHeaderValue(
-          ctx.request.headers['stripe-signature'],
-        );
-        if (!stripeSignature) {
+        const signature = getSingleHeaderValue(ctx.request.headers['stripe-signature']);
+        if (!signature) {
           return ctx.badRequest('Header stripe-signature ausente.');
         }
 
@@ -133,53 +113,19 @@ export default factories.createCoreController(
           );
         }
 
-        let event: any;
-
+        let event: PaymentEvent;
         try {
-          const stripe = getStripeClient();
-          event = stripe.webhooks.constructEvent(
-            rawBody,
-            stripeSignature,
-            webhookSecret,
-          );
-        } catch {
-          return ctx.badRequest('Assinatura do webhook invalida.');
-        }
-
-        const store = strapi.store({ type: 'core', name: 'stripe-webhooks' });
-        const eventId = String(event?.id ?? '').trim();
-
-        if (eventId) {
-          const alreadyProcessed = await store.get({ key: eventId });
-          if (alreadyProcessed) {
-            ctx.body = { received: true, duplicate: true };
-            return;
+          event = checkout.payments.parseWebhook(rawBody, signature);
+        } catch (error) {
+          if (error instanceof InvalidWebhookSignatureError) {
+            return ctx.badRequest('Assinatura do webhook invalida.');
           }
+          strapi.log.error('[stripe/webhook] configuracao do Stripe invalida', error);
+          return ctx.internalServerError('Webhook do Stripe nao configurado.');
         }
 
-        const service = strapi.service('api::pedido.pedido') as any;
-        const result = await service.processStripeEvent(event);
-
-        if (eventId) {
-          await store.set({
-            key: eventId,
-            value: {
-              processedAt: new Date().toISOString(),
-              type: event?.type ?? null,
-              result: {
-                handled: Boolean(result?.handled),
-                updated: Boolean(result?.updated),
-                message: result?.message ?? null,
-              },
-            },
-          });
-        }
-
-        ctx.body = {
-          received: true,
-          handled: Boolean(result?.handled),
-          updated: Boolean(result?.updated),
-        };
+        const result = await checkout.handlePaymentEvent.execute(event);
+        ctx.body = { received: true, handled: result.handled, updated: result.updated };
       },
 
       async me(ctx) {
