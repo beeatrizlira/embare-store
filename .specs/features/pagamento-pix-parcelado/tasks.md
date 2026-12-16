@@ -492,12 +492,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes de integração: preço vem do banco (variante e produto); estoque insuficiente rejeitado; cupom inválido rejeitado com a mensagem atual; frete delegado ao service de frete (stub do Melhor Envio)
-- [ ] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: ≥ 5 testes de integração novos passam
+- [x] Testes de integração: preço vem do banco (variante e produto); estoque insuficiente rejeitado; cupom inválido rejeitado com a mensagem atual; frete delegado ao service de frete (stub do Melhor Envio)
+- [x] Gate check passes: `npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: ≥ 5 testes de integração novos passam
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): adiciona adaptadores de catálogo, cupom e frete`
 

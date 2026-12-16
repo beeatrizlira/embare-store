@@ -1,6 +1,10 @@
 import { factories } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
 import {
+  buildPricedOrderItems,
+  resolvePublicAssetBaseUrl,
+} from '../../../modules/checkout/infrastructure/strapi/catalog';
+import {
   generateUniqueOrderNumber,
   getOrCreateClienteByUserId,
 } from '../../../modules/checkout/infrastructure/strapi/order-repository';
@@ -87,83 +91,6 @@ function parsePositiveId(value: unknown): number | null {
   return parsed;
 }
 
-function pickUnitPrice(product: Record<string, unknown>, variant: Record<string, unknown> | null) {
-  const candidates = [variant?.salePrice, variant?.price, product.salePrice, product.price];
-
-  for (const value of candidates) {
-    const price = roundCurrency(toNumber(value));
-    if (price > 0) {
-      return price;
-    }
-  }
-
-  return null;
-}
-
-function normalizeBaseUrl(value: unknown): string {
-  const base = normalizeText(value);
-  if (!base) return '';
-  return base.replace(/\/+$/, '');
-}
-
-function inferPublicBaseUrlFromStripeUrls(): string {
-  const stripeUrls = [process.env.STRIPE_SUCCESS_URL, process.env.STRIPE_CANCEL_URL];
-
-  for (const candidate of stripeUrls) {
-    const normalized = normalizeText(candidate);
-    if (!normalized) continue;
-
-    try {
-      const parsed = new URL(normalized);
-      return `${parsed.protocol}//${parsed.host}`;
-    } catch {
-      continue;
-    }
-  }
-
-  return '';
-}
-
-function getPublicAssetBaseUrl(): string {
-  const explicitBase = normalizeBaseUrl(process.env.STRAPI_PUBLIC_URL ?? process.env.PUBLIC_URL);
-  if (explicitBase) return explicitBase;
-  return inferPublicBaseUrlFromStripeUrls();
-}
-
-function extractFirstMediaPath(value: unknown): string {
-  if (!value) return '';
-
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      const nested = extractFirstMediaPath(item);
-      if (nested) return nested;
-    }
-    return '';
-  }
-
-  if (typeof value !== 'object') return '';
-
-  return normalizeText((value as Record<string, unknown>).url);
-}
-
-function toPublicMediaUrl(path: string): string {
-  const normalizedPath = normalizeText(path);
-  if (!normalizedPath) return '';
-
-  if (normalizedPath.startsWith('http://') || normalizedPath.startsWith('https://')) {
-    return normalizedPath;
-  }
-
-  const base = getPublicAssetBaseUrl();
-  if (!base) return '';
-
-  try {
-    return new URL(normalizedPath, `${base}/`).toString();
-  } catch {
-    return '';
-  }
-}
-
 function getStripeClient() {
   const secretKey = String(process.env.STRIPE_SECRET_KEY ?? '').trim();
   if (!secretKey) {
@@ -211,28 +138,6 @@ function normalizeRecipient(value: unknown, fallbackEmail: string): Record<strin
   return recipient;
 }
 
-function validateStockOrFail(stockValue: unknown, requestedQuantity: number, label: string) {
-  if (stockValue === null || stockValue === undefined || stockValue === '') {
-    return;
-  }
-
-  const stock = toInteger(stockValue);
-  if (stock === null) return;
-
-  if (requestedQuantity > stock) {
-    throw new ApplicationError(`Estoque insuficiente para ${label}. Disponivel: ${stock}.`);
-  }
-}
-
-function buildVariantDescription(variant: Record<string, unknown> | null): string {
-  if (!variant) return '';
-
-  return [variant.cor, variant.tamanho]
-    .map((value) => normalizeText(value))
-    .filter(Boolean)
-    .join(' / ');
-}
-
 function distributeDiscountByLine(lineTotalsInCents: number[], discountInCents: number) {
   if (discountInCents <= 0 || lineTotalsInCents.length === 0) {
     return lineTotalsInCents.slice();
@@ -267,85 +172,6 @@ function distributeDiscountByLine(lineTotalsInCents: number[], discountInCents: 
   }
 
   return discounted;
-}
-
-async function buildPricedOrderItems(strapi: any, cartItems: CartItem[]) {
-  const pricedItems: Array<Record<string, unknown>> = [];
-  const stripeImageUrls: Array<string | null> = [];
-
-  for (const item of cartItems) {
-    const product = await strapi.db.query('api::produto.produto').findOne({
-      where: { id: item.productId },
-      select: ['id', 'name', 'slug', 'price', 'salePrice', 'stock', 'publishedAt'],
-      populate: { images: { select: ['url'] } },
-    });
-
-    if (!product) {
-      throw new ApplicationError(`Produto ${item.productId} nao encontrado.`);
-    }
-
-    if (!product.publishedAt) {
-      throw new ApplicationError(`Produto "${product.name}" nao esta publicado.`);
-    }
-
-    let variant: Record<string, unknown> | null = null;
-
-    if (item.productVariantId) {
-      variant = await strapi.db.query('api::produto-variante.produto-variante').findOne({
-        where: {
-          id: item.productVariantId,
-          produto: { id: item.productId },
-        },
-        select: ['id', 'price', 'salePrice', 'stock', 'cor', 'tamanho', 'publishedAt'],
-        populate: { images: { select: ['url'] } },
-      });
-
-      if (!variant) {
-        throw new ApplicationError(
-          `Variante ${item.productVariantId} nao encontrada para o produto ${item.productId}.`,
-        );
-      }
-
-      if (!variant.publishedAt) {
-        throw new ApplicationError(`Variante ${item.productVariantId} nao esta publicada.`);
-      }
-    }
-
-    const unitPrice = pickUnitPrice(product, variant);
-    if (unitPrice === null) {
-      throw new ApplicationError(`Produto "${product.name}" sem preco valido para checkout.`);
-    }
-
-    const variantDescription = buildVariantDescription(variant);
-    const productName = normalizeText(product.name) || `Produto ${product.id}`;
-
-    validateStockOrFail(
-      variant ? variant.stock : product.stock,
-      item.quantity,
-      variantDescription ? `${productName} (${variantDescription})` : productName,
-    );
-
-    const orderItem: Record<string, unknown> = {
-      productId: product.id,
-      quantity: item.quantity,
-      unitPrice,
-      lineTotal: roundCurrency(item.quantity * unitPrice),
-      productName,
-    };
-
-    const productSlug = normalizeText(product.slug);
-    if (productSlug) orderItem.productSlug = productSlug;
-    if (variantDescription) orderItem.variantDescription = variantDescription;
-    if (variant) orderItem.productVariantId = variant.id;
-
-    const mediaPath =
-      extractFirstMediaPath(variant?.images) || extractFirstMediaPath(product.images);
-    stripeImageUrls.push(toPublicMediaUrl(mediaPath) || null);
-
-    pricedItems.push(orderItem);
-  }
-
-  return { items: pricedItems, stripeImageUrls };
 }
 
 async function findOrderByStripeReferences(strapi: any, refs: StripeRefs) {
@@ -431,7 +257,11 @@ export default factories.createCoreService(ORDER_UID as any, ({ strapi }) => ({
     const stripe = getStripeClient();
     const cartItems = normalizeCartItems(input.items);
     const recipient = normalizeRecipient(input.recipient_address, customerEmail);
-    const { items: orderItems, stripeImageUrls } = await buildPricedOrderItems(strapi, cartItems);
+    const { items: orderItems, stripeImageUrls } = await buildPricedOrderItems(
+      strapi,
+      cartItems,
+      resolvePublicAssetBaseUrl(process.env),
+    );
 
     const subtotal = roundCurrency(
       orderItems.reduce((acc, item) => acc + toNumber(item.lineTotal), 0),

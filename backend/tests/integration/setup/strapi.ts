@@ -30,9 +30,19 @@ export async function startStrapi(): Promise<Core.Strapi> {
   return createStrapi({ appDir: backendDir, distDir: path.join(backendDir, 'dist') }).start();
 }
 
+async function waitForIdlePool(app: Core.Strapi, timeoutMs = 3000) {
+  const pool = (app.db.connection as any).client?.pool;
+  if (!pool) return;
+  const started = Date.now();
+  while (pool.numUsed() + pool.numPendingAcquires() > 0 && Date.now() - started < timeoutMs) {
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
+
 // Strapi.destroy() chama process.removeAllListeners(), o que derruba o canal IPC do worker do Vitest.
 export async function stopStrapi(app: Core.Strapi | undefined) {
   if (!app) return;
+  await waitForIdlePool(app);
   await app.destroy();
   restoreProcessListeners(runnerListeners);
 }
