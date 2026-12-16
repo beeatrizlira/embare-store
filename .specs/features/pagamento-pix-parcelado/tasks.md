@@ -330,12 +330,13 @@ T21 → T24 → T25
 
 **Done when**:
 
-- [ ] Testes com fakes: rascunho salvo com `paymentMethod` e `pixDiscount`; gateway recebe método e linhas com desconto; campos de preço/total na entrada não alteram nada; gateway falhando → pedido cancelado, log com id, `PaymentUnavailableError`; método inválido → nenhum pedido criado
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 10 testes unitários passam
+- [x] Testes com fakes: rascunho salvo com `paymentMethod` e `pixDiscount`; gateway recebe método e linhas com desconto; campos de preço/total na entrada não alteram nada; gateway falhando → pedido cancelado, log com id, `PaymentUnavailableError`; método inválido → nenhum pedido criado
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 10 testes unitários passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): cria caso de uso de checkout com forma de pagamento`
 
