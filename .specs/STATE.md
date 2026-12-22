@@ -50,13 +50,21 @@
 - **Date**: 2026-12-16
 - **Status**: active
 
+### AD-007
+- **Decision**: Webhook de pagamento é só um aviso: depois de autenticar a origem, o backend consulta o processador e decide o estado do pedido pelo que ele devolve, nunca pelo corpo do webhook.
+- **Reason**: O Asaas não assina o webhook (só token fixo) e não tem consulta de checkout; reconsultar as cobranças torna o fluxo seguro contra evento forjado e idempotente contra evento repetido, fora de ordem ou perdido.
+- **Trade-off**: Uma chamada à API do processador por webhook; se ela falhar, o webhook responde 500 e depende do reenvio do processador.
+- **Scope**: Pagamentos (`modules/checkout`) e qualquer integração futura com webhook.
+- **Date**: 2026-12-22
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: `.specs/features/pagamento-pix-parcelado`
-- **Phase / Task**: Execute concluído; Verifier PASS na rodada 2 (`validation.md`)
-- **Completed**: T1–T25 + correção do Verifier (0aa69c1)
+- **Feature**: `.specs/features/processador-asaas`
+- **Phase / Task**: Tasks escrito (`tasks.md`), aguardando aprovação; spec e design aprovados em 22/12/2026
+- **Completed**: `pagamento-pix-parcelado` mergeado na main (UAT no Stripe: Pix e cartão à vista ok; parcelamento indisponível para conta BR, motivo da troca)
 - **In-progress** (file:line): none
-- **Next step**: UAT manual no Stripe em modo de teste (Pix, cartão parcelado, Pix expirado); depois decidir push/merge do branch
-- **Blockers**: chaves de teste do Stripe e configuração do painel (eventos async_payment_*, parcelamento 6x) dependem da usuária
-- **Uncommitted files**: `CHECKLIST-LANCAMENTO.md`
-- **Branch**: feat/pagamento-pix-parcelado (local, não enviado)
+- **Next step**: aprovação das tasks; então Execute em branch `feat/processador-asaas`
+- **Blockers**: none; sandbox do Asaas configurado (chave em `backend/.env`, chave Pix aleatória ativa)
+- **Uncommitted files**: `CHECKLIST-LANCAMENTO.md`, `backend/docker-compose.yml`, `.claude/launch.json`, `.specs/features/processador-asaas/{spec,design,tasks}.md`
+- **Branch**: main
