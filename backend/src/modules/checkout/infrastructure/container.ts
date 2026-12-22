@@ -2,7 +2,7 @@ import type { Core } from '@strapi/strapi';
 import { CreateCheckout } from '../application/create-checkout';
 import { GetCheckoutStatus } from '../application/get-checkout-status';
 import { HandlePaymentNotice } from '../application/handle-payment-notice';
-import type { PaymentSnapshotReader } from '../application/ports';
+import type { PaymentGateway, PaymentSnapshotReader } from '../application/ports';
 import { StrapiCatalog, resolvePublicAssetBaseUrl } from './strapi/catalog';
 import { StrapiCouponValidator } from './strapi/coupon-validator';
 import { StrapiCouponUsage, StrapiInventory } from './strapi/inventory';
@@ -40,7 +40,7 @@ export function readAsaasConfig(env: Env): AsaasGatewayConfig {
 }
 
 export interface CheckoutModule {
-  paymentGateway(): AsaasPaymentGateway;
+  paymentGateway(): PaymentGateway;
   createCheckout: Pick<CreateCheckout, 'execute'>;
   handlePaymentNotice(payments: PaymentSnapshotReader): Pick<HandlePaymentNotice, 'execute'>;
   getCheckoutStatus: GetCheckoutStatus;

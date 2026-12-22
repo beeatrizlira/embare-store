@@ -80,29 +80,16 @@ function toPublicMediaUrl(path: string, publicBaseUrl: string): string {
 }
 
 export function resolvePublicAssetBaseUrl(env: Record<string, string | undefined>): string {
-  const explicit = text(env.STRAPI_PUBLIC_URL ?? env.PUBLIC_URL).replace(/\/+$/, '');
-  if (explicit) return explicit;
-
-  for (const candidate of [env.STRIPE_SUCCESS_URL, env.STRIPE_CANCEL_URL]) {
-    const normalized = text(candidate);
-    if (!normalized) continue;
-    try {
-      const parsed = new URL(normalized);
-      return `${parsed.protocol}//${parsed.host}`;
-    } catch {
-      continue;
-    }
-  }
-  return '';
+  return text(env.STRAPI_PUBLIC_URL ?? env.PUBLIC_URL).replace(/\/+$/, '');
 }
 
 export async function buildPricedOrderItems(
   strapi: Core.Strapi,
   cartItems: CartItem[],
   publicBaseUrl: string,
-): Promise<{ items: PricedOrderItem[]; stripeImageUrls: Array<string | null> }> {
+): Promise<{ items: PricedOrderItem[]; imageUrls: Array<string | null> }> {
   const items: PricedOrderItem[] = [];
-  const stripeImageUrls: Array<string | null> = [];
+  const imageUrls: Array<string | null> = [];
 
   for (const item of cartItems) {
     const product = (await strapi.db.query('api::produto.produto' as any).findOne({
@@ -159,11 +146,11 @@ export async function buildPricedOrderItems(
     if (variant) orderItem.productVariantId = variant.id;
 
     const mediaPath = extractFirstMediaPath(variant?.images) || extractFirstMediaPath(product.images);
-    stripeImageUrls.push(toPublicMediaUrl(mediaPath, publicBaseUrl) || null);
+    imageUrls.push(toPublicMediaUrl(mediaPath, publicBaseUrl) || null);
     items.push(orderItem);
   }
 
-  return { items, stripeImageUrls };
+  return { items, imageUrls };
 }
 
 export class StrapiCatalog implements ProductCatalog {
@@ -173,7 +160,7 @@ export class StrapiCatalog implements ProductCatalog {
   ) {}
 
   async price(cartItems: CartItem[]): Promise<PricedLine[]> {
-    const { items, stripeImageUrls } = await buildPricedOrderItems(this.strapi, cartItems, this.publicBaseUrl);
+    const { items, imageUrls } = await buildPricedOrderItems(this.strapi, cartItems, this.publicBaseUrl);
     return items.map((item, index) => ({
       productId: item.productId,
       variantId: item.productVariantId ?? null,
@@ -183,7 +170,7 @@ export class StrapiCatalog implements ProductCatalog {
       quantity: item.quantity,
       unitPrice: Money.fromReais(item.unitPrice),
       lineTotal: Money.fromReais(item.lineTotal),
-      ...(stripeImageUrls[index] ? { imageUrl: stripeImageUrls[index] as string } : {}),
+      ...(imageUrls[index] ? { imageUrl: imageUrls[index] as string } : {}),
     }));
   }
 }

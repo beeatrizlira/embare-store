@@ -248,8 +248,8 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 | ASA-32 | P2: Falhas do Asaas | Execute | Implementing |
 | ASA-33 | P2: Falhas do Asaas | Execute | Implementing |
 | ASA-34 | P2: Falhas do Asaas | Execute | Implementing |
-| ASA-35 | P2: Remover o Stripe | Tasks | In Tasks |
-| ASA-36 | P2: Remover o Stripe | Tasks | In Tasks |
+| ASA-35 | P2: Remover o Stripe | Execute | Implementing |
+| ASA-36 | P2: Remover o Stripe | Execute | Implementing |
 | ASA-37 | P2: Remover o Stripe | Execute | Implementing |
 | ASA-38 | P2: Remover o Stripe | Tasks | In Tasks |
 | ASA-39 | P2: Remover o Stripe | Execute | Implementing |

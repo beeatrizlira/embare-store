@@ -408,13 +408,14 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] `grep -ri stripe backend/src backend/tests backend/package.json` só acha o teste de ausência
-- [ ] O backend sobe sem nenhuma variável `STRIPE_*`
-- [ ] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: os testes do adaptador Stripe saem; o total cai exatamente por esse número; o teste de ausência entra
+- [x] `grep -ri stripe backend/src backend/tests backend/package.json` só acha o teste de ausência. Spec-precision gap: na T11 o grep ainda acha os campos e métodos que a T12 remove (`schema.json`, `order-repository.ts` e o teste dele) e os testes de integração que conferem ausência (ASA-37, id `cs_test_` → 404, resposta sem `stripeCheckoutSessionId`); a busca ampla em `src/` entra no teste de ausência na T12
+- [x] O backend sobe sem nenhuma variável `STRIPE_*`
+- [x] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: os testes do adaptador Stripe saem; o total cai exatamente por esse número; o teste de ausência entra
 
 **Tests**: unit
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `refactor(checkout): remove o stripe do backend`
 

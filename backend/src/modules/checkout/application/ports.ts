@@ -116,11 +116,6 @@ export interface PaymentRefs {
   paymentMethod?: string;
 }
 
-export interface PaymentEvent {
-  type: PaymentEventType;
-  refs: PaymentRefs;
-}
-
 export interface OrderRepository {
   create(draft: OrderDraft): Promise<CreatedOrder>;
   attachSession(id: number, sessionId: string, paymentIntentId: string | null): Promise<void>;
@@ -161,19 +156,6 @@ export interface SessionLine {
   name: string;
   amount: Money;
   imageUrl?: string;
-}
-
-export interface SessionRequest {
-  orderId: number;
-  method: PaymentMethod;
-  customerEmail: string;
-  lines: SessionLine[];
-}
-
-export interface CreatedSession {
-  sessionId: string;
-  url: string;
-  paymentIntentId: string | null;
 }
 
 export interface CheckoutCustomer {
@@ -222,13 +204,6 @@ export class InvalidWebhookTokenError extends Error {
   }
 }
 
-export class InvalidWebhookSignatureError extends Error {
-  constructor() {
-    super('Assinatura do webhook invalida.');
-    this.name = 'InvalidWebhookSignatureError';
-  }
-}
-
 export class PaymentProviderRejectedError extends Error {
   constructor(message: string) {
     super(message);
@@ -243,9 +218,8 @@ export class PaymentProviderUnavailableError extends Error {
   }
 }
 
-export interface PaymentGateway {
-  createSession(input: SessionRequest): Promise<CreatedSession>;
-  parseWebhook(rawBody: Buffer | string, signature: string): PaymentEvent;
+export interface PaymentGateway extends CheckoutOpener, PaymentSnapshotReader {
+  parseNotice(body: unknown, token: string): PaymentNotice;
 }
 
 export interface LabelScheduler {

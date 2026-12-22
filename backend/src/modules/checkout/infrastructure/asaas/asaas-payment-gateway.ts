@@ -8,6 +8,7 @@ import {
   type CheckoutCustomer,
   type CheckoutRequest,
   type CreatedCheckout,
+  type PaymentGateway,
   type PaymentNotice,
 } from '../../application/ports';
 import { asaasRequest, type AsaasEnvironment, type AsaasHttpConfig } from './asaas-http';
@@ -106,7 +107,7 @@ function customerData(customer: CheckoutCustomer) {
   };
 }
 
-export class AsaasPaymentGateway {
+export class AsaasPaymentGateway implements PaymentGateway {
   private readonly http: AsaasHttpConfig;
 
   constructor(private readonly config: AsaasGatewayConfig) {
