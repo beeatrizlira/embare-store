@@ -284,6 +284,7 @@ describe('parseNotice', () => {
 
 describe('fetchPaymentSnapshot', () => {
   const BASE = 'https://api-sandbox.asaas.com/v3';
+  const CPF = '529.982.247-25';
   const payment = (status: string, value: number, extra: Record<string, unknown> = {}) => ({
     id: `pay_${Math.random()}`,
     checkoutSession: 'chk_123',
@@ -293,46 +294,40 @@ describe('fetchPaymentSnapshot', () => {
     refunds: null,
     ...extra,
   });
+  const customer = (id: string, extra: Record<string, unknown> = {}) => ({ object: 'customer', id, deleted: false, ...extra });
   const list = (data: unknown[], hasMore = false) => () => json(200, { object: 'list', hasMore, data });
-  const installment = (id: string, extra: Record<string, unknown> = {}) => ({
-    object: 'installment',
-    id,
-    checkoutSession: 'chk_123',
-    deleted: false,
-    ...extra,
-  });
 
   let detached: () => Response;
-  let installments: () => Response;
-  let parcels: Record<string, () => Response>;
+  let customers: () => Response;
+  let byCustomer: Record<string, () => Response>;
 
   beforeEach(() => {
     detached = list([]);
-    installments = list([]);
-    parcels = {};
+    customers = list([]);
+    byCustomer = {};
     nextResponse = () => {
       const url = new URL(calls[calls.length - 1].url);
-      if (url.pathname.endsWith('/installments')) return installments();
-      const installmentId = url.searchParams.get('installment');
-      if (installmentId !== null) return (parcels[installmentId] ?? list([]))();
+      if (url.pathname.endsWith('/customers')) return customers();
+      const customerId = url.searchParams.get('customer');
+      if (customerId !== null) return (byCustomer[customerId] ?? list([]))();
       return detached();
     };
   });
 
-  const cents = async (checkoutId = 'chk_123') => {
-    const snapshot = await gateway.fetchPaymentSnapshot(checkoutId);
+  const cents = async (cpf: string | null = CPF) => {
+    const snapshot = await gateway.fetchPaymentSnapshot('chk_123', cpf);
     return { captured: snapshot.captured.cents, refunded: snapshot.refunded.cents };
   };
   const urls = () => calls.map((call) => call.url).sort();
 
-  it('ASA-13: consulta as cobranças avulsas e os parcelamentos do checkout, com limite 100 e timeout de 5 s', async () => {
+  it('ASA-13: consulta as cobranças avulsas do checkout e os clientes com o CPF do pedido, com timeout de 5 s', async () => {
     const timeout = vi.spyOn(AbortSignal, 'timeout');
 
-    await gateway.fetchPaymentSnapshot('chk_123');
+    await gateway.fetchPaymentSnapshot('chk_123', CPF);
 
     expect(urls()).toEqual([
-      `${BASE}/installments?checkoutSession=chk_123&limit=100`,
-      `${BASE}/payments?checkoutSession=chk_123&limit=100`,
+      `${BASE}/customers?cpfCnpj=52998224725&limit=100&offset=0`,
+      `${BASE}/payments?checkoutSession=chk_123&limit=100&offset=0`,
     ]);
     expect(calls.every((call) => call.init.method === 'GET')).toBe(true);
     expect(timeout).toHaveBeenCalledTimes(2);
@@ -340,55 +335,82 @@ describe('fetchPaymentSnapshot', () => {
     expect(timeout).toHaveBeenNthCalledWith(2, 5_000);
   });
 
-  it('ASA-13: consulta as parcelas de cada parcelamento do checkout', async () => {
-    installments = list([installment('ins_1'), installment('ins/2 ç')]);
+  it('ASA-13: consulta as cobranças de cada cliente com o CPF do pedido', async () => {
+    customers = list([customer('cus_1'), customer('cus/2 ç')]);
 
-    await gateway.fetchPaymentSnapshot('chk_123');
+    await gateway.fetchPaymentSnapshot('chk_123', CPF);
 
     expect(urls()).toEqual([
-      `${BASE}/installments?checkoutSession=chk_123&limit=100`,
-      `${BASE}/payments?checkoutSession=chk_123&limit=100`,
-      `${BASE}/payments?installment=${encodeURIComponent('ins/2 ç')}&limit=100`,
-      `${BASE}/payments?installment=ins_1&limit=100`,
+      `${BASE}/customers?cpfCnpj=52998224725&limit=100&offset=0`,
+      `${BASE}/payments?checkoutSession=chk_123&limit=100&offset=0`,
+      `${BASE}/payments?customer=${encodeURIComponent('cus/2 ç')}&limit=100&offset=0`,
+      `${BASE}/payments?customer=cus_1&limit=100&offset=0`,
     ]);
   });
 
+  it('pedido sem CPF consulta só as cobranças avulsas', async () => {
+    detached = list([payment('RECEIVED', 90.85)]);
+
+    expect(await cents(null)).toEqual({ captured: 9_085, refunded: 0 });
+    expect(urls()).toEqual([`${BASE}/payments?checkoutSession=chk_123&limit=100&offset=0`]);
+  });
+
   it('codifica o checkoutId na query', async () => {
-    await gateway.fetchPaymentSnapshot('chk/1&limit=1 ç');
+    await gateway.fetchPaymentSnapshot('chk/1&limit=1 ç', null);
 
-    const queried = calls.map((call) => new URL(call.url).searchParams.get('checkoutSession'));
-    expect(queried).toEqual(['chk/1&limit=1 ç', 'chk/1&limit=1 ç']);
-    expect(calls.every((call) => new URL(call.url).searchParams.get('limit') === '100')).toBe(true);
+    expect(new URL(calls[0].url).searchParams.get('checkoutSession')).toBe('chk/1&limit=1 ç');
+    expect(new URL(calls[0].url).searchParams.get('limit')).toBe('100');
   });
 
-  it('ASA-09: cartão em 6x soma as 6 parcelas CONFIRMED do parcelamento do checkout', async () => {
-    installments = list([installment('ins_1')]);
-    parcels.ins_1 = list([...Array.from({ length: 5 }, () => payment('CONFIRMED', 28.35)), payment('CONFIRMED', 28.39)]);
+  it('ASA-09: cartão em 6x soma as 6 parcelas do checkout que estão no cliente do CPF', async () => {
+    customers = list([customer('cus_1')]);
+    byCustomer.cus_1 = list([...Array.from({ length: 5 }, () => payment('CONFIRMED', 28.35)), payment('CONFIRMED', 28.39)]);
 
     expect(await cents()).toEqual({ captured: 17_014, refunded: 0 });
   });
 
-  it('ASA-09: cartão à vista como cobrança avulsa CONFIRMED soma o valor', async () => {
-    detached = list([payment('CONFIRMED', 170.14)]);
-
-    expect(await cents()).toEqual({ captured: 17_014, refunded: 0 });
-  });
-
-  it('cobrança que aparece como avulsa e como parcela conta uma vez só', async () => {
-    const parcel = payment('CONFIRMED', 50);
-    detached = list([parcel]);
-    installments = list([installment('ins_1')]);
-    parcels.ins_1 = list([parcel, payment('CONFIRMED', 50)]);
-
-    expect(await cents()).toEqual({ captured: 10_000, refunded: 0 });
-  });
-
-  it('parcelamento apagado não é consultado nem somado', async () => {
-    installments = list([installment('ins_1', { deleted: true })]);
-    parcels.ins_1 = list([payment('CONFIRMED', 50)]);
+  it('ASA-13: cobranças de outro checkout com o mesmo CPF não contam', async () => {
+    customers = list([customer('cus_1'), customer('cus_2')]);
+    byCustomer.cus_1 = list(Array.from({ length: 6 }, () => payment('CONFIRMED', 27.12, { checkoutSession: 'chk_outro' })));
+    byCustomer.cus_2 = list([payment('RECEIVED', 97.86, { checkoutSession: 'chk_mais_um' })]);
 
     expect(await cents()).toEqual({ captured: 0, refunded: 0 });
-    expect(calls.some((call) => call.url.includes('installment=ins_1'))).toBe(false);
+  });
+
+  it('ASA-13: cobrança avulsa de outro checkout não conta, mesmo que a API devolva', async () => {
+    detached = list([payment('RECEIVED', 50, { checkoutSession: 'chk_outro' }), payment('RECEIVED', 10, { checkoutSession: null })]);
+
+    expect(await cents()).toEqual({ captured: 0, refunded: 0 });
+  });
+
+  it('cobrança que aparece como avulsa e no cliente conta uma vez só', async () => {
+    const pix = payment('RECEIVED', 50);
+    detached = list([pix]);
+    customers = list([customer('cus_1')]);
+    byCustomer.cus_1 = list([pix]);
+
+    expect(await cents()).toEqual({ captured: 5_000, refunded: 0 });
+  });
+
+  it('cliente apagado não é consultado', async () => {
+    customers = list([customer('cus_1', { deleted: true })]);
+    byCustomer.cus_1 = list([payment('CONFIRMED', 50)]);
+
+    expect(await cents()).toEqual({ captured: 0, refunded: 0 });
+    expect(calls.some((call) => call.url.includes('customer=cus_1'))).toBe(false);
+  });
+
+  it('lista com hasMore true é lida na página seguinte por offset', async () => {
+    customers = list([customer('cus_1')]);
+    byCustomer.cus_1 = () => {
+      const offset = new URL(calls[calls.length - 1].url).searchParams.get('offset');
+      return offset === '0'
+        ? json(200, { object: 'list', hasMore: true, data: [payment('CONFIRMED', 28.35)] })
+        : json(200, { object: 'list', hasMore: false, data: [payment('CONFIRMED', 28.39)] });
+    };
+
+    expect(await cents()).toEqual({ captured: 5_674, refunded: 0 });
+    expect(calls.some((call) => call.url === `${BASE}/payments?customer=cus_1&limit=100&offset=100`)).toBe(true);
   });
 
   it('ASA-04: Pix RECEIVED soma o valor', async () => {
@@ -412,8 +434,8 @@ describe('fetchPaymentSnapshot', () => {
 
   it('ASA-14: PENDING, OVERDUE, AWAITING_RISK_ANALYSIS e cobrança apagada não contam', async () => {
     detached = list([payment('PENDING', 10), payment('RECEIVED', 40, { deleted: true })]);
-    installments = list([installment('ins_1')]);
-    parcels.ins_1 = list([
+    customers = list([customer('cus_1')]);
+    byCustomer.cus_1 = list([
       payment('PENDING', 10),
       payment('OVERDUE', 20),
       payment('AWAITING_RISK_ANALYSIS', 30),
@@ -430,8 +452,8 @@ describe('fetchPaymentSnapshot', () => {
   });
 
   it('ASA-27: parcelas REFUNDED somam no cobrado e no estornado', async () => {
-    installments = list([installment('ins_1')]);
-    parcels.ins_1 = list([payment('REFUNDED', 28.35), payment('REFUNDED', 28.39)]);
+    customers = list([customer('cus_1')]);
+    byCustomer.cus_1 = list([payment('REFUNDED', 28.35), payment('REFUNDED', 28.39)]);
 
     expect(await cents()).toEqual({ captured: 5_674, refunded: 5_674 });
   });
@@ -451,22 +473,12 @@ describe('fetchPaymentSnapshot', () => {
   });
 
   const failsWith = async () =>
-    expect(gateway.fetchPaymentSnapshot('chk_123')).rejects.toBeInstanceOf(PaymentProviderUnavailableError);
+    expect(gateway.fetchPaymentSnapshot('chk_123', CPF)).rejects.toBeInstanceOf(PaymentProviderUnavailableError);
 
-  it('ASA-17: hasMore true nas cobranças avulsas lança PaymentProviderUnavailableError', async () => {
+  it('ASA-17: mais de 10 páginas lança PaymentProviderUnavailableError', async () => {
     detached = list([payment('RECEIVED', 10)], true);
     await failsWith();
-  });
-
-  it('ASA-17: hasMore true nos parcelamentos lança PaymentProviderUnavailableError', async () => {
-    installments = list([installment('ins_1')], true);
-    await failsWith();
-  });
-
-  it('ASA-17: hasMore true nas parcelas lança PaymentProviderUnavailableError', async () => {
-    installments = list([installment('ins_1')]);
-    parcels.ins_1 = list([payment('CONFIRMED', 10)], true);
-    await failsWith();
+    expect(calls.filter((call) => call.url.includes('checkoutSession='))).toHaveLength(10);
   });
 
   it.each([400, 401, 503])('ASA-17: erro HTTP %i nas cobranças avulsas lança PaymentProviderUnavailableError', async (status) => {
@@ -474,26 +486,26 @@ describe('fetchPaymentSnapshot', () => {
     await failsWith();
   });
 
-  it.each([400, 401, 503])('ASA-17: erro HTTP %i nos parcelamentos lança PaymentProviderUnavailableError', async (status) => {
-    installments = () => json(status, {});
+  it.each([400, 401, 503])('ASA-17: erro HTTP %i nos clientes lança PaymentProviderUnavailableError', async (status) => {
+    customers = () => json(status, {});
     await failsWith();
   });
 
-  it.each([400, 401, 503])('ASA-17: erro HTTP %i nas parcelas lança PaymentProviderUnavailableError', async (status) => {
-    installments = list([installment('ins_1')]);
-    parcels.ins_1 = () => json(status, {});
+  it.each([400, 401, 503])('ASA-17: erro HTTP %i nas cobranças do cliente lança PaymentProviderUnavailableError', async (status) => {
+    customers = list([customer('cus_1')]);
+    byCustomer.cus_1 = () => json(status, {});
     await failsWith();
   });
 
-  it.each(['avulsas', 'parcelamentos', 'parcelas'])(
+  it.each(['avulsas', 'clientes', 'cobranças do cliente'])(
     'ASA-17: resposta sem a lista (%s) lança PaymentProviderUnavailableError',
     async (which) => {
       const noList = () => json(200, { object: 'list', hasMore: false });
       if (which === 'avulsas') detached = noList;
-      if (which === 'parcelamentos') installments = noList;
-      if (which === 'parcelas') {
-        installments = list([installment('ins_1')]);
-        parcels.ins_1 = noList;
+      if (which === 'clientes') customers = noList;
+      if (which === 'cobranças do cliente') {
+        customers = list([customer('cus_1')]);
+        byCustomer.cus_1 = noList;
       }
       await failsWith();
     },

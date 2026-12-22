@@ -109,6 +109,7 @@ export async function createPendingOrder(
       ...(data.couponId ? { coupon: data.couponId } : {}),
       ...(data.paymentCheckoutId ? { paymentCheckoutId: data.paymentCheckoutId } : {}),
       ...(data.paymentMethod ? { paymentMethod: data.paymentMethod } : {}),
+      recipient_address: RECIPIENT,
     } as any,
   }) as Promise<any>;
 }

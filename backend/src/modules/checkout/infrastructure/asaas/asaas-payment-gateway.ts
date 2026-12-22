@@ -18,6 +18,8 @@ const SNAPSHOT_TIMEOUT_MS = 5_000;
 const PIX_MINUTES_TO_EXPIRE = 30;
 const CARD_MINUTES_TO_EXPIRE = 1440;
 const MAX_INSTALLMENTS = 6;
+const LIST_PAGE_SIZE = 100;
+const MAX_LIST_PAGES = 10;
 
 export interface AsaasGatewayConfig {
   apiKey: string;
@@ -56,13 +58,14 @@ interface AsaasRefund {
 
 interface AsaasPayment {
   id?: unknown;
+  checkoutSession?: unknown;
   status?: unknown;
   value?: unknown;
   deleted?: unknown;
   refunds?: AsaasRefund[] | null;
 }
 
-interface AsaasInstallment {
+interface AsaasCustomer {
   id?: unknown;
   deleted?: unknown;
 }
@@ -180,21 +183,21 @@ export class AsaasPaymentGateway implements PaymentGateway {
     };
   }
 
-  async fetchPaymentSnapshot(checkoutId: string): Promise<PaymentSnapshot> {
-    const session = encodeURIComponent(checkoutId);
-    const [detached, installments] = await Promise.all([
-      this.listAll<AsaasPayment>(`/payments?checkoutSession=${session}&limit=100`),
-      this.listAll<AsaasInstallment>(`/installments?checkoutSession=${session}&limit=100`),
+  async fetchPaymentSnapshot(checkoutId: string, customerCpf: string | null): Promise<PaymentSnapshot> {
+    const cpf = customerCpf ? digits(customerCpf) : '';
+    const [detached, customers] = await Promise.all([
+      this.listAll<AsaasPayment>(`/payments?checkoutSession=${encodeURIComponent(checkoutId)}`),
+      cpf ? this.listAll<AsaasCustomer>(`/customers?cpfCnpj=${cpf}`) : Promise.resolve([]),
     ]);
-    const parcels = await Promise.all(
-      installments
-        .filter((installment) => installment.deleted !== true && typeof installment.id === 'string')
-        .map((installment) =>
-          this.listAll<AsaasPayment>(`/payments?installment=${encodeURIComponent(String(installment.id))}&limit=100`),
-        ),
+    const ofCustomers = await Promise.all(
+      customers
+        .filter((customer) => customer.deleted !== true && typeof customer.id === 'string')
+        .map((customer) => this.listAll<AsaasPayment>(`/payments?customer=${encodeURIComponent(String(customer.id))}`)),
     );
 
-    const payments = uniqueById([...detached, ...parcels.flat()]).filter((payment) => payment.deleted !== true);
+    const payments = uniqueById([...detached, ...ofCustomers.flat()]).filter(
+      (payment) => payment.deleted !== true && payment.checkoutSession === checkoutId,
+    );
     return {
       captured: payments
         .filter((payment) => CAPTURED_STATUSES.has(String(payment.status)))
@@ -204,6 +207,16 @@ export class AsaasPaymentGateway implements PaymentGateway {
   }
 
   private async listAll<T>(path: string): Promise<T[]> {
+    const items: T[] = [];
+    for (let page = 0; page < MAX_LIST_PAGES; page += 1) {
+      const list = await this.listPage(`${path}&limit=${LIST_PAGE_SIZE}&offset=${page * LIST_PAGE_SIZE}`);
+      items.push(...(list.data as T[]));
+      if (list.hasMore !== true) return items;
+    }
+    throw new PaymentProviderUnavailableError(`Asaas GET ${path.split('?')[0]}: mais de ${MAX_LIST_PAGES} páginas.`);
+  }
+
+  private async listPage(path: string): Promise<{ hasMore?: unknown; data: unknown[] }> {
     let list: AsaasList;
     try {
       list = await asaasRequest<AsaasList>(this.http, { method: 'GET', path, timeoutMs: SNAPSHOT_TIMEOUT_MS });
@@ -211,10 +224,9 @@ export class AsaasPaymentGateway implements PaymentGateway {
       if (error instanceof PaymentProviderRejectedError) throw new PaymentProviderUnavailableError(error.message);
       throw error;
     }
-
-    if (list?.hasMore === true || !Array.isArray(list?.data)) {
-      throw new PaymentProviderUnavailableError(`Asaas GET ${path.split('?')[0]}: lista incompleta.`);
+    if (!Array.isArray(list?.data)) {
+      throw new PaymentProviderUnavailableError(`Asaas GET ${path.split('?')[0]}: resposta sem a lista.`);
     }
-    return list.data as T[];
+    return { hasMore: list.hasMore, data: list.data };
   }
 }

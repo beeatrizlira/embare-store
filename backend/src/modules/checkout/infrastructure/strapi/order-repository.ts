@@ -66,6 +66,7 @@ function toSnapshot(row: Row): OrderSnapshot {
     stockApplied: Boolean(row.stockApplied),
     couponId: row.coupon?.id ?? null,
     paymentCheckoutId: row.paymentCheckoutId ?? null,
+    customerCpf: typeof row.recipient_address?.cpf === 'string' ? row.recipient_address.cpf : null,
     items: items.map((item) => ({
       productId: Number(item.productId),
       productVariantId: item.productVariantId ? Number(item.productVariantId) : null,

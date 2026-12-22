@@ -282,3 +282,15 @@ Aplicado no `spec.md`: as 43 linhas foram de `| Execute | Implementing |` para `
 **Sensor**: 4/4 mutantes mortos (ignorar parcelas, não deduplicar, consultar parcelamento apagado, ignorar `hasMore`). Árvore restaurada e conferida pelo `git status`.
 
 **UAT até aqui**: Pix pago → pedido `paid`, estoque baixado, página de sucesso correta. Cartão 6x → bug acima, corrigido.
+
+### Segunda rodada da UAT: Pix expirado (22/12/2026)
+
+**O que a UAT achou**: a correção acima tinha um defeito grave. `GET /v3/installments` ignora o filtro `checkoutSession` e devolve os parcelamentos da conta inteira. O aviso de expiração do pedido 6 (Pix, sem cobrança) puxou o parcelamento do pedido 5, e o pedido 6 virou `paid` com revisão por valor divergente, baixando estoque.
+
+**Correção**: a conferência deixa de usar `/installments`. Busca as cobranças avulsas do checkout e as cobranças dos clientes do Asaas com o CPF do pedido (`customers?cpfCnpj=` → `payments?customer=`), e só conta cobrança com `checkoutSession` igual ao checkout do pedido. As listas são paginadas por `offset`, até 10 páginas. `OrderSnapshot` ganhou `customerCpf`, lido de `recipient_address`. A API pública de status continua sem dado pessoal.
+
+**Gate**: typecheck ok; unit 215 passed; integração 92 passed, incluindo o caso da UAT (pedido expirado com parcelas pagas de outro pedido do mesmo CPF fica `canceled`).
+
+**Sensor**: 6/6 mutantes mortos (contar cobrança de outro checkout, não buscar clientes, não paginar, não deduplicar, consultar cliente apagado, não passar o CPF). Árvore restaurada e conferida pelo `git status`.
+
+**Limite conhecido**: se a cliente trocar o CPF na página do Asaas, o pedido fica pendente e a conciliação é manual.

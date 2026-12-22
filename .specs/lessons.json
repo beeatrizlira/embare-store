@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 10,
+  "next_id": 11,
   "lessons": [
     {
       "id": "L-001",
@@ -166,6 +166,24 @@
       ],
       "created": "2026-12-22T20:25:52Z",
       "last_seen": "2026-12-22T20:25:52Z"
+    },
+    {
+      "id": "L-010",
+      "key": "spec_deviation::antes de confiar num filtro de api externa testar com um id inventado um filtro ignorado devolve dados de outros registros",
+      "text": "Antes de confiar num filtro de API externa, testar com um id inventado: um filtro ignorado devolve dados de outros registros.",
+      "signal": "spec_deviation",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "processador-asaas"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ASA-13"
+      ],
+      "created": "2026-12-22T21:04:33Z",
+      "last_seen": "2026-12-22T21:04:33Z"
     }
   ]
 }

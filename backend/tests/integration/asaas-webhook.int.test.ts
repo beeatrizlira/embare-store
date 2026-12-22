@@ -92,6 +92,20 @@ describe('ASA-09: cartao parcelado pago', () => {
   });
 });
 
+describe('ASA-13: cobrancas de outro checkout com o mesmo CPF', () => {
+  it('CHECKOUT_EXPIRED cancela o pedido mesmo com parcelas pagas de outro pedido da mesma cliente', async () => {
+    const paid = await pendingOrder({ paymentMethod: 'card' });
+    asaas.setInstallmentPayments(paid.checkoutId, Array.from({ length: 6 }, () => ({ status: 'CONFIRMED', value: 16.66 })));
+    const { order, target, product } = await pendingOrder();
+
+    const response = await sendAsaasNotice('CHECKOUT_EXPIRED', target);
+
+    expect(response.status).toBe(200);
+    expect(await orderById(app, order.id)).toMatchObject({ status: 'canceled', paymentStatus: 'unpaid', needsReview: false });
+    expect(await stocksOf(app, 'product', product.documentId)).toEqual([3, 3]);
+  });
+});
+
 describe('ASA-14: aviso nao confirmado pela API', () => {
   it('CHECKOUT_PAID com cobranca ainda pendente responde 200 e nao altera o pedido', async () => {
     const { product, order, checkoutId, target } = await pendingOrder();

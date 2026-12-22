@@ -68,6 +68,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: ASA-13
 - last seen: 2026-12-22T20:25:52Z
 
+### L-010 - Antes de confiar num filtro de API externa, testar com um id inventado: um filtro ignorado devolve dados de outros registros.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · harmful: 0
+- features: processador-asaas
+- evidence: ASA-13
+- last seen: 2026-12-22T21:04:33Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

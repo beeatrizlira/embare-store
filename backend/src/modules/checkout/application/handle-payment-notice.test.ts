@@ -116,6 +116,23 @@ describe('ASA-13 e ASA-41: qual checkout consultar', () => {
     expect(orders.byId(order.id)).toMatchObject({ status: 'paid', paymentStatus: 'paid' });
   });
 
+  it('ASA-13: consulta as cobrancas com o CPF do pedido', async () => {
+    const order = pendingOrder({ customerCpf: '529.982.247-25' });
+    payments.setSnapshot(order.paymentCheckoutId!, TOTAL);
+
+    await send('paid', order);
+
+    expect(payments.snapshotCpfs).toEqual(['529.982.247-25']);
+  });
+
+  it('ASA-13: pedido sem CPF consulta sem CPF', async () => {
+    const order = pendingOrder({ customerCpf: null });
+
+    await send('paid', order);
+
+    expect(payments.snapshotCpfs).toEqual([null]);
+  });
+
   it('ASA-41: pedido achado so pela referencia usa o checkout gravado no pedido', async () => {
     const order = pendingOrder();
     payments.setSnapshot(order.paymentCheckoutId!, TOTAL);

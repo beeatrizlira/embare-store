@@ -34,7 +34,7 @@ export function installAsaasStub() {
   const createdIds: string[] = [];
   const paymentQueries: string[] = [];
   const payments = new Map<string, PaymentList>();
-  const installments = new Map<string, AsaasPaymentStub[]>();
+  const customers: Array<{ id: string; cpf: string; checkoutId: string; payments: AsaasPaymentStub[] }> = [];
   let checkoutFailure: number | null = null;
   let paymentsFailure: number | null = null;
   let counter = 0;
@@ -69,7 +69,7 @@ export function installAsaasStub() {
         offset: 0,
         data: data.map((payment, index) => ({
           object: 'payment',
-          id: `pay_${String(extra.installment ?? '')}${index + 1}`,
+          id: `pay_${String(extra.customer ?? '')}${index + 1}`,
           deleted: false,
           refunds: null,
           ...extra,
@@ -77,23 +77,24 @@ export function installAsaasStub() {
         })),
       });
 
-    if (method === 'GET' && url.pathname === '/v3/installments') {
+    if (method === 'GET' && url.pathname === '/v3/customers') {
       if (paymentsFailure !== null) return respond({ errors: [] }, paymentsFailure);
-      const checkoutId = url.searchParams.get('checkoutSession') ?? '';
-      const data = installments.has(checkoutId)
-        ? [{ object: 'installment', id: `ins_${checkoutId}`, checkoutSession: checkoutId, deleted: false }]
-        : [];
+      const cpf = (url.searchParams.get('cpfCnpj') ?? '').replace(/\D/g, '');
+      const data = customers
+        .filter((customer) => customer.cpf === cpf)
+        .map((customer) => ({ object: 'customer', id: customer.id, cpfCnpj: customer.cpf, deleted: false }));
       return respond({ object: 'list', hasMore: false, totalCount: data.length, limit: 100, offset: 0, data });
     }
 
     if (method === 'GET' && url.pathname === '/v3/payments') {
       if (paymentsFailure !== null) return respond({ errors: [] }, paymentsFailure);
-      const installmentId = url.searchParams.get('installment');
-      if (installmentId !== null) {
-        const checkoutId = installmentId.replace(/^ins_/, '');
-        return paymentList(installments.get(checkoutId) ?? [], false, {
-          installment: installmentId,
-          checkoutSession: checkoutId,
+      const customerId = url.searchParams.get('customer');
+      if (customerId !== null) {
+        const customer = customers.find((candidate) => candidate.id === customerId);
+        return paymentList(customer?.payments ?? [], false, {
+          customer: customerId,
+          checkoutSession: customer?.checkoutId,
+          installment: customer ? `ins_${customer.id}` : undefined,
         });
       }
       const checkoutId = url.searchParams.get('checkoutSession') ?? '';
@@ -118,15 +119,15 @@ export function installAsaasStub() {
     setPayments(checkoutId: string, data: AsaasPaymentStub[], options: { hasMore?: boolean } = {}) {
       payments.set(checkoutId, { data, hasMore: options.hasMore ?? false });
     },
-    setInstallmentPayments(checkoutId: string, data: AsaasPaymentStub[]) {
-      installments.set(checkoutId, data);
+    setInstallmentPayments(checkoutId: string, data: AsaasPaymentStub[], cpf = '12345678909') {
+      customers.push({ id: `cus_${customers.length + 1}_${checkoutId}`, cpf, checkoutId, payments: data });
     },
     reset() {
       checkouts.length = 0;
       createdIds.length = 0;
       paymentQueries.length = 0;
       payments.clear();
-      installments.clear();
+      customers.length = 0;
       checkoutFailure = null;
       paymentsFailure = null;
     },

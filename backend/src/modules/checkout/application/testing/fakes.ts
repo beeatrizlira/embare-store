@@ -66,6 +66,7 @@ export class InMemoryOrderRepository implements OrderRepository, Snapshottable {
       stockApplied: false,
       couponId: null,
       paymentCheckoutId: null,
+      customerCpf: '123.456.789-09',
       publicToken: `token-publico-${String(id).padStart(8, '0')}`,
       draft: null,
       needsReview: false,
@@ -302,6 +303,7 @@ export class FakePaymentGateway implements CheckoutOpener, PaymentSnapshotReader
   failure: Error | null = null;
   snapshots = new Map<string, PaymentSnapshot>();
   snapshotQueries: string[] = [];
+  snapshotCpfs: Array<string | null> = [];
   snapshotFailure: Error | null = null;
 
   setSnapshot(checkoutId: string, capturedCents: number, refundedCents = 0) {
@@ -311,8 +313,9 @@ export class FakePaymentGateway implements CheckoutOpener, PaymentSnapshotReader
     });
   }
 
-  async fetchPaymentSnapshot(checkoutId: string): Promise<PaymentSnapshot> {
+  async fetchPaymentSnapshot(checkoutId: string, customerCpf: string | null): Promise<PaymentSnapshot> {
     this.snapshotQueries.push(checkoutId);
+    this.snapshotCpfs.push(customerCpf);
     if (this.snapshotFailure) throw this.snapshotFailure;
     return this.snapshots.get(checkoutId) ?? { captured: Money.zero(), refunded: Money.zero() };
   }

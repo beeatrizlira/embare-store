@@ -105,6 +105,7 @@ export interface OrderSnapshot {
   stockApplied: boolean;
   couponId: number | null;
   paymentCheckoutId: string | null;
+  customerCpf: string | null;
   items: OrderItemSnapshot[];
 }
 
@@ -171,7 +172,7 @@ export interface CheckoutOpener {
 }
 
 export interface PaymentSnapshotReader {
-  fetchPaymentSnapshot(checkoutId: string): Promise<PaymentSnapshot>;
+  fetchPaymentSnapshot(checkoutId: string, customerCpf: string | null): Promise<PaymentSnapshot>;
 }
 
 export interface PaymentNotice {

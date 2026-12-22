@@ -43,7 +43,7 @@ export class HandlePaymentNotice {
     const checkoutId = order.paymentCheckoutId ?? notice.checkoutId;
     if (!checkoutId) return { handled: true, updated: false, orderId: order.id };
 
-    const snapshot = await this.deps.payments.fetchPaymentSnapshot(checkoutId);
+    const snapshot = await this.deps.payments.fetchPaymentSnapshot(checkoutId, order.customerCpf);
     const event = reconcilePayment(snapshot, notice.signal);
 
     switch (event) {
