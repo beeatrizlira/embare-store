@@ -124,7 +124,7 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 2. ASA-20: The checkout do Asaas SHALL ter `successUrl` e `expiredUrl` apontando para `/checkout/sucesso?pedido=<token>` e `cancelUrl` apontando para `/carrinho`.
 3. ASA-21: WHEN a página de sucesso abre com `?pedido=<token>` THEN ela SHALL consultar `GET /api/checkout/status/<token>` e exibir o estado conforme as regras da feature anterior (confirmado, confirmando, não concluído).
 4. ASA-22: IF o token não corresponder a nenhum pedido THEN a API de status SHALL responder 404 e a página SHALL exibir o estado "pedido não encontrado".
-5. ASA-23: The API de status SHALL responder só número do pedido, status e status de pagamento, sem dados pessoais.
+5. ASA-23: The API de status SHALL responder só número do pedido, status, status de pagamento, forma de pagamento e total, sem nenhum dado pessoal da cliente.
 6. ASA-24: The API de status SHALL manter o limite de 60 requisições por minuto por IP.
 
 **Independent Test**: Criar um pedido, abrir `/checkout/sucesso?pedido=<token>` e ver "Estamos confirmando seu pagamento"; abrir com um token inventado e ver "pedido não encontrado".

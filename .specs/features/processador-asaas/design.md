@@ -240,7 +240,7 @@ export interface OrderRepository {
 
 1. `signal === 'ignored'` → `{ handled: false }`.
 2. Acha o pedido por `findByCheckout`; sem pedido → `{ handled: true, updated: false }` (ASA-16).
-3. `checkoutId = notice.checkoutId ?? order.paymentCheckoutId`; se não houver nenhum → sem mudança.
+3. `checkoutId = order.paymentCheckoutId ?? notice.checkoutId`: o id gravado no pedido prevalece sobre o do aviso; se não houver nenhum → sem mudança.
 4. `snapshot = await payments.fetchPaymentSnapshot(checkoutId)`. Um erro sobe, e o controller responde 500 (ASA-17).
 5. `event = reconcilePayment(snapshot, notice.signal)` e a mesma distribuição de hoje: `paid` → `confirm`; `refunded` → `refund`; o resto → `applyTransition`.
 6. `confirm` ganha uma checagem: se `snapshot.captured.cents !== order.total.cents`, acrescenta a nota "Valor pago diferente do total do pedido." às notas de revisão (ASA-18). A etiqueta não é agendada.
@@ -248,7 +248,7 @@ export interface OrderRepository {
 ### Aplicação: `GetCheckoutStatus` (alterado)
 
 - O padrão do Stripe dá lugar a `PUBLIC_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/`, e a busca usa `findByPublicToken`.
-- A resposta continua com `orderNumber`, `status`, `paymentStatus`, `paymentMethod` e `total`. Nenhum desses é dado pessoal da cliente. O ASA-23 fala em número, status e status de pagamento; forma de pagamento e total já eram públicos na feature anterior e a página usa os dois.
+- A resposta continua com `orderNumber`, `status`, `paymentStatus`, `paymentMethod` e `total` (ASA-23). Nenhum desses é dado pessoal da cliente.
 
 ### Infraestrutura: `AsaasPaymentGateway` (novo)
 
@@ -329,7 +329,7 @@ export interface OrderRepository {
   - `setup/env.ts` troca as variáveis do Stripe pelas do Asaas;
   - `stripe-webhook-pix.int.test.ts` vira `asaas-webhook.int.test.ts`;
   - a suíte de regressão mantém os cenários.
-- **Sem Stripe:** `npm uninstall stripe`, e um teste falha se `package.json` tiver `stripe` (ASA-35). Um teste de rota garante 404 em `/api/stripe/webhook` (ASA-37).
+- **Sem Stripe:** `npm uninstall stripe`, e um teste falha se `package.json` tiver `stripe` (ASA-35). Um teste de rota garante que `/api/stripe/webhook` responde igual a uma rota inexistente (ASA-37); no Strapi isso é 405 para POST.
 
 ---
 
