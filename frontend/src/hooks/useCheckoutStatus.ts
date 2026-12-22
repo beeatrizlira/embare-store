@@ -18,14 +18,14 @@ interface CheckoutStatusState {
   status: CheckoutStatus | null;
 }
 
-export function useCheckoutStatus(sessionId: string | null): CheckoutStatusState {
+export function useCheckoutStatus(token: string | null): CheckoutStatusState {
   const [state, setState] = useState<CheckoutStatusState>({
-    view: sessionId ? 'confirming' : 'not_found',
+    view: token ? 'confirming' : 'not_found',
     status: null,
   });
 
   useEffect(() => {
-    if (!sessionId) return;
+    if (!token) return;
 
     const startedAt = Date.now();
     let cancelled = false;
@@ -41,13 +41,13 @@ export function useCheckoutStatus(sessionId: string | null): CheckoutStatusState
       if (view === 'confirming') timer = setTimeout(() => void poll(id), POLL_INTERVAL_MS);
     }
 
-    void poll(sessionId);
+    void poll(token);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [sessionId]);
+  }, [token]);
 
   return state;
 }

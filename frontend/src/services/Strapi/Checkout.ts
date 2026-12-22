@@ -117,9 +117,9 @@ export interface CheckoutStatus {
 
 export type CheckoutStatusResult = { found: true; status: CheckoutStatus } | { found: false };
 
-export async function getCheckoutStatus(sessionId: string): Promise<CheckoutStatusResult> {
+export async function getCheckoutStatus(token: string): Promise<CheckoutStatusResult> {
   const response = await fetch(
-    `${STRAPI_URL}/api/checkout/status/${encodeURIComponent(sessionId)}`,
+    `${STRAPI_URL}/api/checkout/status/${encodeURIComponent(token)}`,
     { cache: 'no-store' },
   );
 

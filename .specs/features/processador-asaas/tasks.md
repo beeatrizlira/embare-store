@@ -464,13 +464,14 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Sem token → `not_found` sem chamar a API; 404 → `not_found`
-- [ ] A URL chamada é `/api/checkout/status/<token>` codificado
-- [ ] Gate check passes: `npm --prefix frontend run test`
-- [ ] Test count: testes do hook e do serviço em número igual ou maior
+- [x] Sem token → `not_found` sem chamar a API; 404 → `not_found`
+- [x] A URL chamada é `/api/checkout/status/<token>` codificado
+- [x] Gate check passes: `npm --prefix frontend run test`
+- [x] Test count: testes do hook e do serviço em número igual ou maior
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `refactor(frontend): consulta status do pedido pelo token`
 

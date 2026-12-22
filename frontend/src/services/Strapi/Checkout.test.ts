@@ -32,7 +32,7 @@ const checkoutInput = {
 describe('createCheckoutSession', () => {
   it('envia a forma de pagamento e nenhum campo de preco ou total', async () => {
     const fetchMock = mockFetch(200, {
-      data: { orderId: 1, orderNumber: 'PED-1', checkoutUrl: 'https://checkout.stripe.test/1' },
+      data: { orderId: 1, orderNumber: 'PED-1', checkoutUrl: 'https://sandbox.asaas.com/checkoutSession/show/abc' },
     });
 
     await createCheckoutSession(checkoutInput);
@@ -45,8 +45,10 @@ describe('createCheckoutSession', () => {
   });
 });
 
+const TOKEN = 'Xk3_pQ9-aB7cD2eF4gH6iJ';
+
 describe('getCheckoutStatus', () => {
-  it('PAY-17: consulta a rota de status pela sessao e devolve os dados', async () => {
+  it('ASA-21: consulta a rota de status pelo token e devolve os dados', async () => {
     const status = {
       orderNumber: 'PED-1',
       status: 'pending_payment',
@@ -56,21 +58,29 @@ describe('getCheckoutStatus', () => {
     };
     const fetchMock = mockFetch(200, { data: status });
 
-    const result = await getCheckoutStatus('cs_test_abc');
+    const result = await getCheckoutStatus(TOKEN);
 
-    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/checkout\/status\/cs_test_abc$/);
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/checkout\/status\/Xk3_pQ9-aB7cD2eF4gH6iJ$/);
     expect(result).toEqual({ found: true, status });
   });
 
-  it('PAY-24: devolve nao encontrado quando a API responde 404', async () => {
+  it('ASA-21: codifica o token na URL', async () => {
+    const fetchMock = mockFetch(404, { data: null });
+
+    await getCheckoutStatus('a/b?c');
+
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/api\/checkout\/status\/a%2Fb%3Fc$/);
+  });
+
+  it('ASA-22: devolve nao encontrado quando a API responde 404', async () => {
     mockFetch(404, { data: null, error: { status: 404, message: 'Não encontramos este pedido.' } });
 
-    expect(await getCheckoutStatus('cs_test_abc')).toEqual({ found: false });
+    expect(await getCheckoutStatus(TOKEN)).toEqual({ found: false });
   });
 
   it('lanca erro quando a API falha', async () => {
     mockFetch(500, { data: null, error: { status: 500, message: 'Erro interno.' } });
 
-    await expect(getCheckoutStatus('cs_test_abc')).rejects.toThrow();
+    await expect(getCheckoutStatus(TOKEN)).rejects.toThrow();
   });
 });
