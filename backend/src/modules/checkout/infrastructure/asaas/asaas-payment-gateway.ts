@@ -109,13 +109,15 @@ function customerData(customer: CheckoutCustomer) {
 
 export class AsaasPaymentGateway implements PaymentGateway {
   private readonly http: AsaasHttpConfig;
+  private readonly storeUrl: string;
 
   constructor(private readonly config: AsaasGatewayConfig) {
     this.http = { apiKey: config.apiKey, environment: config.environment, fetch: config.fetch };
+    this.storeUrl = config.storePublicUrl.replace(/\/+$/, '');
   }
 
   async createCheckout(input: CheckoutRequest): Promise<CreatedCheckout> {
-    const returnUrl = `${this.config.storePublicUrl}/checkout/sucesso?pedido=${encodeURIComponent(input.publicToken)}`;
+    const returnUrl = `${this.storeUrl}/checkout/sucesso?pedido=${encodeURIComponent(input.publicToken)}`;
     const method =
       input.method === 'pix'
         ? { billingTypes: ['PIX'], chargeTypes: ['DETACHED'], minutesToExpire: PIX_MINUTES_TO_EXPIRE }
@@ -133,7 +135,7 @@ export class AsaasPaymentGateway implements PaymentGateway {
       body: {
         ...method,
         externalReference: String(input.orderId),
-        callback: { successUrl: returnUrl, expiredUrl: returnUrl, cancelUrl: `${this.config.storePublicUrl}/carrinho` },
+        callback: { successUrl: returnUrl, expiredUrl: returnUrl, cancelUrl: `${this.storeUrl}/carrinho` },
         items: input.lines.map((line) => ({ name: line.name, quantity: 1, value: line.amount.toReais() })),
         customerData: customerData(input.customer),
       },

@@ -233,9 +233,9 @@ describe('CreateCheckout: entradas invalidas', () => {
 
 describe('CreateCheckout: falha do gateway', () => {
   it.each([
-    ['Asaas indisponivel', new PaymentProviderUnavailableError('Asaas POST /checkouts [503]: ')],
-    ['erro inesperado', new Error('falha qualquer')],
-  ])('ASA-32 (%s): cancela o pedido, registra o erro com o id e lanca PaymentUnavailableError', async (_case, failure) => {
+    ['Asaas indisponivel', new PaymentProviderUnavailableError('Asaas POST /checkouts [503]: '), '[503]'],
+    ['erro inesperado', new Error('falha qualquer'), 'falha qualquer'],
+  ])('ASA-32 (%s): cancela o pedido, registra o erro com o id e lanca PaymentUnavailableError', async (_case, failure, logged) => {
     payments.failure = failure;
 
     const error = await useCase.execute(input()).catch((caught: unknown) => caught);
@@ -249,6 +249,7 @@ describe('CreateCheckout: falha do gateway', () => {
     expect(logger.errors[0].message).toContain(`pedido ${order.id}`);
     expect(logger.errors[0].message).not.toContain('cliente@teste.local');
     expect(logger.errors[0].message).not.toContain('12345678909');
+    expect(loggedDetail()).toContain(logged);
   });
 
   it('ASA-33: recusa do Asaas cancela o pedido e lanca InvalidCheckoutInputError com a mensagem de conferir os dados', async () => {
@@ -265,4 +266,21 @@ describe('CreateCheckout: falha do gateway', () => {
     expect(order.paymentCheckoutId).toBeNull();
     expect(logger.errors[0].message).toContain(`pedido ${order.id}`);
   });
+
+  it('ASA-34: o log da falha traz status HTTP e código do Asaas, sem dados pessoais da cliente', async () => {
+    payments.failure = new PaymentProviderRejectedError('Asaas POST /checkouts [400]: invalid_phoneNumber');
+
+    await useCase.execute(input()).catch(() => undefined);
+
+    const logged = `${logger.errors[0].message} ${loggedDetail()}`;
+    expect(logged).toContain('[400]');
+    expect(logged).toContain('invalid_phoneNumber');
+    expect(logged).not.toContain('cliente@teste.local');
+    expect(logged).not.toContain('12345678909');
+  });
 });
+
+function loggedDetail(): string {
+  const detail = logger.errors[0]?.error;
+  return detail instanceof Error ? detail.message : '';
+}

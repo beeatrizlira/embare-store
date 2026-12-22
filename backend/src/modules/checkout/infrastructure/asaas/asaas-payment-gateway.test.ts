@@ -154,6 +154,27 @@ describe('createCheckout', () => {
     });
   });
 
+  it('ASA-20: STORE_PUBLIC_URL com barra no final não gera barra dupla nas URLs de retorno', async () => {
+    const withSlash = new AsaasPaymentGateway({
+      apiKey: '$aact_test',
+      environment: 'sandbox',
+      webhookToken: WEBHOOK_TOKEN,
+      storePublicUrl: `${STORE_URL}/`,
+      fetch: (async (input: string | URL | Request, init?: RequestInit) => {
+        calls.push({ url: String(input), init: init ?? {} });
+        return nextResponse();
+      }) as typeof fetch,
+    });
+
+    await withSlash.createCheckout(request());
+
+    expect(sentBody().callback).toEqual({
+      successUrl: `${STORE_URL}/checkout/sucesso?pedido=${TOKEN}`,
+      expiredUrl: `${STORE_URL}/checkout/sucesso?pedido=${TOKEN}`,
+      cancelUrl: `${STORE_URL}/carrinho`,
+    });
+  });
+
   it('envia customerData com CPF, telefone e CEP só com dígitos', async () => {
     await gateway.createCheckout(request());
 
