@@ -34,6 +34,7 @@ export function installAsaasStub() {
   const createdIds: string[] = [];
   const paymentQueries: string[] = [];
   const payments = new Map<string, PaymentList>();
+  const installments = new Map<string, AsaasPaymentStub[]>();
   let checkoutFailure: number | null = null;
   let paymentsFailure: number | null = null;
   let counter = 0;
@@ -59,26 +60,46 @@ export function installAsaasStub() {
       return respond({ id, link: `https://sandbox.asaas.com/checkoutSession/show?id=${id}`, status: 'ACTIVE' });
     }
 
-    if (method === 'GET' && url.pathname === '/v3/payments') {
-      const checkoutId = url.searchParams.get('checkoutSession') ?? '';
-      paymentQueries.push(checkoutId);
-      if (paymentsFailure !== null) return respond({ errors: [] }, paymentsFailure);
-      const list = payments.get(checkoutId) ?? { data: [], hasMore: false };
-      return respond({
+    const paymentList = (data: AsaasPaymentStub[], hasMore: boolean, extra: Record<string, unknown>) =>
+      respond({
         object: 'list',
-        hasMore: list.hasMore,
-        totalCount: list.data.length,
+        hasMore,
+        totalCount: data.length,
         limit: 100,
         offset: 0,
-        data: list.data.map((payment, index) => ({
+        data: data.map((payment, index) => ({
           object: 'payment',
-          id: `pay_${index + 1}`,
-          checkoutSession: checkoutId,
+          id: `pay_${String(extra.installment ?? '')}${index + 1}`,
           deleted: false,
           refunds: null,
+          ...extra,
           ...payment,
         })),
       });
+
+    if (method === 'GET' && url.pathname === '/v3/installments') {
+      if (paymentsFailure !== null) return respond({ errors: [] }, paymentsFailure);
+      const checkoutId = url.searchParams.get('checkoutSession') ?? '';
+      const data = installments.has(checkoutId)
+        ? [{ object: 'installment', id: `ins_${checkoutId}`, checkoutSession: checkoutId, deleted: false }]
+        : [];
+      return respond({ object: 'list', hasMore: false, totalCount: data.length, limit: 100, offset: 0, data });
+    }
+
+    if (method === 'GET' && url.pathname === '/v3/payments') {
+      if (paymentsFailure !== null) return respond({ errors: [] }, paymentsFailure);
+      const installmentId = url.searchParams.get('installment');
+      if (installmentId !== null) {
+        const checkoutId = installmentId.replace(/^ins_/, '');
+        return paymentList(installments.get(checkoutId) ?? [], false, {
+          installment: installmentId,
+          checkoutSession: checkoutId,
+        });
+      }
+      const checkoutId = url.searchParams.get('checkoutSession') ?? '';
+      paymentQueries.push(checkoutId);
+      const list = payments.get(checkoutId) ?? { data: [], hasMore: false };
+      return paymentList(list.data, list.hasMore, { checkoutSession: checkoutId });
     }
 
     return respond({ errors: [{ code: 'not_found' }] }, 404);
@@ -97,11 +118,15 @@ export function installAsaasStub() {
     setPayments(checkoutId: string, data: AsaasPaymentStub[], options: { hasMore?: boolean } = {}) {
       payments.set(checkoutId, { data, hasMore: options.hasMore ?? false });
     },
+    setInstallmentPayments(checkoutId: string, data: AsaasPaymentStub[]) {
+      installments.set(checkoutId, data);
+    },
     reset() {
       checkouts.length = 0;
       createdIds.length = 0;
       paymentQueries.length = 0;
       payments.clear();
+      installments.clear();
       checkoutFailure = null;
       paymentsFailure = null;
     },

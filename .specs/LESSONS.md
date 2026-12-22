@@ -62,6 +62,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: ASA-34 (telefone) backend/src/modules/checkout/application/create-checkout.test.ts:270-280 (observability)
 - last seen: 2026-12-22T19:42:51Z
 
+### L-009 - Ao confirmar um filtro de API externa num spike, testar cada forma de pagamento (avulsa e parcelada), não só a primeira que funcionou.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · harmful: 0
+- features: processador-asaas
+- evidence: ASA-13
+- last seen: 2026-12-22T20:25:52Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

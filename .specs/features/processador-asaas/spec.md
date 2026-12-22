@@ -42,6 +42,7 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 | Autenticação do webhook | Token fixo no header `asaas-access-token`, comparado em tempo constante, mais consulta à API antes de aplicar o evento | O Asaas não assina o webhook (sem HMAC); consultar a API impede que um evento forjado mude um pedido | y |
 | Eventos assinados no webhook | `CHECKOUT_PAID`, `CHECKOUT_EXPIRED`, `CHECKOUT_CANCELED`, `PAYMENT_REFUNDED`, `PAYMENT_PARTIALLY_REFUNDED` | Cobrem pago, expirado, cancelado e estorno; o resto é ignorado | y |
 | Ligar estorno (evento de cobrança) ao pedido | Pelo `payment.checkoutSession` do evento; se faltar, pela referência externa | Confirmado no sandbox: a cobrança tem o campo `checkoutSession` e a lista de cobranças filtra por ele | y |
+| Onde ficam as parcelas do cartão | Num parcelamento ligado ao checkout; o backend busca o parcelamento e depois as parcelas dele | Confirmado no sandbox (UAT de 22/12/2026): `GET /v3/payments?checkoutSession=<id>` devolve 0 para um checkout pago em 6x, embora cada parcela traga `checkoutSession`; `GET /v3/installments?checkoutSession=<id>` acha o parcelamento e `GET /v3/payments?installment=<id>` devolve as 6 parcelas | y |
 | Estorno de cartão parcelado | Pedido `refunded` quando o total estornado iguala o total pago; abaixo disso, `partially_refunded` | Cartão parcelado gera uma cobrança por parcela; o pedido olha a soma | y |
 | Dados da cliente no checkout | Enviados em `customerData` (nome, CPF, e-mail, celular, endereço), para a página já abrir preenchida | Confirmado no sandbox; o Asaas recusa celular fora do formato válido | y |
 | Chave de API | Variável `ASAAS_API_KEY`; ambiente escolhido por `ASAAS_ENVIRONMENT` = `sandbox` ou `production` | Chave de sandbox só funciona na URL de sandbox e vice-versa | y |
@@ -101,7 +102,7 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 
 1. ASA-11: IF a requisição ao webhook não traz o header `asaas-access-token` ou traz um valor diferente de `ASAAS_WEBHOOK_TOKEN` THEN o backend SHALL responder 401 e não alterar nenhum pedido.
 2. ASA-12: The backend SHALL comparar o token do webhook em tempo constante.
-3. ASA-13: WHEN um evento de checkout chega com token válido THEN o backend SHALL consultar na API do Asaas as cobranças do checkout (`GET /v3/payments?checkoutSession=<id>`) e aplicar a transição pelo que elas mostram, não pelo corpo do evento.
+3. ASA-13: WHEN um evento de checkout chega com token válido THEN o backend SHALL consultar na API do Asaas as cobranças avulsas do checkout (`GET /v3/payments?checkoutSession=<id>`) e as parcelas de cada parcelamento do checkout (`GET /v3/installments?checkoutSession=<id>`, depois `GET /v3/payments?installment=<id>`), e aplicar a transição pelo que elas mostram, não pelo corpo do evento.
 4. ASA-14: IF as cobranças devolvidas pela API do Asaas não confirmam o evento recebido THEN o backend SHALL responder 200 e não alterar o pedido.
 5. ASA-15: WHEN o mesmo evento chega mais de uma vez THEN o estoque e o uso do cupom SHALL ser aplicados uma única vez.
 6. ASA-16: WHEN chega um evento fora da lista assinada ou de um checkout sem pedido THEN o backend SHALL responder 200 sem alterar nenhum pedido.

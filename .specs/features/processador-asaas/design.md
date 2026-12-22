@@ -10,7 +10,7 @@
 A troca acontece atrás da porta `PaymentGateway`, como previsto em AD-002. Pedido, estoque, cupom, transações e regras de preço continuam como estão. Mudam três pontos:
 
 1. **Adaptador:** sai `StripePaymentGateway` e entra `AsaasPaymentGateway`, em `infrastructure/asaas/`. Ele usa `fetch` nativo; não existe SDK oficial.
-2. **Webhook:** o webhook deixa de trazer a verdade e passa a ser só um aviso. O Asaas não assina o webhook e não tem endpoint para consultar um checkout. Por isso, a cada aviso válido, o backend lista as cobranças do checkout (`GET /v3/payments?checkoutSession=<id>`). O evento de domínio sai da soma do que foi cobrado e do que foi estornado.
+2. **Webhook:** o webhook deixa de trazer a verdade e passa a ser só um aviso. O Asaas não assina o webhook e não tem endpoint para consultar um checkout. Por isso, a cada aviso válido, o backend lista as cobranças avulsas do checkout (`GET /v3/payments?checkoutSession=<id>`) e as parcelas dos parcelamentos do checkout (`GET /v3/installments?checkoutSession=<id>`, depois `GET /v3/payments?installment=<id>`). O evento de domínio sai da soma do que foi cobrado e do que foi estornado.
 3. **Página de sucesso:** acha o pedido por um token público aleatório, e não mais pelo `session_id` do Stripe.
 
 ```mermaid
@@ -124,7 +124,7 @@ Igual ao atual. A busca passa a ser por `publicToken`, validado pelo formato `^[
 | ------ | ------------------ |
 | Asaas: criar checkout | `POST {base}/v3/checkouts`, header `access_token`, timeout de 10 s |
 | Asaas: cancelar checkout | Não usado. Se o pedido for cancelado antes do pagamento, o checkout expira sozinho. |
-| Asaas: conferir pagamento | `GET {base}/v3/payments?checkoutSession=<id>&limit=100`, timeout de 5 s |
+| Asaas: conferir pagamento | `GET {base}/v3/payments?checkoutSession=<id>&limit=100` e `GET {base}/v3/installments?checkoutSession=<id>&limit=100` em paralelo; para cada parcelamento, `GET {base}/v3/payments?installment=<id>&limit=100`; timeout de 5 s por chamada |
 | Asaas: webhook | `POST /api/asaas/webhook`, eventos `CHECKOUT_PAID`, `CHECKOUT_EXPIRED`, `CHECKOUT_CANCELED`, `PAYMENT_REFUNDED`, `PAYMENT_PARTIALLY_REFUNDED`, envio `SEQUENTIALLY` |
 | Postgres | Schema do Pedido: saem 4 colunas `stripe*`, entram `paymentCheckoutId` e `publicToken` |
 | Frontend | `?session_id=` vira `?pedido=`; `createCheckoutSession` continua lendo `checkoutUrl` |
@@ -141,7 +141,8 @@ Igual ao atual. A busca passa a ser por `publicToken`, validado pelo formato `^[
 | `successUrl`, `cancelUrl` e `expiredUrl` recusam `http://localhost` | Erro 400 "O campo successUrl é inválido." |
 | URLs https com query string são aceitas e devolvidas como foram enviadas | `successUrl: https://loja.example.com/checkout/sucesso?pedido=abc_DEF-123` |
 | Não existe `GET /v3/checkouts/{id}` nem listagem de checkouts | 404 nas duas rotas; a referência só documenta criar e cancelar |
-| O filtro `checkoutSession` da lista de cobranças funciona | Um id inventado devolve 0 cobranças com 1 cobrança na conta |
+| O filtro `checkoutSession` da lista de cobranças funciona para cobranças avulsas | Um id inventado devolve 0 cobranças com 1 cobrança na conta; o Pix pago aparece |
+| As parcelas do cartão não aparecem no filtro `checkoutSession` de `/payments` | UAT: checkout pago em 6x devolveu 0 cobranças; `GET /v3/installments?checkoutSession=<id>` achou o parcelamento, e `GET /v3/payments?installment=<id>` devolveu as 6 parcelas `CONFIRMED` |
 | A lista de cobranças traz `refunds[]` com `status` e `value` por estorno | Estorno parcial de R$ 20 apareceu em `refunds` com status `AWAITING_CRITICAL_ACTION_AUTHORIZATION` |
 | Um estorno só conta depois de concluído | A cobrança continuou `RECEIVED`, e o estorno ficou aguardando autorização de ação crítica |
 | O Strapi carrega o `.env` com `dotenv`, sem expansão de `$` | `@strapi/core/dist/configuration/index.js` usa `dotenv.config`. A chave `$aact_...` chega inteira. |
@@ -269,11 +270,11 @@ export interface OrderRepository {
   - compara o token com `webhookToken` por `timingSafeEqual` sobre SHA-256 dos dois valores (mesmo tamanho); diferente → `InvalidWebhookTokenError`;
   - mapeia `CHECKOUT_PAID` → `paid`; `CHECKOUT_EXPIRED` e `CHECKOUT_CANCELED` → `closed`; `PAYMENT_REFUNDED` e `PAYMENT_PARTIALLY_REFUNDED` → `refund`; o resto → `ignored`;
   - `checkoutId` vem de `checkout.id` ou `payment.checkoutSession`, e `orderId` de `checkout.externalReference` ou `payment.externalReference`, quando for inteiro positivo.
-- **`fetchPaymentSnapshot(checkoutId)`** chama `GET /v3/payments?checkoutSession=…&limit=100`. Para cada cobrança com `deleted !== true`:
+- **`fetchPaymentSnapshot(checkoutId)`** chama, em paralelo, `GET /v3/payments?checkoutSession=…&limit=100` e `GET /v3/installments?checkoutSession=…&limit=100`. Para cada parcelamento com `deleted !== true`, chama `GET /v3/payments?installment=<id>&limit=100`. Junta as cobranças sem repetir `id`. Para cada cobrança com `deleted !== true`:
   - `captured += value` se `status` ∈ `CONFIRMED`, `RECEIVED`, `RECEIVED_IN_CASH`, `REFUNDED`, `REFUND_REQUESTED`, `REFUND_IN_PROGRESS`, `CHARGEBACK_REQUESTED`, `CHARGEBACK_DISPUTE`, `AWAITING_CHARGEBACK_REVERSAL`;
   - `refunded += value` se `status === 'REFUNDED'`; senão, `refunded += Σ refunds[].value` com `status === 'DONE'`.
 
-  Valores convertidos com `Money.fromReais`. `hasMore: true` → `PaymentProviderUnavailableError`; não acontece com até 6 parcelas.
+  Valores convertidos com `Money.fromReais`. `hasMore: true` ou lista ausente em qualquer das consultas → `PaymentProviderUnavailableError`; não acontece com até 6 parcelas.
 - **Logs (ASA-34)**: só método, rota, status HTTP e `errors[].code`. A chave vai só no header. O corpo enviado nunca é logado.
 
 ### Infraestrutura: `container.ts` (alterado)

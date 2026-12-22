@@ -266,3 +266,19 @@ Aplicado no `spec.md`: as 43 linhas foram de `| Execute | Implementing |` para `
 **Next steps**:
 - UAT manual no sandbox do Asaas, feito pela usuária por causa do reCAPTCHA;
 - cadastro do webhook e das chaves de produção, que está no checklist de lançamento.
+
+---
+
+## Adendo: UAT no sandbox (22/12/2026)
+
+**Verdict**: correção aplicada; UAT do cartão a repetir.
+
+**O que a UAT achou**: um checkout de cartão pago em 6x deixou o pedido em `pending_payment`. O webhook chegou e foi autenticado, mas `GET /v3/payments?checkoutSession=<id>` devolveu 0 cobranças, embora as 6 parcelas tragam `checkoutSession`. O spike só tinha testado esse filtro com Pix. As parcelas estão em `GET /v3/installments?checkoutSession=<id>` → `GET /v3/payments?installment=<id>`.
+
+**Correção**: `fetchPaymentSnapshot` consulta também os parcelamentos do checkout e as parcelas de cada um, juntando as cobranças sem repetir `id` (`backend/src/modules/checkout/infrastructure/asaas/asaas-payment-gateway.ts`). ASA-13 e o design foram atualizados. O stub de integração passou a reproduzir o comportamento real: parcelas não aparecem no filtro `checkoutSession` de `/payments`.
+
+**Gate**: typecheck ok; unit 212 passed; integração 91 passed.
+
+**Sensor**: 4/4 mutantes mortos (ignorar parcelas, não deduplicar, consultar parcelamento apagado, ignorar `hasMore`). Árvore restaurada e conferida pelo `git status`.
+
+**UAT até aqui**: Pix pago → pedido `paid`, estoque baixado, página de sucesso correta. Cartão 6x → bug acima, corrigido.

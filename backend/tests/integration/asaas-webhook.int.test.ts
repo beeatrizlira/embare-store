@@ -78,9 +78,9 @@ describe('ASA-04, ASA-13 e ASA-25: Pix pago', () => {
 });
 
 describe('ASA-09: cartao parcelado pago', () => {
-  it('soma as 6 parcelas confirmadas e confirma o pedido', async () => {
+  it('soma as 6 parcelas confirmadas do parcelamento do checkout e confirma o pedido', async () => {
     const { order, checkoutId, target } = await pendingOrder({ paymentMethod: 'card' });
-    asaas.setPayments(checkoutId, [
+    asaas.setInstallmentPayments(checkoutId, [
       ...Array.from({ length: 5 }, () => ({ status: 'CONFIRMED', value: 16.66 })),
       { status: 'CONFIRMED', value: 16.7 },
     ]);

@@ -55,15 +55,31 @@ interface AsaasRefund {
 }
 
 interface AsaasPayment {
+  id?: unknown;
   status?: unknown;
   value?: unknown;
   deleted?: unknown;
   refunds?: AsaasRefund[] | null;
 }
 
-interface AsaasPaymentList {
+interface AsaasInstallment {
+  id?: unknown;
+  deleted?: unknown;
+}
+
+interface AsaasList {
   hasMore?: unknown;
   data?: unknown;
+}
+
+function uniqueById(payments: AsaasPayment[]): AsaasPayment[] {
+  const seen = new Set<unknown>();
+  return payments.filter((payment) => {
+    if (payment.id === undefined) return true;
+    if (seen.has(payment.id)) return false;
+    seen.add(payment.id);
+    return true;
+  });
 }
 
 const digits = (value: string) => value.replace(/\D/g, '');
@@ -165,28 +181,40 @@ export class AsaasPaymentGateway implements PaymentGateway {
   }
 
   async fetchPaymentSnapshot(checkoutId: string): Promise<PaymentSnapshot> {
-    let list: AsaasPaymentList;
-    try {
-      list = await asaasRequest<AsaasPaymentList>(this.http, {
-        method: 'GET',
-        path: `/payments?checkoutSession=${encodeURIComponent(checkoutId)}&limit=100`,
-        timeoutMs: SNAPSHOT_TIMEOUT_MS,
-      });
-    } catch (error) {
-      if (error instanceof PaymentProviderRejectedError) throw new PaymentProviderUnavailableError(error.message);
-      throw error;
-    }
+    const session = encodeURIComponent(checkoutId);
+    const [detached, installments] = await Promise.all([
+      this.listAll<AsaasPayment>(`/payments?checkoutSession=${session}&limit=100`),
+      this.listAll<AsaasInstallment>(`/installments?checkoutSession=${session}&limit=100`),
+    ]);
+    const parcels = await Promise.all(
+      installments
+        .filter((installment) => installment.deleted !== true && typeof installment.id === 'string')
+        .map((installment) =>
+          this.listAll<AsaasPayment>(`/payments?installment=${encodeURIComponent(String(installment.id))}&limit=100`),
+        ),
+    );
 
-    if (list?.hasMore === true || !Array.isArray(list?.data)) {
-      throw new PaymentProviderUnavailableError('Asaas GET /payments: lista de cobranças incompleta.');
-    }
-
-    const payments = (list.data as AsaasPayment[]).filter((payment) => payment.deleted !== true);
+    const payments = uniqueById([...detached, ...parcels.flat()]).filter((payment) => payment.deleted !== true);
     return {
       captured: payments
         .filter((payment) => CAPTURED_STATUSES.has(String(payment.status)))
         .reduce((sum, payment) => sum.plus(reais(payment.value)), Money.zero()),
       refunded: payments.reduce((sum, payment) => sum.plus(refundedOf(payment)), Money.zero()),
     };
+  }
+
+  private async listAll<T>(path: string): Promise<T[]> {
+    let list: AsaasList;
+    try {
+      list = await asaasRequest<AsaasList>(this.http, { method: 'GET', path, timeoutMs: SNAPSHOT_TIMEOUT_MS });
+    } catch (error) {
+      if (error instanceof PaymentProviderRejectedError) throw new PaymentProviderUnavailableError(error.message);
+      throw error;
+    }
+
+    if (list?.hasMore === true || !Array.isArray(list?.data)) {
+      throw new PaymentProviderUnavailableError(`Asaas GET ${path.split('?')[0]}: lista incompleta.`);
+    }
+    return list.data as T[];
   }
 }
