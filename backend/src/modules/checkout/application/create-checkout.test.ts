@@ -247,8 +247,9 @@ describe('CreateCheckout: falha do gateway', () => {
     expect(order.paymentCheckoutId).toBeNull();
     expect(logger.errors).toHaveLength(1);
     expect(logger.errors[0].message).toContain(`pedido ${order.id}`);
-    expect(logger.errors[0].message).not.toContain('cliente@teste.local');
-    expect(logger.errors[0].message).not.toContain('12345678909');
+    for (const personal of [RECIPIENT.email, RECIPIENT.cpf, RECIPIENT.phone]) {
+      expect(`${logger.errors[0].message} ${loggedDetail()}`).not.toContain(personal);
+    }
     expect(loggedDetail()).toContain(logged);
   });
 
@@ -275,8 +276,9 @@ describe('CreateCheckout: falha do gateway', () => {
     const logged = `${logger.errors[0].message} ${loggedDetail()}`;
     expect(logged).toContain('[400]');
     expect(logged).toContain('invalid_phoneNumber');
-    expect(logged).not.toContain('cliente@teste.local');
-    expect(logged).not.toContain('12345678909');
+    expect(logged).not.toContain(RECIPIENT.email);
+    expect(logged).not.toContain(RECIPIENT.cpf);
+    expect(logged).not.toContain(RECIPIENT.phone);
   });
 });
 
