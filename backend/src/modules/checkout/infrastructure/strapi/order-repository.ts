@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { Core } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
 import { Money } from '../../domain/money';
@@ -74,6 +75,7 @@ function toSnapshot(row: Row): OrderSnapshot {
     total: Money.fromReais(Number(row.total)),
     stockApplied: Boolean(row.stockApplied),
     couponId: row.coupon?.id ?? null,
+    paymentCheckoutId: row.paymentCheckoutId ?? null,
     items: items.map((item) => ({
       productId: Number(item.productId),
       productVariantId: item.productVariantId ? Number(item.productVariantId) : null,
@@ -93,8 +95,10 @@ export class StrapiOrderRepository implements OrderRepository {
 
   async create(draft: OrderDraft): Promise<CreatedOrder> {
     const { totals, shipping, coupon, recipient } = draft;
+    const publicToken = randomBytes(16).toString('base64url');
     const data: Row = {
       orderNumber: await generateUniqueOrderNumber(this.strapi),
+      publicToken,
       customerEmail: draft.customerEmail,
       customerName: recipient.name,
       status: 'pending_payment',
@@ -131,7 +135,7 @@ export class StrapiOrderRepository implements OrderRepository {
     }
 
     const created = (await this.strapi.entityService.create(ORDER_UID as any, { data } as any)) as Row;
-    return { id: created.id, orderNumber: created.orderNumber };
+    return { id: created.id, orderNumber: created.orderNumber, publicToken };
   }
 
   async attachSession(id: number, sessionId: string, paymentIntentId: string | null): Promise<void> {
@@ -139,6 +143,10 @@ export class StrapiOrderRepository implements OrderRepository {
       where: { id },
       data: { stripeCheckoutSessionId: sessionId, ...(paymentIntentId ? { stripePaymentIntentId: paymentIntentId } : {}) },
     });
+  }
+
+  async attachCheckout(id: number, checkoutId: string): Promise<void> {
+    await this.orders.update({ where: { id }, data: { paymentCheckoutId: checkoutId } });
   }
 
   async cancel(id: number): Promise<void> {
@@ -158,6 +166,16 @@ export class StrapiOrderRepository implements OrderRepository {
 
   async findBySessionId(sessionId: string): Promise<OrderSnapshot | null> {
     return this.findOne({ stripeCheckoutSessionId: sessionId });
+  }
+
+  async findByCheckout(ref: { checkoutId: string | null; orderId: number | null }): Promise<OrderSnapshot | null> {
+    const byCheckout = ref.checkoutId ? await this.findOne({ paymentCheckoutId: ref.checkoutId }) : null;
+    if (byCheckout) return byCheckout;
+    return ref.orderId ? this.findOne({ id: ref.orderId }) : null;
+  }
+
+  async findByPublicToken(token: string): Promise<OrderSnapshot | null> {
+    return token ? this.findOne({ publicToken: token }) : null;
   }
 
   async applyTransition(

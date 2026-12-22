@@ -231,3 +231,93 @@ describe('StrapiOrderRepository: cancelamento e revisao', () => {
     expect(lines[1]).toMatch(/^\[\d{4}-\d{2}-\d{2}T[^\]]+\] Segunda nota\.$/);
   });
 });
+
+describe('StrapiOrderRepository: checkout e token público', () => {
+  const PUBLIC_TOKEN_FORMAT = /^[A-Za-z0-9_-]{22}$/;
+
+  it('ASA-19: gera um token público base64url de 22 caracteres, diferente por pedido', async () => {
+    const first = await repository.create(draft());
+    const second = await repository.create(draft());
+
+    expect(first.publicToken).toMatch(PUBLIC_TOKEN_FORMAT);
+    expect(second.publicToken).toMatch(PUBLIC_TOKEN_FORMAT);
+    expect(first.publicToken).not.toBe(second.publicToken);
+    expect((await orderById(app, first.id)).publicToken).toBe(first.publicToken);
+  });
+
+  it('ASA-19: publicToken é privado e não aparece em GET /api/me/pedidos', async () => {
+    const role = await app.db
+      .query('plugin::users-permissions.role')
+      .findOne({ where: { type: 'authenticated' } });
+    await app.db
+      .query('plugin::users-permissions.permission')
+      .create({ data: { action: 'api::pedido.pedido.me', role: role.id } });
+    const suffix = Math.random().toString(36).slice(2, 8);
+    const user = await app.plugin('users-permissions').service('user').add({
+      username: `cliente-${suffix}`,
+      email: `cliente-${suffix}@teste.local`,
+      password: 'Senha-de-teste-1',
+      provider: 'local',
+      confirmed: true,
+      role: role.id,
+    });
+    const jwt = app.plugin('users-permissions').service('jwt').issue({ id: user.id });
+    const created = await repository.create(draft({ userId: user.id }));
+    expect((await orderById(app, created.id)).publicToken).toBe(created.publicToken);
+
+    const response = await fetch(`http://127.0.0.1:${process.env.PORT}/api/me/pedidos`, {
+      headers: { Authorization: `Bearer ${jwt}` },
+    });
+    const body = await response.json();
+
+    expect(app.contentType('api::pedido.pedido').attributes.publicToken).toMatchObject({ private: true });
+    expect(response.status).toBe(200);
+    expect(body.data.map((order: { orderNumber: string }) => order.orderNumber)).toEqual([created.orderNumber]);
+    expect(body.data[0]).not.toHaveProperty('publicToken');
+    expect(JSON.stringify(body)).not.toContain(created.publicToken);
+  });
+
+  it('acha pelo paymentCheckoutId gravado e devolve o id do checkout no snapshot', async () => {
+    const created = await repository.create(draft());
+    expect((await repository.findByPublicToken(created.publicToken))?.paymentCheckoutId).toBeNull();
+
+    await repository.attachCheckout(created.id, 'chk_repoA');
+
+    const snapshot = await repository.findByCheckout({ checkoutId: 'chk_repoA', orderId: null });
+    expect(snapshot).toMatchObject({ id: created.id, orderNumber: created.orderNumber, paymentCheckoutId: 'chk_repoA' });
+    expect((await orderById(app, created.id)).paymentCheckoutId).toBe('chk_repoA');
+  });
+
+  it('ASA-41: sem checkout gravado, acha pelo id do pedido', async () => {
+    const created = await repository.create(draft());
+
+    expect((await repository.findByCheckout({ checkoutId: 'chk_ainda_nao_gravado', orderId: created.id }))?.id).toBe(
+      created.id,
+    );
+    expect((await repository.findByCheckout({ checkoutId: null, orderId: created.id }))?.id).toBe(created.id);
+  });
+
+  it('o checkout gravado tem prioridade sobre o id do pedido', async () => {
+    const first = await repository.create(draft());
+    const second = await repository.create(draft());
+    await repository.attachCheckout(first.id, 'chk_repoB');
+
+    expect((await repository.findByCheckout({ checkoutId: 'chk_repoB', orderId: second.id }))?.id).toBe(first.id);
+  });
+
+  it('findByCheckout devolve null quando nenhum bate', async () => {
+    expect(await repository.findByCheckout({ checkoutId: 'chk_inexistente', orderId: 999_999 })).toBeNull();
+    expect(await repository.findByCheckout({ checkoutId: 'chk_inexistente', orderId: null })).toBeNull();
+    expect(await repository.findByCheckout({ checkoutId: null, orderId: null })).toBeNull();
+  });
+
+  it('findByPublicToken acha o pedido e devolve null para token inexistente', async () => {
+    const created = await repository.create(draft());
+
+    const snapshot = await repository.findByPublicToken(created.publicToken);
+
+    expect(snapshot).toMatchObject({ id: created.id, orderNumber: created.orderNumber, status: 'pending_payment' });
+    expect(snapshot!.total.cents).toBe(18_600);
+    expect(await repository.findByPublicToken('tokenInexistente123456')).toBeNull();
+  });
+});

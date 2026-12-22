@@ -251,15 +251,16 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Pedido criado tem `publicToken` de 22 caracteres `[A-Za-z0-9_-]`, e dois pedidos têm tokens diferentes
-- [ ] `publicToken` não aparece em `GET /api/me/pedidos` (atributo `private`)
-- [ ] `findByCheckout` acha por `paymentCheckoutId` e, sem ele, por `orderId`; devolve `null` quando nenhum bate
-- [ ] `findByPublicToken` acha o pedido e devolve `null` para token inexistente
-- [ ] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: ≥ 6 testes de integração novos passam, os existentes inalterados
+- [x] Pedido criado tem `publicToken` de 22 caracteres `[A-Za-z0-9_-]`, e dois pedidos têm tokens diferentes
+- [x] `publicToken` não aparece em `GET /api/me/pedidos` (atributo `private`)
+- [x] `findByCheckout` acha por `paymentCheckoutId` e, sem ele, por `orderId`; devolve `null` quando nenhum bate
+- [x] `findByPublicToken` acha o pedido e devolve `null` para token inexistente
+- [x] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: ≥ 6 testes de integração novos passam, os existentes inalterados
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(pedido): adiciona checkout e token público ao pedido`
 

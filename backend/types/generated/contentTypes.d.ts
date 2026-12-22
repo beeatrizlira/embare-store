@@ -767,6 +767,7 @@ export interface ApiPedidoPedido extends Struct.CollectionTypeSchema {
       Schema.Attribute.Required &
       Schema.Attribute.Unique;
     paidAt: Schema.Attribute.DateTime;
+    paymentCheckoutId: Schema.Attribute.String & Schema.Attribute.Unique;
     paymentMethod: Schema.Attribute.Enumeration<['pix', 'card']>;
     paymentStatus: Schema.Attribute.Enumeration<
       ['unpaid', 'paid', 'partially_refunded', 'refunded', 'failed']
@@ -774,6 +775,9 @@ export interface ApiPedidoPedido extends Struct.CollectionTypeSchema {
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'unpaid'>;
     pixDiscount: Schema.Attribute.Decimal & Schema.Attribute.DefaultTo<0>;
+    publicToken: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.Unique;
     publishedAt: Schema.Attribute.DateTime;
     recipient_address: Schema.Attribute.JSON;
     shipping_carrier: Schema.Attribute.String;

@@ -117,6 +117,15 @@
     "stripePaymentMethod": {
       "type": "string"
     },
+    "paymentCheckoutId": {
+      "type": "string",
+      "unique": true
+    },
+    "publicToken": {
+      "type": "string",
+      "unique": true,
+      "private": true
+    },
     "billingAddress": {
       "type": "json"
     },

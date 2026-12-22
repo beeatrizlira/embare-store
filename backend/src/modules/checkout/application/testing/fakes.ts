@@ -36,6 +36,7 @@ interface Snapshottable {
 
 export interface StoredOrder extends OrderSnapshot {
   draft: OrderDraft | null;
+  publicToken: string;
   sessionId: string | null;
   paymentIntentId: string | null;
   needsReview: boolean;
@@ -68,6 +69,8 @@ export class InMemoryOrderRepository implements OrderRepository, Snapshottable {
       total: Money.fromCents(10_000),
       stockApplied: false,
       couponId: null,
+      paymentCheckoutId: null,
+      publicToken: `token-publico-${String(id).padStart(8, '0')}`,
       draft: null,
       sessionId: `cs_test_${id}`,
       paymentIntentId: null,
@@ -100,7 +103,7 @@ export class InMemoryOrderRepository implements OrderRepository, Snapshottable {
         productName: line.name,
       })),
     });
-    return { id: order.id, orderNumber: order.orderNumber };
+    return { id: order.id, orderNumber: order.orderNumber, publicToken: order.publicToken };
   }
 
   async attachSession(id: number, sessionId: string, paymentIntentId: string | null): Promise<void> {
@@ -109,8 +112,25 @@ export class InMemoryOrderRepository implements OrderRepository, Snapshottable {
     order.paymentIntentId = paymentIntentId;
   }
 
+  async attachCheckout(id: number, checkoutId: string): Promise<void> {
+    this.byId(id).paymentCheckoutId = checkoutId;
+  }
+
   async cancel(id: number): Promise<void> {
     this.byId(id).status = 'canceled';
+  }
+
+  async findByCheckout(ref: { checkoutId: string | null; orderId: number | null }): Promise<OrderSnapshot | null> {
+    const order =
+      (ref.checkoutId !== null && this.orders.find((candidate) => candidate.paymentCheckoutId === ref.checkoutId)) ||
+      (ref.orderId !== null && this.orders.find((candidate) => candidate.id === ref.orderId)) ||
+      null;
+    return order ? copyOrder(order) : null;
+  }
+
+  async findByPublicToken(token: string): Promise<OrderSnapshot | null> {
+    const order = this.orders.find((candidate) => candidate.publicToken === token);
+    return order ? copyOrder(order) : null;
   }
 
   async findByPaymentRefs(refs: PaymentRefs): Promise<OrderSnapshot | null> {

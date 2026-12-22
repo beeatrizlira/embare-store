@@ -84,6 +84,7 @@ export interface OrderDraft {
 export interface CreatedOrder {
   id: number;
   orderNumber: string;
+  publicToken: string;
 }
 
 export interface OrderItemSnapshot {
@@ -103,6 +104,7 @@ export interface OrderSnapshot {
   total: Money;
   stockApplied: boolean;
   couponId: number | null;
+  paymentCheckoutId: string | null;
   items: OrderItemSnapshot[];
 }
 
@@ -122,9 +124,12 @@ export interface PaymentEvent {
 export interface OrderRepository {
   create(draft: OrderDraft): Promise<CreatedOrder>;
   attachSession(id: number, sessionId: string, paymentIntentId: string | null): Promise<void>;
+  attachCheckout(id: number, checkoutId: string): Promise<void>;
   cancel(id: number): Promise<void>;
   findByPaymentRefs(refs: PaymentRefs): Promise<OrderSnapshot | null>;
   findBySessionId(sessionId: string): Promise<OrderSnapshot | null>;
+  findByCheckout(ref: { checkoutId: string | null; orderId: number | null }): Promise<OrderSnapshot | null>;
+  findByPublicToken(token: string): Promise<OrderSnapshot | null>;
   applyTransition(
     id: number,
     event: PaymentEventType,
