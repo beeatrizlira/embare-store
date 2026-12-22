@@ -21,7 +21,7 @@ export class NonPositiveTotalError extends CheckoutError {
 
 export class PaymentUnavailableError extends CheckoutError {
   constructor() {
-    super('Não foi possível iniciar o pagamento agora.');
+    super('Não foi possível iniciar o pagamento. Tente novamente.');
   }
 }
 

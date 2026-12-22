@@ -26,8 +26,12 @@ describe('PAY-25: consulta de status existente', () => {
       paymentMethod: 'pix',
     });
     expect(checkout.status).toBe(200);
+    const sessionId = 'cs_test_statusexistente';
+    await app.db
+      .query('api::pedido.pedido')
+      .update({ where: { id: checkout.body.data.orderId }, data: { stripeCheckoutSessionId: sessionId } });
 
-    const response = await get(`/checkout/status/${checkout.body.data.stripeCheckoutSessionId}`);
+    const response = await get(`/checkout/status/${sessionId}`);
 
     expect(response.status).toBe(200);
     expect(response.body.data).toEqual({

@@ -3,18 +3,21 @@ import { InvalidCheckoutInputError, PaymentUnavailableError } from '../domain/er
 import { Money } from '../domain/money';
 import { parsePaymentMethod, type PaymentMethod } from '../domain/payment-method';
 import { calculateOrderTotals, discountedLines } from '../domain/pricing';
-import type {
-  CouponValidator,
-  CreatedOrder,
-  CreatedSession,
-  Logger,
-  OrderRepository,
-  PaymentGateway,
-  PricedLine,
-  ProductCatalog,
-  SessionLine,
-  ShippingQuote,
-  ShippingQuoter,
+import {
+  PaymentProviderRejectedError,
+  type CheckoutOpener,
+  type CheckoutRequest,
+  type CouponValidator,
+  type CreatedCheckout,
+  type CreatedOrder,
+  type Logger,
+  type OrderRepository,
+  type PricedLine,
+  type ProductCatalog,
+  type Recipient,
+  type SessionLine,
+  type ShippingQuote,
+  type ShippingQuoter,
 } from './ports';
 import { normalizeEmail, normalizeRecipient } from './recipient';
 
@@ -38,7 +41,6 @@ export interface CreateCheckoutResult {
   shippingTotal: number;
   total: number;
   couponCode: string | null;
-  stripeCheckoutSessionId: string;
   checkoutUrl: string;
 }
 
@@ -47,7 +49,7 @@ export interface CreateCheckoutDeps {
   coupons: CouponValidator;
   shipping: ShippingQuoter;
   orders: OrderRepository;
-  payments: PaymentGateway;
+  payments: CheckoutOpener;
   logger: Logger;
 }
 
@@ -73,6 +75,13 @@ function sessionLines(lines: PricedLine[], amounts: Money[], shipping: ShippingQ
   }));
   if (shipping.price.isZero()) return products;
   return [...products, { name: `Frete - ${shipping.carrier} ${shipping.name}`, amount: shipping.price }];
+}
+
+const REJECTED_MESSAGE = 'Confira nome, CPF, celular e endereço e tente novamente.';
+
+function checkoutCustomer(recipient: Recipient): CheckoutRequest['customer'] {
+  const { name, cpf, email, phone, zipcode, street, number, complement, neighborhood } = recipient;
+  return { name, cpf, email, phone, zipcode, street, number, complement, neighborhood };
 }
 
 export class CreateCheckout {
@@ -123,13 +132,14 @@ export class CreateCheckout {
       lines.map((line) => line.lineTotal),
       totals.couponDiscount.plus(totals.pixDiscount),
     );
-    const session = await this.openSession(order, {
+    const checkout = await this.openCheckout(order, {
       orderId: order.id,
+      publicToken: order.publicToken,
       method: paymentMethod,
-      customerEmail,
       lines: sessionLines(lines, amounts, shipping),
+      customer: checkoutCustomer(recipient),
     });
-    await this.deps.orders.attachSession(order.id, session.sessionId, session.paymentIntentId);
+    await this.deps.orders.attachCheckout(order.id, checkout.checkoutId);
 
     return {
       orderId: order.id,
@@ -141,20 +151,17 @@ export class CreateCheckout {
       shippingTotal: totals.shipping.toReais(),
       total: totals.total.toReais(),
       couponCode: coupon?.code ?? null,
-      stripeCheckoutSessionId: session.sessionId,
-      checkoutUrl: session.url,
+      checkoutUrl: checkout.url,
     };
   }
 
-  private async openSession(
-    order: CreatedOrder,
-    request: Parameters<PaymentGateway['createSession']>[0],
-  ): Promise<CreatedSession> {
+  private async openCheckout(order: CreatedOrder, request: CheckoutRequest): Promise<CreatedCheckout> {
     try {
-      return await this.deps.payments.createSession(request);
+      return await this.deps.payments.createCheckout(request);
     } catch (error) {
-      this.deps.logger.error(`[checkout] falha ao criar a sessao de pagamento do pedido ${order.id}`, error);
+      this.deps.logger.error(`[checkout] falha ao criar o checkout de pagamento do pedido ${order.id}`, error);
       await this.deps.orders.cancel(order.id);
+      if (error instanceof PaymentProviderRejectedError) throw new InvalidCheckoutInputError(REJECTED_MESSAGE);
       throw new PaymentUnavailableError();
     }
   }

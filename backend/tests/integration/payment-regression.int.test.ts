@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Core } from '@strapi/strapi';
+import { asaas } from './setup/asaas';
 import { melhorEnvio } from './setup/melhor-envio';
 import { startStrapi, stopStrapi } from './setup/strapi';
-import { stripeFake } from './setup/stripe';
 import {
   RECIPIENT,
   couponUsage,
@@ -179,10 +179,7 @@ describe('PAY-37: etiqueta de frete', () => {
     expect(checkout.status).toBe(200);
     const orderId = checkout.body.data.orderId;
 
-    await sendStripeEvent(
-      'checkout.session.completed',
-      paidSession(orderId, { id: checkout.body.data.stripeCheckoutSessionId }),
-    );
+    await sendStripeEvent('checkout.session.completed', paidSession(orderId));
 
     const saved = await waitFor(
       () => orderById(app, orderId),
@@ -199,10 +196,7 @@ describe('PAY-37: etiqueta de frete', () => {
     const orderId = checkout.body.data.orderId;
     await setStock(product.documentId, 0);
 
-    await sendStripeEvent(
-      'checkout.session.completed',
-      paidSession(orderId, { id: checkout.body.data.stripeCheckoutSessionId }),
-    );
+    await sendStripeEvent('checkout.session.completed', paidSession(orderId));
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
     const saved = await orderById(app, orderId);
@@ -288,8 +282,7 @@ describe('validacoes do checkout (comportamento atual)', () => {
     expect(Number(saved.subtotal)).toBe(100);
     expect(Number(saved.shippingTotal)).toBe(15);
     expect(Number(saved.total)).toBe(115);
-    expect(stripeFake.sessions).toHaveLength(1);
-    expect(stripeFake.sessions[0]['line_items[0][price_data][unit_amount]']).toBe('10000');
-    expect(stripeFake.sessions[0]['line_items[1][price_data][unit_amount]']).toBe('1500');
+    expect(asaas.checkouts).toHaveLength(1);
+    expect(asaas.checkouts[0].items.map((item) => Math.round(item.value * 100))).toEqual([10000, 1500]);
   });
 });

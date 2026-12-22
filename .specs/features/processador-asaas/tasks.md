@@ -281,16 +281,17 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Unitário: rejeição → 400 com a mensagem do ASA-33 e pedido cancelado; indisponível → `PaymentUnavailableError` com a mensagem do ASA-32 e pedido cancelado
-- [ ] Integração `POST /api/checkout/session` Pix e cartão: corpo enviado ao stub conforme ASA-01/ASA-07, resposta 200 com `checkoutUrl` do stub, pedido `pending_payment`/`unpaid` com `paymentCheckoutId`
-- [ ] Integração: stub com 503 → 502 e pedido `canceled`; stub com 400 → 400 e pedido `canceled`
-- [ ] Integração: sem `ASAAS_API_KEY`, com `ASAAS_WEBHOOK_TOKEN` de 31 caracteres ou com `STORE_PUBLIC_URL=http://localhost:3000` → 500 "Pagamento indisponível no momento." e log com o nome da variável
-- [ ] `cancelUrl` enviado é `{STORE_PUBLIC_URL}/carrinho` (ASA-42: o carrinho não é limpo pelo backend)
-- [ ] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: ≥ 2 unitários e ≥ 6 de integração novos passam; nenhum teste removido sem substituto
+- [x] Unitário: rejeição → 400 com a mensagem do ASA-33 e pedido cancelado; indisponível → `PaymentUnavailableError` com a mensagem do ASA-32 e pedido cancelado
+- [x] Integração `POST /api/checkout/session` Pix e cartão: corpo enviado ao stub conforme ASA-01/ASA-07, resposta 200 com `checkoutUrl` do stub, pedido `pending_payment`/`unpaid` com `paymentCheckoutId`
+- [x] Integração: stub com 503 → 502 e pedido `canceled`; stub com 400 → 400 e pedido `canceled`
+- [x] Integração: sem `ASAAS_API_KEY`, com `ASAAS_WEBHOOK_TOKEN` de 31 caracteres ou com `STORE_PUBLIC_URL=http://localhost:3000` → 500 "Pagamento indisponível no momento." e log com o nome da variável
+- [x] `cancelUrl` enviado é `{STORE_PUBLIC_URL}/carrinho` (ASA-42: o carrinho não é limpo pelo backend)
+- [x] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: ≥ 2 unitários e ≥ 6 de integração novos passam; nenhum teste removido sem substituto
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): cria o pagamento pelo checkout do asaas`
 

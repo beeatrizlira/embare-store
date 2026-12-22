@@ -216,7 +216,7 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 | -------------- | ----- | ----- | ------ |
 | ASA-01 | P1: Pagar com Pix | Execute | Implementing |
 | ASA-02 | P1: Pagar com Pix | Execute | Implementing |
-| ASA-03 | P1: Pagar com Pix | Tasks | In Tasks |
+| ASA-03 | P1: Pagar com Pix | Execute | Implementing |
 | ASA-04 | P1: Pagar com Pix | Tasks | In Tasks |
 | ASA-05 | P1: Pagar com Pix | Tasks | In Tasks |
 | ASA-06 | P1: Pagar com Pix | Tasks | In Tasks |
@@ -252,10 +252,10 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 | ASA-36 | P2: Remover o Stripe | Tasks | In Tasks |
 | ASA-37 | P2: Remover o Stripe | Tasks | In Tasks |
 | ASA-38 | P2: Remover o Stripe | Tasks | In Tasks |
-| ASA-39 | P2: Remover o Stripe | Tasks | In Tasks |
-| ASA-40 | P2: Remover o Stripe | Tasks | In Tasks |
+| ASA-39 | P2: Remover o Stripe | Execute | Implementing |
+| ASA-40 | P2: Remover o Stripe | Execute | Implementing |
 | ASA-41 | Edge cases | Execute | Implementing |
-| ASA-42 | Edge cases | Tasks | In Tasks |
+| ASA-42 | Edge cases | Execute | Implementing |
 | ASA-43 | Edge cases | Tasks | In Tasks |
 
 **Coverage:** 43 total, 43 mapped to tasks (T1–T15), 0 unmapped

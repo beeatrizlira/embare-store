@@ -8,7 +8,10 @@ import {
   CheckoutNotFoundError,
   PaymentUnavailableError,
 } from '../../../modules/checkout/domain/errors';
-import { buildCheckoutModule } from '../../../modules/checkout/infrastructure/container';
+import {
+  PaymentConfigurationError,
+  buildCheckoutModule,
+} from '../../../modules/checkout/infrastructure/container';
 import { resolveOptionalUser } from '../../../utils/optional-user';
 
 const CLIENT_ERROR_NAMES = new Set(['ApplicationError', 'ValidationError', 'YupValidationError']);
@@ -96,10 +99,13 @@ export default factories.createCoreController(
           });
           ctx.body = { data };
         } catch (error) {
-          if (isClientError(error)) return ctx.badRequest(publicMessageOf(error));
-          if (!(error instanceof PaymentUnavailableError)) {
-            strapi.log.error('[checkout/session] erro inesperado', error);
+          if (error instanceof PaymentConfigurationError) {
+            strapi.log.error(`[checkout/session] pagamento não configurado: ${error.message}`);
+            return ctx.internalServerError('Pagamento indisponível no momento.');
           }
+          if (isClientError(error)) return ctx.badRequest(publicMessageOf(error));
+          if (error instanceof PaymentUnavailableError) return ctx.badGateway(error.publicMessage);
+          strapi.log.error('[checkout/session] erro inesperado', error);
           return ctx.internalServerError(new PaymentUnavailableError().publicMessage);
         }
       },

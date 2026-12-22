@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Core } from '@strapi/strapi';
+import { asaas } from './setup/asaas';
 import { melhorEnvio } from './setup/melhor-envio';
 import { startStrapi, stopStrapi } from './setup/strapi';
-import { stripeFake } from './setup/stripe';
 import { DEFAULT_QUOTE } from './support/melhor-envio-stub';
 import { RECIPIENT, createCoupon, createProduct, orderById } from './support/fixtures';
 import { post } from './support/http';
@@ -29,6 +29,10 @@ const checkoutBody = (productId: number, overrides: Record<string, unknown> = {}
 
 const orderCount = () => app.db.query(ORDER_UID).count();
 
+const latestOrder = async () => (await app.db.query(ORDER_UID).findMany({ orderBy: { id: 'desc' }, limit: 1 }))[0];
+
+const itemCents = (index = 0) => asaas.checkouts[index].items.map((item) => Math.round(item.value * 100));
+
 describe('PAY-04: forma de pagamento invalida', () => {
   it('responde 400 e nao cria pedido', async () => {
     const product = await createProduct(app, { price: 100, stock: 2 });
@@ -39,7 +43,7 @@ describe('PAY-04: forma de pagamento invalida', () => {
     expect(response.status).toBe(400);
     expect(response.body.error.message).toBe('Escolha a forma de pagamento.');
     expect(await orderCount()).toBe(before);
-    expect(stripeFake.sessions).toHaveLength(0);
+    expect(asaas.checkouts).toHaveLength(0);
   });
 
   it('responde 400 quando a forma de pagamento nao e enviada', async () => {
@@ -52,24 +56,22 @@ describe('PAY-04: forma de pagamento invalida', () => {
   });
 });
 
-describe('PAY-06 e PAY-07: checkout com Pix', () => {
-  it('cria sessao so com Pix, QR de 1800 s e sessao de 1860 s', async () => {
+describe('ASA-01 e ASA-02: checkout com Pix', () => {
+  it('cria no Asaas um checkout so com Pix, avulso, de 30 min, com valor igual ao total do pedido', async () => {
     const product = await createProduct(app, { price: 100, stock: 2 });
-    const startedAt = Math.floor(Date.now() / 1000);
 
     const response = await post('/checkout/session', checkoutBody(product.publishedId, { paymentMethod: 'pix' }));
 
     expect(response.status).toBe(200);
-    expect(stripeFake.sessions).toHaveLength(1);
-    const session = stripeFake.sessions[0];
-    expect(session['payment_method_types[0]']).toBe('pix');
-    expect(session['payment_method_types[1]']).toBeUndefined();
-    expect(session['payment_method_options[pix][expires_after_seconds]']).toBe('1800');
-    const expiresAt = Number(session.expires_at);
-    expect(expiresAt).toBeGreaterThanOrEqual(startedAt + 1860);
-    expect(expiresAt).toBeLessThanOrEqual(Math.floor(Date.now() / 1000) + 1860);
-    expect(session['line_items[0][price_data][unit_amount]']).toBe('9500');
-    expect(session['line_items[1][price_data][unit_amount]']).toBe('1500');
+    expect(asaas.checkouts).toHaveLength(1);
+    const body = asaas.checkouts[0];
+    expect(body.billingTypes).toEqual(['PIX']);
+    expect(body.chargeTypes).toEqual(['DETACHED']);
+    expect(body.minutesToExpire).toBe(30);
+    expect(body.installment).toBeUndefined();
+    expect(itemCents()).toEqual([9500, 1500]);
+    const saved = await orderById(app, response.body.data.orderId);
+    expect(itemCents().reduce((sum, value) => sum + value, 0)).toBe(Math.round(Number(saved.total) * 100));
   });
 
   it('PAY-08: grava forma de pagamento e desconto Pix no pedido', async () => {
@@ -83,22 +85,22 @@ describe('PAY-06 e PAY-07: checkout com Pix', () => {
     expect(saved.paymentMethod).toBe('pix');
     expect(Number(saved.pixDiscount)).toBe(5);
     expect(Number(saved.total)).toBe(110);
-    expect(saved.stripeCheckoutSessionId).toBe(response.body.data.stripeCheckoutSessionId);
   });
 });
 
-describe('PAY-15: checkout com cartao', () => {
-  it('cria sessao so com cartao, parcelamento habilitado e sem expiracao customizada', async () => {
+describe('ASA-07 e ASA-08: checkout com cartao', () => {
+  it('cria no Asaas um checkout so com cartao, a vista e parcelado em ate 6x, de 24 h, sem desconto Pix', async () => {
     const product = await createProduct(app, { price: 100, stock: 2 });
 
     const response = await post('/checkout/session', checkoutBody(product.publishedId, { paymentMethod: 'card' }));
 
     expect(response.status).toBe(200);
-    const session = stripeFake.sessions[0];
-    expect(session['payment_method_types[0]']).toBe('card');
-    expect(session['payment_method_types[1]']).toBeUndefined();
-    expect(session['payment_method_options[card][installments][enabled]']).toBe('true');
-    expect(session.expires_at).toBeUndefined();
+    const body = asaas.checkouts[0];
+    expect(body.billingTypes).toEqual(['CREDIT_CARD']);
+    expect(body.chargeTypes).toEqual(['DETACHED', 'INSTALLMENT']);
+    expect(body.installment).toEqual({ maxInstallmentCount: 6 });
+    expect(body.minutesToExpire).toBe(1440);
+    expect(itemCents()).toEqual([10000, 1500]);
     const saved = await orderById(app, response.body.data.orderId);
     expect(saved.paymentMethod).toBe('card');
     expect(Number(saved.pixDiscount)).toBe(0);
@@ -106,19 +108,66 @@ describe('PAY-15: checkout com cartao', () => {
   });
 });
 
-describe('PAY-27: Stripe indisponivel', () => {
-  it('responde 500 com mensagem generica e cancela o pedido', async () => {
+describe('ASA-03, ASA-20 e ASA-42: pedido e URLs de retorno', () => {
+  it('responde o link do Asaas e deixa o pedido pendente com o checkout gravado', async () => {
     const product = await createProduct(app, { price: 100, stock: 2 });
-    stripeFake.setFailing(true);
+
+    const response = await post('/checkout/session', checkoutBody(product.publishedId, { paymentMethod: 'pix' }));
+
+    expect(response.status).toBe(200);
+    const saved = await orderById(app, response.body.data.orderId);
+    expect(saved).toMatchObject({
+      status: 'pending_payment',
+      paymentStatus: 'unpaid',
+      paymentCheckoutId: asaas.createdIds[0],
+    });
+    expect(response.body.data.checkoutUrl).toBe(
+      `https://sandbox.asaas.com/checkoutSession/show?id=${asaas.createdIds[0]}`,
+    );
+    expect(response.body.data).not.toHaveProperty('stripeCheckoutSessionId');
+  });
+
+  it('envia a referencia do pedido, o retorno para a pagina de sucesso com o token e o cancelamento para o carrinho', async () => {
+    const product = await createProduct(app, { price: 100, stock: 2 });
+
+    const response = await post('/checkout/session', checkoutBody(product.publishedId, { paymentMethod: 'card' }));
+
+    const saved = await orderById(app, response.body.data.orderId);
+    const body = asaas.checkouts[0];
+    expect(body.externalReference).toBe(String(saved.id));
+    expect(body.callback).toEqual({
+      successUrl: `https://loja.test/checkout/sucesso?pedido=${saved.publicToken}`,
+      expiredUrl: `https://loja.test/checkout/sucesso?pedido=${saved.publicToken}`,
+      cancelUrl: 'https://loja.test/carrinho',
+    });
+  });
+});
+
+describe('ASA-32: Asaas indisponivel', () => {
+  it('responde 502 com a mensagem de tentar de novo e cancela o pedido', async () => {
+    const product = await createProduct(app, { price: 100, stock: 2 });
+    asaas.failCheckouts(503);
     const before = await orderCount();
 
     const response = await post('/checkout/session', checkoutBody(product.publishedId, { paymentMethod: 'pix' }));
 
-    expect(response.status).toBe(500);
-    expect(response.body.error.message).toBe('Não foi possível iniciar o pagamento agora.');
+    expect(response.status).toBe(502);
+    expect(response.body.error.message).toBe('Não foi possível iniciar o pagamento. Tente novamente.');
     expect(await orderCount()).toBe(before + 1);
-    const [created] = await app.db.query(ORDER_UID).findMany({ orderBy: { id: 'desc' }, limit: 1 });
-    expect(created.status).toBe('canceled');
+    expect((await latestOrder()).status).toBe('canceled');
+  });
+});
+
+describe('ASA-33: Asaas recusa os dados da cliente', () => {
+  it('responde 400 com a mensagem de conferir os dados e cancela o pedido', async () => {
+    const product = await createProduct(app, { price: 100, stock: 2 });
+    asaas.failCheckouts(400);
+
+    const response = await post('/checkout/session', checkoutBody(product.publishedId, { paymentMethod: 'card' }));
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.message).toBe('Confira nome, CPF, celular e endereço e tente novamente.');
+    expect((await latestOrder()).status).toBe('canceled');
   });
 });
 
@@ -136,6 +185,6 @@ describe('PAY-30: total zerado', () => {
     melhorEnvio.reset();
     expect(response.status).toBe(400);
     expect(response.body.error.message).toBe('Total do pedido deve ser maior que zero.');
-    expect(stripeFake.sessions).toHaveLength(0);
+    expect(asaas.checkouts).toHaveLength(0);
   });
 });

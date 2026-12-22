@@ -30,7 +30,7 @@ describe('erros do checkout', () => {
   it.each([
     [new InvalidPaymentMethodError(), 'Escolha a forma de pagamento.'],
     [new NonPositiveTotalError(), 'Total do pedido deve ser maior que zero.'],
-    [new PaymentUnavailableError(), 'Não foi possível iniciar o pagamento agora.'],
+    [new PaymentUnavailableError(), 'Não foi possível iniciar o pagamento. Tente novamente.'],
     [new CheckoutNotFoundError(), 'Não encontramos este pedido.'],
     [new InvalidCheckoutInputError('Cupom invalido.'), 'Cupom invalido.'],
   ])('%s expoe a mensagem publica e herda de CheckoutError', (error, message) => {

@@ -7,6 +7,7 @@ import {
 } from '../domain/errors';
 import { Money } from '../domain/money';
 import { CreateCheckout, type CreateCheckoutInput } from './create-checkout';
+import { PaymentProviderRejectedError, PaymentProviderUnavailableError } from './ports';
 import {
   FakeCatalog,
   FakeCouponValidator,
@@ -86,22 +87,34 @@ describe('CreateCheckout com Pix', () => {
     expect(draft.totals.pixDiscount.cents).toBe(900);
   });
 
-  it('PAY-06: pede ao gateway uma sessao de Pix com as linhas ja descontadas e o frete', async () => {
+  it('ASA-01/ASA-02: pede ao gateway um checkout Pix com as linhas ja descontadas, o frete, o token e a cliente', async () => {
     await useCase.execute(input());
 
     expect(payments.requests).toHaveLength(1);
     const request = payments.requests[0];
     expect(request.method).toBe('pix');
     expect(request.orderId).toBe(orders.orders[0].id);
-    expect(request.customerEmail).toBe('cliente@teste.local');
+    expect(request.publicToken).toBe(orders.orders[0].publicToken);
+    expect(request.customer).toEqual({
+      name: 'Cliente Teste',
+      cpf: '12345678909',
+      email: 'cliente@teste.local',
+      phone: '11999999999',
+      zipcode: '01001000',
+      street: 'Rua A',
+      number: '1',
+      complement: '',
+      neighborhood: 'Centro',
+    });
     expect(request.lines.map((line) => line.name)).toEqual(['Anel', 'Brinco', 'Frete - Correios PAC']);
     expect(cents(request.lines.map((line) => line.amount))).toEqual([8_550, 8_550, 1_500]);
   });
 
-  it('vincula a sessao ao pedido e devolve a URL de pagamento com os totais em reais', async () => {
+  it('ASA-03: vincula o checkout ao pedido e devolve a URL de pagamento com os totais em reais', async () => {
     const result = await useCase.execute(input());
 
-    expect(orders.orders[0].sessionId).toBe('cs_test_fake1');
+    expect(orders.orders[0].paymentCheckoutId).toBe('chk_fake1');
+    expect(orders.orders[0]).toMatchObject({ status: 'pending_payment', paymentStatus: 'unpaid' });
     expect(result).toEqual({
       orderId: orders.orders[0].id,
       orderNumber: orders.orders[0].orderNumber,
@@ -112,8 +125,7 @@ describe('CreateCheckout com Pix', () => {
       shippingTotal: 15,
       total: 186,
       couponCode: 'DEZ',
-      stripeCheckoutSessionId: 'cs_test_fake1',
-      checkoutUrl: 'https://checkout.stripe.test/1',
+      checkoutUrl: 'https://asaas.test/checkout/1',
     });
   });
 
@@ -220,17 +232,37 @@ describe('CreateCheckout: entradas invalidas', () => {
 });
 
 describe('CreateCheckout: falha do gateway', () => {
-  it('PAY-27: cancela o pedido, registra o erro com o id e lanca PaymentUnavailableError', async () => {
-    payments.failing = true;
+  it.each([
+    ['Asaas indisponivel', new PaymentProviderUnavailableError('Asaas POST /checkouts [503]: ')],
+    ['erro inesperado', new Error('falha qualquer')],
+  ])('ASA-32 (%s): cancela o pedido, registra o erro com o id e lanca PaymentUnavailableError', async (_case, failure) => {
+    payments.failure = failure;
 
-    await expect(useCase.execute(input())).rejects.toThrow(new PaymentUnavailableError());
+    const error = await useCase.execute(input()).catch((caught: unknown) => caught);
 
+    expect(error).toBeInstanceOf(PaymentUnavailableError);
+    expect((error as PaymentUnavailableError).publicMessage).toBe('Não foi possível iniciar o pagamento. Tente novamente.');
     const order = orders.orders[0];
     expect(order.status).toBe('canceled');
-    expect(order.sessionId).toBeNull();
+    expect(order.paymentCheckoutId).toBeNull();
     expect(logger.errors).toHaveLength(1);
     expect(logger.errors[0].message).toContain(`pedido ${order.id}`);
     expect(logger.errors[0].message).not.toContain('cliente@teste.local');
     expect(logger.errors[0].message).not.toContain('12345678909');
+  });
+
+  it('ASA-33: recusa do Asaas cancela o pedido e lanca InvalidCheckoutInputError com a mensagem de conferir os dados', async () => {
+    payments.failure = new PaymentProviderRejectedError('Asaas POST /checkouts [400]: invalid_phoneNumber');
+
+    const error = await useCase.execute(input()).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(InvalidCheckoutInputError);
+    expect((error as InvalidCheckoutInputError).publicMessage).toBe(
+      'Confira nome, CPF, celular e endereço e tente novamente.',
+    );
+    const order = orders.orders[0];
+    expect(order.status).toBe('canceled');
+    expect(order.paymentCheckoutId).toBeNull();
+    expect(logger.errors[0].message).toContain(`pedido ${order.id}`);
   });
 });

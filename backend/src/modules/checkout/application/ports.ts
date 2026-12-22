@@ -201,6 +201,10 @@ export interface CreatedCheckout {
   url: string;
 }
 
+export interface CheckoutOpener {
+  createCheckout(input: CheckoutRequest): Promise<CreatedCheckout>;
+}
+
 export interface PaymentNotice {
   signal: NoticeSignal | 'ignored';
   checkoutId: string | null;

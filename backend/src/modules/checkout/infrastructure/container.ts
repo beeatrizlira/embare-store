@@ -11,11 +11,37 @@ import { StrapiOrderRepository } from './strapi/order-repository';
 import { StrapiShippingQuoter } from './strapi/shipping-quoter';
 import { StrapiTransactionRunner } from './strapi/transaction-runner';
 import { StripePaymentGateway, type StripeClient } from './stripe/stripe-payment-gateway';
+import { AsaasPaymentGateway, type AsaasGatewayConfig } from './asaas/asaas-payment-gateway';
+import type { AsaasEnvironment } from './asaas/asaas-http';
 
 type Env = Record<string, string | undefined>;
 
+const ASAAS_ENVIRONMENTS: readonly string[] = ['sandbox', 'production'];
+const MIN_WEBHOOK_TOKEN_LENGTH = 32;
+
+export class PaymentConfigurationError extends Error {
+  constructor(readonly variable: string) {
+    super(`${variable} ausente ou inválida.`);
+    this.name = 'PaymentConfigurationError';
+  }
+}
+
+export function readAsaasConfig(env: Env): AsaasGatewayConfig {
+  const read = (name: string, valid: (value: string) => boolean = () => true) => {
+    const value = (env[name] ?? '').trim();
+    if (!value || !valid(value)) throw new PaymentConfigurationError(name);
+    return value;
+  };
+  return {
+    apiKey: read('ASAAS_API_KEY'),
+    environment: read('ASAAS_ENVIRONMENT', (value) => ASAAS_ENVIRONMENTS.includes(value)) as AsaasEnvironment,
+    webhookToken: read('ASAAS_WEBHOOK_TOKEN', (value) => value.length >= MIN_WEBHOOK_TOKEN_LENGTH),
+    storePublicUrl: read('STORE_PUBLIC_URL', (value) => value.startsWith('https://')),
+  };
+}
+
 export interface CheckoutModule {
-  createCheckout: CreateCheckout;
+  createCheckout: Pick<CreateCheckout, 'execute'>;
   handlePaymentEvent: HandlePaymentEvent;
   getCheckoutStatus: GetCheckoutStatus;
   payments: PaymentGateway;
@@ -56,16 +82,18 @@ export function buildCheckoutModule(strapi: Core.Strapi, env: Env = process.env)
     parseWebhook: (rawBody, signature) => (payments ??= paymentGateway(env)).parseWebhook(rawBody, signature),
   };
 
+  const catalog = new StrapiCatalog(strapi, resolvePublicAssetBaseUrl(env));
+  const coupons = new StrapiCouponValidator(strapi);
+  const shipping = new StrapiShippingQuoter(strapi);
+
   return {
     payments: lazyPayments,
-    createCheckout: new CreateCheckout({
-      catalog: new StrapiCatalog(strapi, resolvePublicAssetBaseUrl(env)),
-      coupons: new StrapiCouponValidator(strapi),
-      shipping: new StrapiShippingQuoter(strapi),
-      orders,
-      payments: lazyPayments,
-      logger,
-    }),
+    createCheckout: {
+      execute: async (input) => {
+        const asaas = new AsaasPaymentGateway(readAsaasConfig(env));
+        return new CreateCheckout({ catalog, coupons, shipping, orders, payments: asaas, logger }).execute(input);
+      },
+    },
     handlePaymentEvent: new HandlePaymentEvent({
       orders,
       transactions: new StrapiTransactionRunner(strapi),

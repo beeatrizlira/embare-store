@@ -5,10 +5,12 @@ import { transitionFor } from '../../domain/payment-transitions';
 import {
   InsufficientStockError,
   type AppliedCoupon,
+  type CheckoutOpener,
+  type CheckoutRequest,
   type CouponUsage,
   type CouponValidator,
+  type CreatedCheckout,
   type CreatedOrder,
-  type CreatedSession,
   type CustomerRef,
   type Inventory,
   type LabelScheduler,
@@ -17,12 +19,9 @@ import {
   type OrderItemSnapshot,
   type OrderRepository,
   type OrderSnapshot,
-  type PaymentEvent,
-  type PaymentGateway,
   type PaymentRefs,
   type PricedLine,
   type ProductCatalog,
-  type SessionRequest,
   type ShippingQuote,
   type ShippingQuoter,
   type TransactionRunner,
@@ -327,22 +326,17 @@ export class FakeShippingQuoter implements ShippingQuoter {
   }
 }
 
-export class FakePaymentGateway implements PaymentGateway {
-  requests: SessionRequest[] = [];
-  failing = false;
+export class FakePaymentGateway implements CheckoutOpener {
+  requests: CheckoutRequest[] = [];
+  failure: Error | null = null;
 
-  async createSession(input: SessionRequest): Promise<CreatedSession> {
+  async createCheckout(input: CheckoutRequest): Promise<CreatedCheckout> {
     this.requests.push(input);
-    if (this.failing) throw new Error('Stripe indisponivel.');
+    if (this.failure) throw this.failure;
     return {
-      sessionId: `cs_test_fake${this.requests.length}`,
-      url: `https://checkout.stripe.test/${this.requests.length}`,
-      paymentIntentId: null,
+      checkoutId: `chk_fake${this.requests.length}`,
+      url: `https://asaas.test/checkout/${this.requests.length}`,
     };
-  }
-
-  parseWebhook(): PaymentEvent {
-    throw new Error('Nao usado nos testes de caso de uso.');
   }
 }
 
