@@ -223,7 +223,7 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 | ASA-07 | P1: Cartão em até 6x | Execute | Implementing |
 | ASA-08 | P1: Cartão em até 6x | Execute | Implementing |
 | ASA-09 | P1: Cartão em até 6x | Execute | Implementing |
-| ASA-10 | P1: Cartão em até 6x | Tasks | In Tasks |
+| ASA-10 | P1: Cartão em até 6x | Execute | Implementing |
 | ASA-11 | P1: Webhook seguro | Execute | Implementing |
 | ASA-12 | P1: Webhook seguro | Execute | Implementing |
 | ASA-13 | P1: Webhook seguro | Execute | Implementing |

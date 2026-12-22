@@ -4,7 +4,8 @@ import { getCheckoutStatus } from '@/services/Strapi/Checkout';
 import CheckoutSuccessPage from '.';
 
 const clearCart = vi.fn();
-let searchParams = new URLSearchParams('session_id=cs_test_1');
+const TOKEN = 'Xk3_pQ9-aB7cD2eF4gH6iJ';
+let searchParams = new URLSearchParams(`pedido=${TOKEN}`);
 
 vi.mock('next/navigation', () => ({ useSearchParams: () => searchParams }));
 vi.mock('@/services/Strapi/Checkout', () => ({ getCheckoutStatus: vi.fn() }));
@@ -31,7 +32,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   getStatus.mockReset();
   clearCart.mockReset();
-  searchParams = new URLSearchParams('session_id=cs_test_1');
+  searchParams = new URLSearchParams(`pedido=${TOKEN}`);
 });
 
 afterEach(() => {
@@ -39,12 +40,26 @@ afterEach(() => {
 });
 
 describe('CheckoutSuccessPage', () => {
-  it('PAY-17: consulta o status pela session_id da URL', async () => {
+  it('ASA-21: consulta o status pelo token do parametro pedido da URL', async () => {
     getStatus.mockResolvedValue(found('pending_payment', 'unpaid'));
 
     await renderPage();
 
-    expect(getStatus).toHaveBeenCalledWith('cs_test_1');
+    expect(getStatus).toHaveBeenCalledWith(TOKEN);
+  });
+
+  it('ASA-21: com pedido na URL mostra confirmando e depois confirmado', async () => {
+    getStatus.mockResolvedValueOnce(found('pending_payment', 'unpaid')).mockResolvedValue(found('paid', 'paid'));
+
+    const status = await renderPage();
+    expect(within(status).getByText('Estamos confirmando seu pagamento')).toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3_000);
+    });
+
+    expect(within(status).getByText('Pedido confirmado')).toBeInTheDocument();
+    expect(getStatus).toHaveBeenLastCalledWith(TOKEN);
   });
 
   it('PAY-19 e PAY-20: pedido pago mostra confirmado com o numero e esvazia o carrinho', async () => {
@@ -92,7 +107,7 @@ describe('CheckoutSuccessPage', () => {
     expect(clearCart).not.toHaveBeenCalled();
   });
 
-  it('PAY-24: sessao desconhecida mostra pedido nao encontrado', async () => {
+  it('ASA-22: token desconhecido mostra pedido nao encontrado', async () => {
     getStatus.mockResolvedValue({ found: false });
 
     const status = await renderPage();
@@ -100,8 +115,17 @@ describe('CheckoutSuccessPage', () => {
     expect(within(status).getByText('Não encontramos este pedido.')).toBeInTheDocument();
   });
 
-  it('PAY-24: sem session_id mostra pedido nao encontrado sem consultar', async () => {
+  it('ASA-22: sem pedido mostra pedido nao encontrado sem consultar', async () => {
     searchParams = new URLSearchParams();
+
+    const status = await renderPage();
+
+    expect(within(status).getByText('Não encontramos este pedido.')).toBeInTheDocument();
+    expect(getStatus).not.toHaveBeenCalled();
+  });
+
+  it('ASA-22: so com session_id mostra pedido nao encontrado sem consultar', async () => {
+    searchParams = new URLSearchParams('session_id=cs_test_1');
 
     const status = await renderPage();
 

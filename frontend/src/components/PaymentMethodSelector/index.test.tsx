@@ -17,7 +17,7 @@ describe('PaymentMethodSelector', () => {
     expect(within(group).getByRole('radio', { name: /^Cartão de crédito/ })).not.toBeChecked();
   });
 
-  it('PAY-01: mostra o total de cada forma de pagamento', () => {
+  it('PAY-01 e ASA-10: mostra o total de cada forma de pagamento e o cartao em ate 6x sem juros', () => {
     renderSelector();
 
     expect(screen.getByRole('radio', { name: /^Pix/ })).toHaveAccessibleName(/R\$\s186,00/);

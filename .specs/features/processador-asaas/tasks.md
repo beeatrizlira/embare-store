@@ -492,14 +492,15 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Com `?pedido=<token>` a página consulta o token e mostra "confirmando" e depois "confirmado"
-- [ ] Sem `pedido` mostra "pedido não encontrado"; `?session_id=` sozinho também
-- [ ] `grep -ri stripe frontend/src` não acha nada
-- [ ] Gate check passes: `npm --prefix frontend run lint && npm --prefix frontend run typecheck && npm --prefix frontend run test`
-- [ ] Test count: testes da página em número igual ou maior
+- [x] Com `?pedido=<token>` a página consulta o token e mostra "confirmando" e depois "confirmado"
+- [x] Sem `pedido` mostra "pedido não encontrado"; `?session_id=` sozinho também
+- [x] `grep -ri stripe frontend/src` não acha nada
+- [x] Gate check passes: `npm --prefix frontend run lint && npm --prefix frontend run typecheck && npm --prefix frontend run test`
+- [x] Test count: testes da página em número igual ou maior
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(frontend): página de sucesso acha o pedido pelo token`
 

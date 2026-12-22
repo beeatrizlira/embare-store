@@ -83,10 +83,11 @@ describe('CheckoutFlow', () => {
     expect(onCheckout).toHaveBeenCalledWith(expect.objectContaining({ paymentMethod: 'pix' }));
   });
 
-  it('nao mostra textos tecnicos sobre o Stripe', async () => {
+  it('nao mostra textos tecnicos sobre o processador de pagamento', async () => {
     await fillUntilShipping();
 
-    expect(screen.queryByText(/Stripe Hosted Checkout/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/redirecionamento ao Stripe/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hosted Checkout/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/redirecionamento ao/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Asaas/i)).not.toBeInTheDocument();
   });
 });

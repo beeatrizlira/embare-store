@@ -71,8 +71,8 @@ function StatusCard({ view, status }: StatusCardProps) {
 }
 
 function CheckoutStatusFromUrl() {
-  const sessionId = useSearchParams().get('session_id');
-  const { view, status } = useCheckoutStatus(sessionId);
+  const token = useSearchParams().get('pedido');
+  const { view, status } = useCheckoutStatus(token);
   const clearCart = useCartStore((state) => state.clearCart);
 
   useEffect(() => {
