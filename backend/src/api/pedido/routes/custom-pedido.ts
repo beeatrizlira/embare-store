@@ -22,8 +22,8 @@ export default {
     },
     {
       method: 'POST',
-      path: '/stripe/webhook',
-      handler: 'pedido.stripeWebhook',
+      path: '/asaas/webhook',
+      handler: 'pedido.asaasWebhook',
       config: {
         auth: false,
       },

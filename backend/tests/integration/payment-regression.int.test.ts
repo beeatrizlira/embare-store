@@ -10,10 +10,9 @@ import {
   createPendingOrder,
   createProduct,
   orderById,
-  paidSession,
   stocksOf,
 } from './support/fixtures';
-import { post, sendStripeEvent } from './support/http';
+import { post, sendAsaasNotice } from './support/http';
 
 let app: Core.Strapi;
 
@@ -25,12 +24,20 @@ afterAll(async () => {
   await stopStrapi(app);
 });
 
-const refundOf = (orderId: number, refunded: boolean) => ({
-  id: `ch_${orderId}_${Math.random().toString(36).slice(2, 6)}`,
-  refunded,
-  payment_intent: `pi_${orderId}`,
-  metadata: { orderId: String(orderId) },
+const newCheckoutId = () => `chk_reg_${Math.random().toString(36).slice(2, 10)}`;
+
+const target = (order: { id: number; paymentCheckoutId: string }) => ({
+  checkoutId: order.paymentCheckoutId,
+  orderId: order.id,
 });
+
+function received(checkoutId: string, refunds: Array<{ status: string; value: number }> = []) {
+  asaas.setPayments(checkoutId, [{ status: 'RECEIVED', value: 100, refunds }]);
+}
+
+async function pendingOrder(data: { productId: number; couponId?: number }) {
+  return createPendingOrder(app, { ...data, unitPrice: 100, paymentCheckoutId: newCheckoutId() });
+}
 
 async function paidOrder(options: { stock: number; couponLimit?: number | null }) {
   const product = await createProduct(app, { price: 100, stock: options.stock });
@@ -42,12 +49,9 @@ async function paidOrder(options: { stock: number; couponLimit?: number | null }
           discountValue: 10,
           usageLimit: options.couponLimit,
         });
-  const order = await createPendingOrder(app, {
-    productId: product.publishedId,
-    unitPrice: 100,
-    couponId: coupon?.id,
-  });
-  await sendStripeEvent('checkout.session.completed', paidSession(order.id));
+  const order = await pendingOrder({ productId: product.publishedId, couponId: coupon?.id });
+  received(order.paymentCheckoutId);
+  await sendAsaasNotice('CHECKOUT_PAID', target(order));
   return { product, coupon, order };
 }
 
@@ -78,15 +82,12 @@ describe('PAY-31: pagamento confirmado repetido', () => {
   it('baixa o estoque e conta o cupom uma unica vez', async () => {
     const product = await createProduct(app, { price: 100, stock: 2 });
     const coupon = await createCoupon(app, { code: 'DUPLICADO', discountValue: 10, usageLimit: 5 });
-    const order = await createPendingOrder(app, {
-      productId: product.publishedId,
-      unitPrice: 100,
-      couponId: coupon.id,
-    });
+    const order = await pendingOrder({ productId: product.publishedId, couponId: coupon.id });
+    received(order.paymentCheckoutId);
 
     const responses = await Promise.all([
-      sendStripeEvent('checkout.session.completed', paidSession(order.id)),
-      sendStripeEvent('checkout.session.completed', paidSession(order.id)),
+      sendAsaasNotice('CHECKOUT_PAID', target(order)),
+      sendAsaasNotice('CHECKOUT_PAID', target(order)),
     ]);
 
     expect(responses.map((response) => response.status)).toEqual([200, 200]);
@@ -111,13 +112,10 @@ describe('PAY-32: pagamento confirmado sem estoque', () => {
 describe('PAY-33: cupom acima do limite', () => {
   it('marca o pedido para revisao', async () => {
     const { coupon, product } = await paidOrder({ stock: 5, couponLimit: 1 });
-    const second = await createPendingOrder(app, {
-      productId: product.publishedId,
-      unitPrice: 100,
-      couponId: coupon!.id,
-    });
+    const second = await pendingOrder({ productId: product.publishedId, couponId: coupon!.id });
+    received(second.paymentCheckoutId);
 
-    await sendStripeEvent('checkout.session.completed', paidSession(second.id));
+    await sendAsaasNotice('CHECKOUT_PAID', target(second));
 
     expect((await orderById(app, second.id)).needsReview).toBe(true);
     expect(await couponUsage(app, coupon!.id)).toBe(1);
@@ -129,8 +127,10 @@ describe('PAY-34: reembolso total', () => {
     const { product, coupon, order } = await paidOrder({ stock: 3, couponLimit: 5 });
     expect(await stocksOf(app, 'product', product.documentId)).toEqual([2, 2]);
 
-    await sendStripeEvent('charge.refunded', refundOf(order.id, true));
-    await sendStripeEvent('charge.refunded', refundOf(order.id, true));
+    received(order.paymentCheckoutId, [{ status: 'DONE', value: 100 }]);
+
+    await sendAsaasNotice('PAYMENT_REFUNDED', target(order));
+    await sendAsaasNotice('PAYMENT_REFUNDED', target(order));
 
     expect(await stocksOf(app, 'product', product.documentId)).toEqual([3, 3]);
     expect(await couponUsage(app, coupon!.id)).toBe(0);
@@ -139,8 +139,9 @@ describe('PAY-34: reembolso total', () => {
 
   it('nao mexe no estoque quando o estoque nao tinha sido aplicado', async () => {
     const { product, order } = await paidOrder({ stock: 0 });
+    asaas.setPayments(order.paymentCheckoutId, [{ status: 'REFUNDED', value: 100 }]);
 
-    await sendStripeEvent('charge.refunded', refundOf(order.id, true));
+    await sendAsaasNotice('PAYMENT_REFUNDED', target(order));
 
     expect(await stocksOf(app, 'product', product.documentId)).toEqual([0, 0]);
     expect((await orderById(app, order.id)).paymentStatus).toBe('refunded');
@@ -151,22 +152,25 @@ describe('PAY-35: reembolso parcial', () => {
   it('passa para partially_refunded sem alterar o estoque', async () => {
     const { product, order } = await paidOrder({ stock: 3 });
 
-    await sendStripeEvent('charge.refunded', refundOf(order.id, false));
+    received(order.paymentCheckoutId, [{ status: 'DONE', value: 20 }]);
+
+    await sendAsaasNotice('PAYMENT_PARTIALLY_REFUNDED', target(order));
 
     expect((await orderById(app, order.id)).paymentStatus).toBe('partially_refunded');
     expect(await stocksOf(app, 'product', product.documentId)).toEqual([2, 2]);
   });
 });
 
-describe('PAY-36: falha ou expiracao depois de pago', () => {
+describe('PAY-36 e ASA-29: expiracao ou cancelamento depois de pago', () => {
   it.each([
-    ['payment_intent.payment_failed', (id: number) => ({ id: `pi_${id}`, metadata: { orderId: String(id) } })],
-    ['checkout.session.async_payment_failed', (id: number) => paidSession(id, { payment_status: 'unpaid' })],
-    ['checkout.session.expired', (id: number) => paidSession(id, { payment_status: 'unpaid' })],
-  ])('%s mantem o pedido pago', async (type, objectFor) => {
+    ['CHECKOUT_EXPIRED', 'com a cobranca recebida', true],
+    ['CHECKOUT_CANCELED', 'com a cobranca recebida', true],
+    ['CHECKOUT_EXPIRED', 'sem cobranca na API', false],
+  ])('%s %s mantem o pedido pago', async (event, _case, keepPayment) => {
     const { order } = await paidOrder({ stock: 3 });
+    if (!keepPayment) asaas.setPayments(order.paymentCheckoutId, []);
 
-    await sendStripeEvent(type, objectFor(order.id));
+    await sendAsaasNotice(event, target(order));
 
     expect(await orderById(app, order.id)).toMatchObject({ status: 'paid', paymentStatus: 'paid' });
   });
@@ -178,8 +182,10 @@ describe('PAY-37: etiqueta de frete', () => {
     const checkout = await post('/checkout/session', checkoutBody(product.publishedId));
     expect(checkout.status).toBe(200);
     const orderId = checkout.body.data.orderId;
+    const checkoutId = asaas.createdIds[0];
+    asaas.setPayments(checkoutId, [{ status: 'CONFIRMED', value: 115 }]);
 
-    await sendStripeEvent('checkout.session.completed', paidSession(orderId));
+    await sendAsaasNotice('CHECKOUT_PAID', { checkoutId, orderId });
 
     const saved = await waitFor(
       () => orderById(app, orderId),
@@ -195,8 +201,10 @@ describe('PAY-37: etiqueta de frete', () => {
     expect(checkout.status).toBe(200);
     const orderId = checkout.body.data.orderId;
     await setStock(product.documentId, 0);
+    const checkoutId = asaas.createdIds[0];
+    asaas.setPayments(checkoutId, [{ status: 'CONFIRMED', value: 115 }]);
 
-    await sendStripeEvent('checkout.session.completed', paidSession(orderId));
+    await sendAsaasNotice('CHECKOUT_PAID', { checkoutId, orderId });
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
     const saved = await orderById(app, orderId);
@@ -207,29 +215,30 @@ describe('PAY-37: etiqueta de frete', () => {
 });
 
 describe('pagamento pendente e expirado (comportamento atual)', () => {
-  it('sessao concluida sem pagamento nao confirma nem baixa estoque', async () => {
+  it('ASA-14: aviso de pago com a cobranca pendente nao confirma nem baixa estoque', async () => {
     const product = await createProduct(app, { price: 100, stock: 2 });
-    const order = await createPendingOrder(app, { productId: product.publishedId, unitPrice: 100 });
+    const order = await pendingOrder({ productId: product.publishedId });
+    asaas.setPayments(order.paymentCheckoutId, [{ status: 'PENDING', value: 100 }]);
 
-    await sendStripeEvent('checkout.session.completed', paidSession(order.id, { payment_status: 'unpaid' }));
+    await sendAsaasNotice('CHECKOUT_PAID', target(order));
 
     expect(await orderById(app, order.id)).toMatchObject({ status: 'pending_payment', paymentStatus: 'unpaid' });
     expect(await stocksOf(app, 'product', product.documentId)).toEqual([2, 2]);
   });
 
-  it('sessao expirada cancela o pedido nao pago', async () => {
+  it('ASA-05: checkout expirado cancela o pedido nao pago', async () => {
     const product = await createProduct(app, { price: 100, stock: 2 });
-    const order = await createPendingOrder(app, { productId: product.publishedId, unitPrice: 100 });
+    const order = await pendingOrder({ productId: product.publishedId });
 
-    await sendStripeEvent('checkout.session.expired', paidSession(order.id, { payment_status: 'unpaid' }));
+    await sendAsaasNotice('CHECKOUT_EXPIRED', target(order));
 
     expect((await orderById(app, order.id)).status).toBe('canceled');
   });
 
-  it('recusa webhook com assinatura invalida', async () => {
-    const response = await post('/stripe/webhook', '{"id":"evt_x"}', { 'stripe-signature': 't=1,v1=abc' });
+  it('ASA-11: recusa webhook com token invalido', async () => {
+    const response = await sendAsaasNotice('CHECKOUT_PAID', { checkoutId: 'chk_x', orderId: null }, 'token-invalido');
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(401);
   });
 });
 

@@ -346,17 +346,18 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Sem header e com token errado → 401, pedido inalterado (ASA-11)
-- [ ] `CHECKOUT_PAID` com cobrança `RECEIVED` no stub → pedido pago, estoque baixado; com cobrança `PENDING` → 200 e pedido inalterado (ASA-14)
-- [ ] Stub da consulta com 503 → 500 e pedido inalterado (ASA-17)
-- [ ] `CHECKOUT_EXPIRED` → `canceled`; depois `CHECKOUT_PAID` com Pix recebido → pago (ASA-30)
-- [ ] Cenários da regressão verdes com o Asaas: duplicado, falta de estoque, cupom no limite, estorno total e parcial, expiração depois de pago
-- [ ] `POST /api/stripe/webhook` → 404 (ASA-37)
-- [ ] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: ≥ 6 testes de integração novos passam; cenários da regressão em número igual ou maior
+- [x] Sem header e com token errado → 401, pedido inalterado (ASA-11)
+- [x] `CHECKOUT_PAID` com cobrança `RECEIVED` no stub → pedido pago, estoque baixado; com cobrança `PENDING` → 200 e pedido inalterado (ASA-14)
+- [x] Stub da consulta com 503 → 500 e pedido inalterado (ASA-17)
+- [x] `CHECKOUT_EXPIRED` → `canceled`; depois `CHECKOUT_PAID` com Pix recebido → pago (ASA-30)
+- [x] Cenários da regressão verdes com o Asaas: duplicado, falta de estoque, cupom no limite, estorno total e parcial, expiração depois de pago
+- [x] `POST /api/stripe/webhook` → 404 (ASA-37). Spec-precision gap: o Strapi responde 405 a qualquer POST sem rota (a rota GET coringa de arquivos estáticos casa com o caminho); o teste compara com uma rota inexistente
+- [x] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: ≥ 6 testes de integração novos passam; cenários da regressão em número igual ou maior
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(pedido): recebe webhook do asaas e remove o do stripe`
 

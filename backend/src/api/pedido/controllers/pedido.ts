@@ -1,7 +1,7 @@
 import { factories } from '@strapi/strapi';
 import {
-  InvalidWebhookSignatureError,
-  type PaymentEvent,
+  InvalidWebhookTokenError,
+  type PaymentNotice,
 } from '../../../modules/checkout/application/ports';
 import {
   CheckoutError,
@@ -58,25 +58,6 @@ function getSingleHeaderValue(value: unknown): string {
   return '';
 }
 
-function getWebhookRawBody(ctx: any): Buffer | string | null {
-  const unparsedSymbol = Symbol.for('unparsedBody');
-  const unparsedBody = ctx.request?.body?.[unparsedSymbol];
-
-  if (Buffer.isBuffer(unparsedBody)) {
-    return unparsedBody;
-  }
-
-  if (typeof unparsedBody === 'string' && unparsedBody.length > 0) {
-    return unparsedBody;
-  }
-
-  if (typeof ctx.request?.rawBody === 'string' && ctx.request.rawBody.length > 0) {
-    return ctx.request.rawBody;
-  }
-
-  return null;
-}
-
 export default factories.createCoreController(
   'api::pedido.pedido' as any,
   ({ strapi }) => {
@@ -119,32 +100,35 @@ export default factories.createCoreController(
         }
       },
 
-      async stripeWebhook(ctx) {
-        const signature = getSingleHeaderValue(ctx.request.headers['stripe-signature']);
-        if (!signature) {
-          return ctx.badRequest('Header stripe-signature ausente.');
-        }
-
-        const rawBody = getWebhookRawBody(ctx);
-        if (!rawBody) {
-          return ctx.badRequest(
-            'Corpo bruto nao disponivel. Configure includeUnparsed no body middleware.',
-          );
-        }
-
-        let event: PaymentEvent;
+      async asaasWebhook(ctx) {
+        let gateway: ReturnType<typeof checkout.paymentGateway>;
         try {
-          event = checkout.payments.parseWebhook(rawBody, signature);
+          gateway = checkout.paymentGateway();
         } catch (error) {
-          if (error instanceof InvalidWebhookSignatureError) {
-            return ctx.badRequest('Assinatura do webhook invalida.');
-          }
-          strapi.log.error('[stripe/webhook] configuracao do Stripe invalida', error);
-          return ctx.internalServerError('Webhook do Stripe nao configurado.');
+          if (!(error instanceof PaymentConfigurationError)) throw error;
+          strapi.log.error(`[asaas/webhook] pagamento não configurado: ${error.message}`);
+          return ctx.internalServerError('Pagamento indisponível no momento.');
         }
 
-        const result = await checkout.handlePaymentEvent.execute(event);
-        ctx.body = { received: true, handled: result.handled, updated: result.updated };
+        let notice: PaymentNotice;
+        try {
+          notice = gateway.parseNotice(
+            ctx.request.body,
+            getSingleHeaderValue(ctx.request.headers['asaas-access-token']),
+          );
+        } catch (error) {
+          if (!(error instanceof InvalidWebhookTokenError)) throw error;
+          strapi.log.warn('[asaas/webhook] token inválido.');
+          return ctx.unauthorized(error.message);
+        }
+
+        try {
+          const result = await checkout.handlePaymentNotice(gateway).execute(notice);
+          ctx.body = { received: true, handled: result.handled, updated: result.updated };
+        } catch (error) {
+          strapi.log.error('[asaas/webhook] falha ao conferir o pagamento no Asaas', error);
+          return ctx.internalServerError('Pagamento indisponível no momento.');
+        }
       },
 
       async me(ctx) {

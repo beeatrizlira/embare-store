@@ -81,7 +81,14 @@ export async function couponUsage(app: Core.Strapi, couponId: number) {
 
 export async function createPendingOrder(
   app: Core.Strapi,
-  data: { productId: number; unitPrice: number; quantity?: number; couponId?: number },
+  data: {
+    productId: number;
+    unitPrice: number;
+    quantity?: number;
+    couponId?: number;
+    paymentCheckoutId?: string;
+    paymentMethod?: 'pix' | 'card';
+  },
 ) {
   const quantity = data.quantity ?? 1;
   const lineTotal = data.unitPrice * quantity;
@@ -100,22 +107,14 @@ export async function createPendingOrder(
       shippingTotal: 0,
       total: lineTotal,
       ...(data.couponId ? { coupon: data.couponId } : {}),
+      ...(data.paymentCheckoutId ? { paymentCheckoutId: data.paymentCheckoutId } : {}),
+      ...(data.paymentMethod ? { paymentMethod: data.paymentMethod } : {}),
     } as any,
   }) as Promise<any>;
 }
 
 export async function orderById(app: Core.Strapi, id: number) {
   return app.db.query(ORDER_UID).findOne({ where: { id } });
-}
-
-export function paidSession(orderId: number, extra: Record<string, unknown> = {}) {
-  return {
-    id: `cs_test_${orderId}`,
-    payment_status: 'paid',
-    metadata: { orderId: String(orderId) },
-    payment_intent: `pi_${orderId}`,
-    ...extra,
-  };
 }
 
 export const RECIPIENT = {
