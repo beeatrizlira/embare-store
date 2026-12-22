@@ -30,4 +30,8 @@ describe('remoção do Stripe', () => {
   it('ASA-36: nenhum arquivo de src lê variáveis STRIPE_', () => {
     expect(filesMatching(/STRIPE_/i)).toEqual([]);
   });
+
+  it('ASA-35 a ASA-38: nenhum arquivo de src cita stripe', () => {
+    expect(filesMatching(/stripe/i)).toEqual([]);
+  });
 });

@@ -9,7 +9,6 @@ import type {
   OrderDraft,
   OrderRepository,
   OrderSnapshot,
-  PaymentRefs,
   Tx,
 } from '../../application/ports';
 
@@ -53,15 +52,6 @@ export async function getOrCreateClienteByUserId(
     data: { user: user.id, fullName: user.username ?? null, isActive: true },
     select: ['id'],
   }) as Promise<{ id: number }>;
-}
-
-function refsData(refs: PaymentRefs): Row {
-  const data: Row = {};
-  if (refs.sessionId) data.stripeCheckoutSessionId = refs.sessionId;
-  if (refs.paymentIntentId) data.stripePaymentIntentId = refs.paymentIntentId;
-  if (refs.customerId) data.stripeCustomerId = refs.customerId;
-  if (refs.paymentMethod) data.stripePaymentMethod = refs.paymentMethod;
-  return data;
 }
 
 function toSnapshot(row: Row): OrderSnapshot {
@@ -138,34 +128,12 @@ export class StrapiOrderRepository implements OrderRepository {
     return { id: created.id, orderNumber: created.orderNumber, publicToken };
   }
 
-  async attachSession(id: number, sessionId: string, paymentIntentId: string | null): Promise<void> {
-    await this.orders.update({
-      where: { id },
-      data: { stripeCheckoutSessionId: sessionId, ...(paymentIntentId ? { stripePaymentIntentId: paymentIntentId } : {}) },
-    });
-  }
-
   async attachCheckout(id: number, checkoutId: string): Promise<void> {
     await this.orders.update({ where: { id }, data: { paymentCheckoutId: checkoutId } });
   }
 
   async cancel(id: number): Promise<void> {
     await this.orders.update({ where: { id }, data: { status: 'canceled', canceledAt: new Date() } });
-  }
-
-  async findByPaymentRefs(refs: PaymentRefs): Promise<OrderSnapshot | null> {
-    const where = refs.orderId
-      ? { id: refs.orderId }
-      : refs.paymentIntentId
-        ? { stripePaymentIntentId: refs.paymentIntentId }
-        : refs.sessionId
-          ? { stripeCheckoutSessionId: refs.sessionId }
-          : null;
-    return where ? this.findOne(where) : null;
-  }
-
-  async findBySessionId(sessionId: string): Promise<OrderSnapshot | null> {
-    return this.findOne({ stripeCheckoutSessionId: sessionId });
   }
 
   async findByCheckout(ref: { checkoutId: string | null; orderId: number | null }): Promise<OrderSnapshot | null> {
@@ -181,14 +149,13 @@ export class StrapiOrderRepository implements OrderRepository {
   async applyTransition(
     id: number,
     event: PaymentEventType,
-    refs: PaymentRefs,
     _tx?: Tx,
     extra?: { stockApplied?: boolean },
   ): Promise<boolean> {
     const transition = transitionFor(event);
     if (!transition) return false;
 
-    const data: Row = { ...transition.to, ...refsData(refs) };
+    const data: Row = { ...transition.to };
     if (extra?.stockApplied !== undefined) data.stockApplied = extra.stockApplied;
     if (transition.to.status === 'paid') data.paidAt = new Date();
     if (transition.to.status === 'canceled') data.canceledAt = new Date();

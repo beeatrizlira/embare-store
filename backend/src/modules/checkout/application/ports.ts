@@ -108,30 +108,13 @@ export interface OrderSnapshot {
   items: OrderItemSnapshot[];
 }
 
-export interface PaymentRefs {
-  orderId?: number;
-  sessionId?: string;
-  paymentIntentId?: string;
-  customerId?: string;
-  paymentMethod?: string;
-}
-
 export interface OrderRepository {
   create(draft: OrderDraft): Promise<CreatedOrder>;
-  attachSession(id: number, sessionId: string, paymentIntentId: string | null): Promise<void>;
   attachCheckout(id: number, checkoutId: string): Promise<void>;
   cancel(id: number): Promise<void>;
-  findByPaymentRefs(refs: PaymentRefs): Promise<OrderSnapshot | null>;
-  findBySessionId(sessionId: string): Promise<OrderSnapshot | null>;
   findByCheckout(ref: { checkoutId: string | null; orderId: number | null }): Promise<OrderSnapshot | null>;
   findByPublicToken(token: string): Promise<OrderSnapshot | null>;
-  applyTransition(
-    id: number,
-    event: PaymentEventType,
-    refs: PaymentRefs,
-    tx?: Tx,
-    extra?: { stockApplied?: boolean },
-  ): Promise<boolean>;
+  applyTransition(id: number, event: PaymentEventType, tx?: Tx, extra?: { stockApplied?: boolean }): Promise<boolean>;
   flagForReview(id: number, note: string): Promise<void>;
 }
 

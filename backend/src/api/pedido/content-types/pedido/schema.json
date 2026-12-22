@@ -104,19 +104,6 @@
       "relation": "manyToOne",
       "target": "api::cupom.cupom"
     },
-    "stripeCheckoutSessionId": {
-      "type": "string",
-      "unique": true
-    },
-    "stripePaymentIntentId": {
-      "type": "string"
-    },
-    "stripeCustomerId": {
-      "type": "string"
-    },
-    "stripePaymentMethod": {
-      "type": "string"
-    },
     "paymentCheckoutId": {
       "type": "string",
       "unique": true

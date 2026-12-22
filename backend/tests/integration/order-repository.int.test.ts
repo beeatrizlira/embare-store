@@ -108,11 +108,11 @@ describe('StrapiOrderRepository.create', () => {
 });
 
 describe('StrapiOrderRepository: leitura', () => {
-  it('encontra o pedido pela sessao vinculada com total em Money e itens', async () => {
+  it('encontra o pedido pelo checkout vinculado com total em Money e itens', async () => {
     const created = await repository.create(draft());
-    await repository.attachSession(created.id, 'cs_test_repoA', 'pi_repoA');
+    await repository.attachCheckout(created.id, 'chk_repoLeitura');
 
-    const snapshot = await repository.findBySessionId('cs_test_repoA');
+    const snapshot = await repository.findByCheckout({ checkoutId: 'chk_repoLeitura', orderId: null });
 
     expect(snapshot).toMatchObject({
       id: created.id,
@@ -126,56 +126,34 @@ describe('StrapiOrderRepository: leitura', () => {
     });
     expect(snapshot!.total.cents).toBe(18_600);
   });
-
-  it('encontra pelo id do pedido, pelo payment intent e pela sessao', async () => {
-    const created = await repository.create(draft());
-    await repository.attachSession(created.id, 'cs_test_repoB', 'pi_repoB');
-
-    expect((await repository.findByPaymentRefs({ orderId: created.id }))?.id).toBe(created.id);
-    expect((await repository.findByPaymentRefs({ paymentIntentId: 'pi_repoB' }))?.id).toBe(created.id);
-    expect((await repository.findByPaymentRefs({ sessionId: 'cs_test_repoB' }))?.id).toBe(created.id);
-  });
-
-  it('devolve null quando nao ha pedido', async () => {
-    expect(await repository.findBySessionId('cs_test_inexistente')).toBeNull();
-    expect(await repository.findByPaymentRefs({})).toBeNull();
-  });
 });
 
 describe('StrapiOrderRepository.applyTransition', () => {
   it('PAY-31: confirma uma vez e recusa a segunda confirmacao', async () => {
     const { id } = await repository.create(draft());
 
-    const first = await repository.applyTransition(id, 'paid', { paymentIntentId: 'pi_t1', paymentMethod: 'pix' }, undefined, {
-      stockApplied: true,
-    });
-    const second = await repository.applyTransition(id, 'paid', {}, undefined, { stockApplied: true });
+    const first = await repository.applyTransition(id, 'paid', undefined, { stockApplied: true });
+    const second = await repository.applyTransition(id, 'paid', undefined, { stockApplied: true });
 
     expect(first).toBe(true);
     expect(second).toBe(false);
     const saved = await orderById(app, id);
-    expect(saved).toMatchObject({
-      status: 'paid',
-      paymentStatus: 'paid',
-      stockApplied: true,
-      stripePaymentIntentId: 'pi_t1',
-      stripePaymentMethod: 'pix',
-    });
+    expect(saved).toMatchObject({ status: 'paid', paymentStatus: 'paid', stockApplied: true });
     expect(saved.paidAt).not.toBeNull();
   });
 
   it('PAY-36: falha de pagamento em pedido pago e recusada', async () => {
     const { id } = await repository.create(draft());
-    await repository.applyTransition(id, 'paid', {});
+    await repository.applyTransition(id, 'paid');
 
-    expect(await repository.applyTransition(id, 'failed', {})).toBe(false);
+    expect(await repository.applyTransition(id, 'failed')).toBe(false);
     expect(await orderById(app, id)).toMatchObject({ status: 'paid', paymentStatus: 'paid' });
   });
 
   it('expiracao cancela o pedido nao pago e registra a data', async () => {
     const { id } = await repository.create(draft());
 
-    expect(await repository.applyTransition(id, 'expired', {})).toBe(true);
+    expect(await repository.applyTransition(id, 'expired')).toBe(true);
     const saved = await orderById(app, id);
     expect(saved).toMatchObject({ status: 'canceled', paymentStatus: 'unpaid' });
     expect(saved.canceledAt).not.toBeNull();
@@ -184,7 +162,7 @@ describe('StrapiOrderRepository.applyTransition', () => {
   it('evento sem transicao nao muda nada', async () => {
     const { id } = await repository.create(draft());
 
-    expect(await repository.applyTransition(id, 'pending', {})).toBe(false);
+    expect(await repository.applyTransition(id, 'pending')).toBe(false);
     expect(await orderById(app, id)).toMatchObject({ status: 'pending_payment', paymentStatus: 'unpaid' });
   });
 
@@ -193,7 +171,7 @@ describe('StrapiOrderRepository.applyTransition', () => {
 
     await expect(
       transactions.run(async (tx) => {
-        await repository.applyTransition(id, 'paid', {}, tx, { stockApplied: true });
+        await repository.applyTransition(id, 'paid', tx, { stockApplied: true });
         throw new Error('falha depois da transicao');
       }),
     ).rejects.toThrow('falha depois da transicao');
@@ -319,5 +297,14 @@ describe('StrapiOrderRepository: checkout e token público', () => {
     expect(snapshot).toMatchObject({ id: created.id, orderNumber: created.orderNumber, status: 'pending_payment' });
     expect(snapshot!.total.cents).toBe(18_600);
     expect(await repository.findByPublicToken('tokenInexistente123456')).toBeNull();
+  });
+});
+
+describe('ASA-38: schema do Pedido', () => {
+  it('nao tem atributos com prefixo stripe', () => {
+    const attributes = Object.keys(app.contentType('api::pedido.pedido').attributes);
+
+    expect(attributes).toEqual(expect.arrayContaining(['paymentCheckoutId', 'publicToken']));
+    expect(attributes.filter((name) => name.toLowerCase().startsWith('stripe'))).toEqual([]);
   });
 });

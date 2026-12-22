@@ -803,10 +803,6 @@ export interface ApiPedidoPedido extends Struct.CollectionTypeSchema {
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'pending_payment'>;
     stockApplied: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
-    stripeCheckoutSessionId: Schema.Attribute.String & Schema.Attribute.Unique;
-    stripeCustomerId: Schema.Attribute.String;
-    stripePaymentIntentId: Schema.Attribute.String;
-    stripePaymentMethod: Schema.Attribute.String;
     subtotal: Schema.Attribute.Decimal & Schema.Attribute.Required;
     total: Schema.Attribute.Decimal & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;

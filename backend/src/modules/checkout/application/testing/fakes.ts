@@ -21,7 +21,6 @@ import {
   type OrderRepository,
   type OrderSnapshot,
   type PaymentSnapshotReader,
-  type PaymentRefs,
   type PricedLine,
   type ProductCatalog,
   type ShippingQuote,
@@ -38,11 +37,8 @@ interface Snapshottable {
 export interface StoredOrder extends OrderSnapshot {
   draft: OrderDraft | null;
   publicToken: string;
-  sessionId: string | null;
-  paymentIntentId: string | null;
   needsReview: boolean;
   notes: string[];
-  refs: PaymentRefs;
 }
 
 function copyOrder(order: StoredOrder): StoredOrder {
@@ -51,7 +47,6 @@ function copyOrder(order: StoredOrder): StoredOrder {
     total: Money.fromCents(order.total.cents),
     items: order.items.map((item) => ({ ...item })),
     notes: [...order.notes],
-    refs: { ...order.refs },
   };
 }
 
@@ -73,11 +68,8 @@ export class InMemoryOrderRepository implements OrderRepository, Snapshottable {
       paymentCheckoutId: null,
       publicToken: `token-publico-${String(id).padStart(8, '0')}`,
       draft: null,
-      sessionId: `cs_test_${id}`,
-      paymentIntentId: null,
       needsReview: false,
       notes: [],
-      refs: {},
       ...order,
     };
     this.orders.push(stored);
@@ -96,7 +88,6 @@ export class InMemoryOrderRepository implements OrderRepository, Snapshottable {
       paymentMethod: draft.paymentMethod,
       total: draft.totals.total,
       couponId: draft.coupon?.couponId ?? null,
-      sessionId: null,
       items: draft.lines.map((line) => ({
         productId: line.productId,
         productVariantId: line.variantId,
@@ -105,12 +96,6 @@ export class InMemoryOrderRepository implements OrderRepository, Snapshottable {
       })),
     });
     return { id: order.id, orderNumber: order.orderNumber, publicToken: order.publicToken };
-  }
-
-  async attachSession(id: number, sessionId: string, paymentIntentId: string | null): Promise<void> {
-    const order = this.byId(id);
-    order.sessionId = sessionId;
-    order.paymentIntentId = paymentIntentId;
   }
 
   async attachCheckout(id: number, checkoutId: string): Promise<void> {
@@ -134,24 +119,9 @@ export class InMemoryOrderRepository implements OrderRepository, Snapshottable {
     return order ? copyOrder(order) : null;
   }
 
-  async findByPaymentRefs(refs: PaymentRefs): Promise<OrderSnapshot | null> {
-    const order = this.orders.find(
-      (candidate) =>
-        (refs.orderId !== undefined && candidate.id === refs.orderId) ||
-        (refs.sessionId !== undefined && candidate.sessionId === refs.sessionId),
-    );
-    return order ? copyOrder(order) : null;
-  }
-
-  async findBySessionId(sessionId: string): Promise<OrderSnapshot | null> {
-    const order = this.orders.find((candidate) => candidate.sessionId === sessionId);
-    return order ? copyOrder(order) : null;
-  }
-
   async applyTransition(
     id: number,
     event: PaymentEventType,
-    refs: PaymentRefs,
     _tx?: Tx,
     extra?: { stockApplied?: boolean },
   ): Promise<boolean> {
@@ -160,7 +130,6 @@ export class InMemoryOrderRepository implements OrderRepository, Snapshottable {
     if (!transition || !transition.from.includes(order.paymentStatus)) return false;
     Object.assign(order, transition.to);
     if (extra?.stockApplied !== undefined) order.stockApplied = extra.stockApplied;
-    order.refs = { ...order.refs, ...refs };
     return true;
   }
 

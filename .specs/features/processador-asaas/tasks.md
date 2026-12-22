@@ -436,13 +436,14 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Teste de integração: os atributos do content type Pedido não têm nenhum nome com prefixo `stripe`
-- [ ] `applyTransition` continua condicional e idempotente (testes do repositório verdes)
-- [ ] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration && npm --prefix frontend run lint && npm --prefix frontend run typecheck && npm --prefix frontend run test`
-- [ ] Test count: ≥ 1 teste novo; testes removidos só os dos métodos removidos
+- [x] Teste de integração: os atributos do content type Pedido não têm nenhum nome com prefixo `stripe`
+- [x] `applyTransition` continua condicional e idempotente (testes do repositório verdes)
+- [x] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration && npm --prefix frontend run lint && npm --prefix frontend run typecheck && npm --prefix frontend run test`
+- [x] Test count: ≥ 1 teste novo; testes removidos só os dos métodos removidos
 
 **Tests**: integration
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `refactor(pedido): remove campos do stripe do pedido`
 
