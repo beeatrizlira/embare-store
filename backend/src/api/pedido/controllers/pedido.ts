@@ -93,7 +93,7 @@ export default factories.createCoreController(
 
       async checkoutStatus(ctx) {
         try {
-          ctx.body = { data: await checkout.getCheckoutStatus.execute(ctx.params.sessionId) };
+          ctx.body = { data: await checkout.getCheckoutStatus.execute(ctx.params.token) };
         } catch (error) {
           if (error instanceof CheckoutNotFoundError) return ctx.notFound(error.publicMessage);
           throw error;

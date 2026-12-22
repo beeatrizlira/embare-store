@@ -12,11 +12,13 @@ beforeEach(() => {
   useCase = new GetCheckoutStatus({ orders });
 });
 
+const TOKEN = 'Ab3_-xYz0123456789_-AB';
+
 describe('GetCheckoutStatus', () => {
-  it('PAY-25: devolve so numero, status, status do pagamento, forma de pagamento e total', async () => {
+  it('ASA-23: devolve so numero, status, status do pagamento, forma de pagamento e total', async () => {
     orders.seed({
       orderNumber: 'PED-20261216-ABC123',
-      sessionId: 'cs_test_a1B2c3',
+      publicToken: TOKEN,
       status: 'paid',
       paymentStatus: 'paid',
       paymentMethod: 'pix',
@@ -24,7 +26,7 @@ describe('GetCheckoutStatus', () => {
       items: [{ productId: 10, productVariantId: null, quantity: 1, productName: 'Anel' }],
     });
 
-    const status = await useCase.execute('cs_test_a1B2c3');
+    const status = await useCase.execute(TOKEN);
 
     expect(status).toStrictEqual({
       orderNumber: 'PED-20261216-ABC123',
@@ -35,22 +37,24 @@ describe('GetCheckoutStatus', () => {
     });
   });
 
-  it('aceita sessao de producao', async () => {
-    orders.seed({ sessionId: 'cs_live_Z9', items: [] });
+  it.each([
+    '',
+    TOKEN.slice(1),
+    `${TOKEN}a`,
+    'Ab3_-xYz0123456789_+AB',
+    'Ab3_-xYz0123456789_/AB',
+    'Ab3_-xYz0123456789_=AB',
+    undefined,
+    42,
+  ])('ASA-22: token %s fora do formato e nao encontrado', async (token) => {
+    orders.seed({ publicToken: String(token), items: [] });
 
-    await expect(useCase.execute('cs_live_Z9')).resolves.toMatchObject({ status: 'pending_payment' });
+    await expect(useCase.execute(token)).rejects.toThrow(new CheckoutNotFoundError());
   });
 
-  it.each(['', 'abc', 'cs_prod_123', 'cs_test_', 'cs_test_abc/../x', `cs_test_${'a'.repeat(201)}`, undefined, 42])(
-    'PAY-23: id de sessao %s fora do formato e nao encontrado',
-    async (sessionId) => {
-      orders.seed({ sessionId: String(sessionId), items: [] });
+  it('ASA-22: token no formato certo sem pedido e nao encontrado', async () => {
+    orders.seed({ publicToken: TOKEN, items: [] });
 
-      await expect(useCase.execute(sessionId)).rejects.toThrow(new CheckoutNotFoundError());
-    },
-  );
-
-  it('PAY-23: sessao no formato certo sem pedido e nao encontrada', async () => {
-    await expect(useCase.execute('cs_test_inexistente')).rejects.toThrow(CheckoutNotFoundError);
+    await expect(useCase.execute('Zz9_-xYz0123456789_-AB')).rejects.toThrow(new CheckoutNotFoundError());
   });
 });

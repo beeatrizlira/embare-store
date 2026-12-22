@@ -11,7 +11,7 @@ export default {
     },
     {
       method: 'GET',
-      path: '/checkout/status/:sessionId',
+      path: '/checkout/status/:token',
       handler: 'pedido.checkoutStatus',
       config: {
         auth: false,

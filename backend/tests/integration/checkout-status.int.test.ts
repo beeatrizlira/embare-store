@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Core } from '@strapi/strapi';
 import { startStrapi, stopStrapi } from './setup/strapi';
 import { DEFAULT_QUOTE } from './support/melhor-envio-stub';
-import { RECIPIENT, createProduct } from './support/fixtures';
+import { RECIPIENT, createProduct, orderById } from './support/fixtures';
 import { get, post } from './support/http';
 
 let app: Core.Strapi;
@@ -15,7 +15,7 @@ afterAll(async () => {
   await stopStrapi(app);
 });
 
-describe('PAY-25: consulta de status existente', () => {
+describe('ASA-21 e ASA-23: consulta de status pelo token publico', () => {
   it('responde 200 somente com numero do pedido, status, forma de pagamento e total', async () => {
     const product = await createProduct(app, { price: 100, stock: 2 });
     const checkout = await post('/checkout/session', {
@@ -26,12 +26,9 @@ describe('PAY-25: consulta de status existente', () => {
       paymentMethod: 'pix',
     });
     expect(checkout.status).toBe(200);
-    const sessionId = 'cs_test_statusexistente';
-    await app.db
-      .query('api::pedido.pedido')
-      .update({ where: { id: checkout.body.data.orderId }, data: { stripeCheckoutSessionId: sessionId } });
+    const { publicToken } = await orderById(app, checkout.body.data.orderId);
 
-    const response = await get(`/checkout/status/${sessionId}`);
+    const response = await get(`/checkout/status/${publicToken}`);
 
     expect(response.status).toBe(200);
     expect(response.body.data).toEqual({
@@ -44,16 +41,14 @@ describe('PAY-25: consulta de status existente', () => {
   });
 });
 
-describe('PAY-23: sessao invalida ou desconhecida', () => {
-  it('responde 404 para formato invalido', async () => {
-    const response = await get('/checkout/status/pedido-123');
-
-    expect(response.status).toBe(404);
-    expect(response.body.error.message).toBe('Não encontramos este pedido.');
-  });
-
-  it('responde 404 para sessao que nao corresponde a pedido', async () => {
-    const response = await get('/checkout/status/cs_test_naoexiste123');
+describe('ASA-22: token invalido ou desconhecido', () => {
+  it.each([
+    ['fora do formato', 'pedido-123'],
+    ['inventado no formato certo', 'Zz9_-xYz0123456789_-AB'],
+    ['id de sessao do Stripe', 'cs_test_a1B2c3d4e5f6g7'],
+    ['id longo de sessao do Stripe', 'cs_test_a1B2c3d4e5f6g7h8i9j0k1l2m3n4o5p6'],
+  ])('responde 404 para token %s', async (_case, token) => {
+    const response = await get(`/checkout/status/${token}`);
 
     expect(response.status).toBe(404);
     expect(response.body.error.message).toBe('Não encontramos este pedido.');

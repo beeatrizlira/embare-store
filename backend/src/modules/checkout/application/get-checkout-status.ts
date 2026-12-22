@@ -3,7 +3,7 @@ import type { PaymentMethod } from '../domain/payment-method';
 import type { OrderStatus, PaymentStatus } from '../domain/payment-transitions';
 import type { OrderRepository } from './ports';
 
-const SESSION_ID_PATTERN = /^cs_(test|live)_[A-Za-z0-9]{1,200}$/;
+const PUBLIC_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 
 export interface PublicCheckoutStatus {
   orderNumber: string;
@@ -16,12 +16,12 @@ export interface PublicCheckoutStatus {
 export class GetCheckoutStatus {
   constructor(private readonly deps: { orders: OrderRepository }) {}
 
-  async execute(sessionId: unknown): Promise<PublicCheckoutStatus> {
-    if (typeof sessionId !== 'string' || !SESSION_ID_PATTERN.test(sessionId)) {
+  async execute(token: unknown): Promise<PublicCheckoutStatus> {
+    if (typeof token !== 'string' || !PUBLIC_TOKEN_PATTERN.test(token)) {
       throw new CheckoutNotFoundError();
     }
 
-    const order = await this.deps.orders.findBySessionId(sessionId);
+    const order = await this.deps.orders.findByPublicToken(token);
     if (!order) throw new CheckoutNotFoundError();
 
     return {

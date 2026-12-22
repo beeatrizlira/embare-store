@@ -234,10 +234,10 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 | ASA-18 | P1: Webhook seguro | Execute | Implementing |
 | ASA-19 | P1: Página de sucesso | Execute | Implementing |
 | ASA-20 | P1: Página de sucesso | Execute | Implementing |
-| ASA-21 | P1: Página de sucesso | Tasks | In Tasks |
-| ASA-22 | P1: Página de sucesso | Tasks | In Tasks |
-| ASA-23 | P1: Página de sucesso | Tasks | In Tasks |
-| ASA-24 | P1: Página de sucesso | Tasks | In Tasks |
+| ASA-21 | P1: Página de sucesso | Execute | Implementing |
+| ASA-22 | P1: Página de sucesso | Execute | Implementing |
+| ASA-23 | P1: Página de sucesso | Execute | Implementing |
+| ASA-24 | P1: Página de sucesso | Execute | Implementing |
 | ASA-25 | P1: Garantias do pagamento | Execute | Implementing |
 | ASA-26 | P1: Garantias do pagamento | Execute | Implementing |
 | ASA-27 | P1: Garantias do pagamento | Execute | Implementing |
@@ -256,7 +256,7 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 | ASA-40 | P2: Remover o Stripe | Execute | Implementing |
 | ASA-41 | Edge cases | Execute | Implementing |
 | ASA-42 | Edge cases | Execute | Implementing |
-| ASA-43 | Edge cases | Tasks | In Tasks |
+| ASA-43 | Edge cases | Execute | Implementing |
 
 **Coverage:** 43 total, 43 mapped to tasks (T1–T15), 0 unmapped
 

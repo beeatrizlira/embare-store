@@ -378,15 +378,16 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Unitário: formato inválido e token inexistente → `CheckoutNotFoundError`
-- [ ] Integração: token do pedido criado → 200 só com `orderNumber`, `status`, `paymentStatus`, `paymentMethod` e `total` (ASA-23)
-- [ ] Integração: token inventado → 404; um id `cs_test_…` do Stripe → 404
-- [ ] Integração: 61ª consulta no mesmo minuto → 429 (ASA-24, ASA-43)
-- [ ] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration`
-- [ ] Test count: ≥ 2 unitários e ≥ 3 de integração passam; nenhum removido sem substituto
+- [x] Unitário: formato inválido e token inexistente → `CheckoutNotFoundError`
+- [x] Integração: token do pedido criado → 200 só com `orderNumber`, `status`, `paymentStatus`, `paymentMethod` e `total` (ASA-23)
+- [x] Integração: token inventado → 404; um id `cs_test_…` do Stripe → 404
+- [x] Integração: 61ª consulta no mesmo minuto → 429 (ASA-24, ASA-43)
+- [x] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration`
+- [x] Test count: ≥ 2 unitários e ≥ 3 de integração passam; nenhum removido sem substituto
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): consulta status do pedido pelo token público`
 
