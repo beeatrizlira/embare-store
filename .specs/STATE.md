@@ -61,11 +61,11 @@
 ## Handoff
 
 - **Feature**: `.specs/features/processador-asaas`
-- **Phase / Task**: Execute concluído; Verifier PASS na rodada 3 (`validation.md`), 43/43 ACs
-- **Completed**: T1–T15 + correções do Verifier (703244e, 543c74f, 59b4830)
+- **Phase / Task**: Execute concluído; Verifier PASS (rodada 3) e UAT no sandbox aprovada (Pix pago, cartão 6x, Pix expirado)
+- **Completed**: T1–T15, correções do Verifier e duas correções da UAT (1a03e76, e6a5554): parcelas achadas pelo CPF do pedido
 - **In-progress** (file:line): none
-- **Next step**: UAT manual no sandbox do Asaas (túnel https, webhook no painel, Pix, cartão 6x, Pix expirado); depois decidir merge/push do branch
-- **Blockers**: UAT depende da usuária (página do Asaas tem reCAPTCHA); `backend/.env` local ainda tem variáveis `STRIPE_*` e precisa de `ASAAS_ENVIRONMENT`, `ASAAS_WEBHOOK_TOKEN` e `STORE_PUBLIC_URL`
-- **Pendências fora da feature**: `GET /api/me/pedidos/:id` devolve a linha crua (expõe `publicToken` à dona do pedido); pedidos de teste do Stripe no banco de dev; `includeUnparsed` em `backend/config/middlewares.ts` não é mais necessário; log do webhook sem asserção de conteúdo
+- **Next step**: decidir merge/push do branch; depois seguir o CHECKLIST-LANCAMENTO.md (desatualizado: ainda cita o Stripe)
+- **Blockers**: nenhum no código; contas de produção (Asaas, Melhor Envio) dependem da titular
+- **Pendências fora da feature**: `GET /api/me/pedidos/:id` devolve a linha crua (expõe `publicToken` à dona do pedido); `includeUnparsed` em `backend/config/middlewares.ts` não é mais necessário; log do webhook sem asserção de conteúdo; carrinho só é limpo na página de sucesso; pedido 6 do banco de dev ficou `paid` indevidamente (mantido a pedido da usuária)
 - **Uncommitted files**: `CHECKLIST-LANCAMENTO.md`, `backend/docker-compose.yml`, `.claude/launch.json`, `backend/.strapi-updater.json`
 - **Branch**: feat/processador-asaas (local, não enviado)

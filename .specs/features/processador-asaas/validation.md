@@ -293,4 +293,10 @@ Aplicado no `spec.md`: as 43 linhas foram de `| Execute | Implementing |` para `
 
 **Sensor**: 6/6 mutantes mortos (contar cobrança de outro checkout, não buscar clientes, não paginar, não deduplicar, consultar cliente apagado, não passar o CPF). Árvore restaurada e conferida pelo `git status`.
 
-**Limite conhecido**: se a cliente trocar o CPF na página do Asaas, o pedido fica pendente e a conciliação é manual.
+**Limite descartado**: a página do Asaas trava e-mail, nome, CPF e celular enviados em `customerData`, então a cliente não troca o CPF.
+
+### Terceira rodada da UAT: Pix expirado com o código novo (22/12/2026)
+
+**Verdict**: PASS. O pedido 7 (Pix, R$ 97,86, mesmo CPF dos pedidos 4, 5 e 6) não foi pago; às 18:38 o aviso de expiração chegou, o backend respondeu 200 e o pedido ficou `canceled`/`unpaid`, sem revisão e sem baixa de estoque (brinco continuou em 2). A conferência no sandbox real deu 97,86 para o pedido 4, 162,77 para o 5 e 0 para o 6.
+
+**UAT completa**: Pix pago, cartão em 6x e Pix expirado aprovados. O pedido 6 ficou `paid` no banco de dev por causa do defeito já corrigido; a usuária pediu para deixá-lo como está.
