@@ -226,8 +226,8 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 | ASA-10 | P1: Cartão em até 6x | Tasks | In Tasks |
 | ASA-11 | P1: Webhook seguro | Tasks | In Tasks |
 | ASA-12 | P1: Webhook seguro | Tasks | In Tasks |
-| ASA-13 | P1: Webhook seguro | Tasks | In Tasks |
-| ASA-14 | P1: Webhook seguro | Tasks | In Tasks |
+| ASA-13 | P1: Webhook seguro | Execute | Implementing |
+| ASA-14 | P1: Webhook seguro | Execute | Implementing |
 | ASA-15 | P1: Webhook seguro | Tasks | In Tasks |
 | ASA-16 | P1: Webhook seguro | Tasks | In Tasks |
 | ASA-17 | P1: Webhook seguro | Tasks | In Tasks |
@@ -240,10 +240,10 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 | ASA-24 | P1: Página de sucesso | Tasks | In Tasks |
 | ASA-25 | P1: Garantias do pagamento | Tasks | In Tasks |
 | ASA-26 | P1: Garantias do pagamento | Tasks | In Tasks |
-| ASA-27 | P1: Garantias do pagamento | Tasks | In Tasks |
-| ASA-28 | P1: Garantias do pagamento | Tasks | In Tasks |
-| ASA-29 | P1: Garantias do pagamento | Tasks | In Tasks |
-| ASA-30 | P1: Garantias do pagamento | Tasks | In Tasks |
+| ASA-27 | P1: Garantias do pagamento | Execute | Implementing |
+| ASA-28 | P1: Garantias do pagamento | Execute | Implementing |
+| ASA-29 | P1: Garantias do pagamento | Execute | Implementing |
+| ASA-30 | P1: Garantias do pagamento | Execute | Implementing |
 | ASA-31 | P1: Garantias do pagamento | Tasks | In Tasks |
 | ASA-32 | P2: Falhas do Asaas | Tasks | In Tasks |
 | ASA-33 | P2: Falhas do Asaas | Tasks | In Tasks |

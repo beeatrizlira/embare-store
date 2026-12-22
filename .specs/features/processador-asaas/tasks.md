@@ -97,15 +97,16 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Estorno ≥ cobrado (> 0) → `refunded`; 0 < estorno < cobrado → `partially_refunded`
-- [ ] Cobrado > 0 sem estorno → `paid` para qualquer sinal, inclusive `closed` (ASA-29, ASA-30)
-- [ ] Nada cobrado: `closed` → `expired`; `paid` e `refund` → `ignored` (ASA-14)
-- [ ] O domínio não importa Strapi, `fetch`, `process.env` nem relógio
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 8 testes novos passam, os existentes inalterados
+- [x] Estorno ≥ cobrado (> 0) → `refunded`; 0 < estorno < cobrado → `partially_refunded`
+- [x] Cobrado > 0 sem estorno → `paid` para qualquer sinal, inclusive `closed` (ASA-29, ASA-30)
+- [x] Nada cobrado: `closed` → `expired`; `paid` e `refund` → `ignored` (ASA-14)
+- [x] O domínio não importa Strapi, `fetch`, `process.env` nem relógio
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 8 testes novos passam, os existentes inalterados
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): adiciona reconciliação de pagamento no domínio`
 
