@@ -61,10 +61,11 @@
 ## Handoff
 
 - **Feature**: `.specs/features/processador-asaas`
-- **Phase / Task**: Tasks escrito (`tasks.md`), aguardando aprovação; spec e design aprovados em 22/12/2026
-- **Completed**: `pagamento-pix-parcelado` mergeado na main (UAT no Stripe: Pix e cartão à vista ok; parcelamento indisponível para conta BR, motivo da troca)
+- **Phase / Task**: Execute concluído; Verifier PASS na rodada 3 (`validation.md`), 43/43 ACs
+- **Completed**: T1–T15 + correções do Verifier (703244e, 543c74f, 59b4830)
 - **In-progress** (file:line): none
-- **Next step**: aprovação das tasks; então Execute em branch `feat/processador-asaas`
-- **Blockers**: none; sandbox do Asaas configurado (chave em `backend/.env`, chave Pix aleatória ativa)
-- **Uncommitted files**: `CHECKLIST-LANCAMENTO.md`, `backend/docker-compose.yml`, `.claude/launch.json`, `.specs/features/processador-asaas/{spec,design,tasks}.md`
-- **Branch**: main
+- **Next step**: UAT manual no sandbox do Asaas (túnel https, webhook no painel, Pix, cartão 6x, Pix expirado); depois decidir merge/push do branch
+- **Blockers**: UAT depende da usuária (página do Asaas tem reCAPTCHA); `backend/.env` local ainda tem variáveis `STRIPE_*` e precisa de `ASAAS_ENVIRONMENT`, `ASAAS_WEBHOOK_TOKEN` e `STORE_PUBLIC_URL`
+- **Pendências fora da feature**: `GET /api/me/pedidos/:id` devolve a linha crua (expõe `publicToken` à dona do pedido); pedidos de teste do Stripe no banco de dev; `includeUnparsed` em `backend/config/middlewares.ts` não é mais necessário; log do webhook sem asserção de conteúdo
+- **Uncommitted files**: `CHECKLIST-LANCAMENTO.md`, `backend/docker-compose.yml`, `.claude/launch.json`, `backend/.strapi-updater.json`
+- **Branch**: feat/processador-asaas (local, não enviado)

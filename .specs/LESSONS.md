@@ -26,6 +26,42 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: PAY-26 (accessibility)
 - last seen: 2026-12-16T21:24:01Z
 
+### L-003 - Assert the content of what is logged (status and error code present, personal data absent), not only that the logger was called
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `observability` · harmful: 0
+- features: processador-asaas
+- evidence: M11/I4 backend/src/modules/checkout/application/create-checkout.ts:162 (observability)
+- last seen: 2026-12-22T19:34:40Z
+
+### L-004 - Assert the content of what is logged (status and error code present, personal data absent), not only that the logger was called
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `observability` · harmful: 0
+- features: processador-asaas
+- evidence: ASA-34 (observability)
+- last seen: 2026-12-22T19:34:40Z
+
+### L-005 - When the design changes a response field list that the spec states as exhaustive, update the spec AC in the same change
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `api-contract` · harmful: 0
+- features: processador-asaas
+- evidence: ASA-23 (api-contract)
+- last seen: 2026-12-22T19:34:40Z
+
+### L-006 - Specify a removed route as responding like any nonexistent route instead of fixing a status code, because Strapi answers unmatched POSTs with 405
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `routes` · harmful: 0
+- features: processador-asaas
+- evidence: ASA-37 / T9 Done-when (routes)
+- last seen: 2026-12-22T19:34:40Z
+
+### L-007 - When the spec enumerates data that must stay out of a log, assert the absence of every listed item, not only some of them
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `observability` · harmful: 0
+- features: processador-asaas
+- evidence: M15 backend/src/modules/checkout/application/create-checkout.ts:162 (observability)
+- last seen: 2026-12-22T19:42:51Z
+
+### L-008 - When the spec enumerates data that must stay out of a log, assert the absence of every listed item, not only some of them
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `observability` · harmful: 0
+- features: processador-asaas
+- evidence: ASA-34 (telefone) backend/src/modules/checkout/application/create-checkout.test.ts:270-280 (observability)
+- last seen: 2026-12-22T19:42:51Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

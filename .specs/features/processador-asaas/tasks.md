@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/processador-asaas/design.md`
-**Status**: Draft
+**Status**: Done
 **Branch**: `feat/processador-asaas` (local; push só com autorização)
 
 ---

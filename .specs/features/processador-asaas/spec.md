@@ -214,49 +214,49 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ASA-01 | P1: Pagar com Pix | Execute | Implementing |
-| ASA-02 | P1: Pagar com Pix | Execute | Implementing |
-| ASA-03 | P1: Pagar com Pix | Execute | Implementing |
-| ASA-04 | P1: Pagar com Pix | Execute | Implementing |
-| ASA-05 | P1: Pagar com Pix | Execute | Implementing |
-| ASA-06 | P1: Pagar com Pix | Execute | Implementing |
-| ASA-07 | P1: Cartão em até 6x | Execute | Implementing |
-| ASA-08 | P1: Cartão em até 6x | Execute | Implementing |
-| ASA-09 | P1: Cartão em até 6x | Execute | Implementing |
-| ASA-10 | P1: Cartão em até 6x | Execute | Implementing |
-| ASA-11 | P1: Webhook seguro | Execute | Implementing |
-| ASA-12 | P1: Webhook seguro | Execute | Implementing |
-| ASA-13 | P1: Webhook seguro | Execute | Implementing |
-| ASA-14 | P1: Webhook seguro | Execute | Implementing |
-| ASA-15 | P1: Webhook seguro | Execute | Implementing |
-| ASA-16 | P1: Webhook seguro | Execute | Implementing |
-| ASA-17 | P1: Webhook seguro | Execute | Implementing |
-| ASA-18 | P1: Webhook seguro | Execute | Implementing |
-| ASA-19 | P1: Página de sucesso | Execute | Implementing |
-| ASA-20 | P1: Página de sucesso | Execute | Implementing |
-| ASA-21 | P1: Página de sucesso | Execute | Implementing |
-| ASA-22 | P1: Página de sucesso | Execute | Implementing |
-| ASA-23 | P1: Página de sucesso | Execute | Implementing |
-| ASA-24 | P1: Página de sucesso | Execute | Implementing |
-| ASA-25 | P1: Garantias do pagamento | Execute | Implementing |
-| ASA-26 | P1: Garantias do pagamento | Execute | Implementing |
-| ASA-27 | P1: Garantias do pagamento | Execute | Implementing |
-| ASA-28 | P1: Garantias do pagamento | Execute | Implementing |
-| ASA-29 | P1: Garantias do pagamento | Execute | Implementing |
-| ASA-30 | P1: Garantias do pagamento | Execute | Implementing |
-| ASA-31 | P1: Garantias do pagamento | Execute | Implementing |
-| ASA-32 | P2: Falhas do Asaas | Execute | Implementing |
-| ASA-33 | P2: Falhas do Asaas | Execute | Implementing |
-| ASA-34 | P2: Falhas do Asaas | Execute | Implementing |
-| ASA-35 | P2: Remover o Stripe | Execute | Implementing |
-| ASA-36 | P2: Remover o Stripe | Execute | Implementing |
-| ASA-37 | P2: Remover o Stripe | Execute | Implementing |
-| ASA-38 | P2: Remover o Stripe | Execute | Implementing |
-| ASA-39 | P2: Remover o Stripe | Execute | Implementing |
-| ASA-40 | P2: Remover o Stripe | Execute | Implementing |
-| ASA-41 | Edge cases | Execute | Implementing |
-| ASA-42 | Edge cases | Execute | Implementing |
-| ASA-43 | Edge cases | Execute | Implementing |
+| ASA-01 | P1: Pagar com Pix | Execute | Verified |
+| ASA-02 | P1: Pagar com Pix | Execute | Verified |
+| ASA-03 | P1: Pagar com Pix | Execute | Verified |
+| ASA-04 | P1: Pagar com Pix | Execute | Verified |
+| ASA-05 | P1: Pagar com Pix | Execute | Verified |
+| ASA-06 | P1: Pagar com Pix | Execute | Verified |
+| ASA-07 | P1: Cartão em até 6x | Execute | Verified |
+| ASA-08 | P1: Cartão em até 6x | Execute | Verified |
+| ASA-09 | P1: Cartão em até 6x | Execute | Verified |
+| ASA-10 | P1: Cartão em até 6x | Execute | Verified |
+| ASA-11 | P1: Webhook seguro | Execute | Verified |
+| ASA-12 | P1: Webhook seguro | Execute | Verified |
+| ASA-13 | P1: Webhook seguro | Execute | Verified |
+| ASA-14 | P1: Webhook seguro | Execute | Verified |
+| ASA-15 | P1: Webhook seguro | Execute | Verified |
+| ASA-16 | P1: Webhook seguro | Execute | Verified |
+| ASA-17 | P1: Webhook seguro | Execute | Verified |
+| ASA-18 | P1: Webhook seguro | Execute | Verified |
+| ASA-19 | P1: Página de sucesso | Execute | Verified |
+| ASA-20 | P1: Página de sucesso | Execute | Verified |
+| ASA-21 | P1: Página de sucesso | Execute | Verified |
+| ASA-22 | P1: Página de sucesso | Execute | Verified |
+| ASA-23 | P1: Página de sucesso | Execute | Verified |
+| ASA-24 | P1: Página de sucesso | Execute | Verified |
+| ASA-25 | P1: Garantias do pagamento | Execute | Verified |
+| ASA-26 | P1: Garantias do pagamento | Execute | Verified |
+| ASA-27 | P1: Garantias do pagamento | Execute | Verified |
+| ASA-28 | P1: Garantias do pagamento | Execute | Verified |
+| ASA-29 | P1: Garantias do pagamento | Execute | Verified |
+| ASA-30 | P1: Garantias do pagamento | Execute | Verified |
+| ASA-31 | P1: Garantias do pagamento | Execute | Verified |
+| ASA-32 | P2: Falhas do Asaas | Execute | Verified |
+| ASA-33 | P2: Falhas do Asaas | Execute | Verified |
+| ASA-34 | P2: Falhas do Asaas | Execute | Verified |
+| ASA-35 | P2: Remover o Stripe | Execute | Verified |
+| ASA-36 | P2: Remover o Stripe | Execute | Verified |
+| ASA-37 | P2: Remover o Stripe | Execute | Verified |
+| ASA-38 | P2: Remover o Stripe | Execute | Verified |
+| ASA-39 | P2: Remover o Stripe | Execute | Verified |
+| ASA-40 | P2: Remover o Stripe | Execute | Verified |
+| ASA-41 | Edge cases | Execute | Verified |
+| ASA-42 | Edge cases | Execute | Verified |
+| ASA-43 | Edge cases | Execute | Verified |
 
 **Coverage:** 43 total, 43 mapped to tasks (T1–T15), 0 unmapped
 

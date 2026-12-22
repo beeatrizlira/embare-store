@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 3,
+  "next_id": 9,
   "lessons": [
     {
       "id": "L-001",
@@ -40,6 +40,114 @@
       ],
       "created": "2026-12-16T21:24:01Z",
       "last_seen": "2026-12-16T21:24:01Z"
+    },
+    {
+      "id": "L-003",
+      "key": "surviving_mutant::assert the content of what is logged status and error code present personal data absent not only that the logger was called",
+      "text": "Assert the content of what is logged (status and error code present, personal data absent), not only that the logger was called",
+      "signal": "surviving_mutant",
+      "scope": "observability",
+      "status": "candidate",
+      "features": [
+        "processador-asaas"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M11/I4 backend/src/modules/checkout/application/create-checkout.ts:162 (observability)"
+      ],
+      "created": "2026-12-22T19:34:40Z",
+      "last_seen": "2026-12-22T19:34:40Z"
+    },
+    {
+      "id": "L-004",
+      "key": "ac_gap::assert the content of what is logged status and error code present personal data absent not only that the logger was called",
+      "text": "Assert the content of what is logged (status and error code present, personal data absent), not only that the logger was called",
+      "signal": "ac_gap",
+      "scope": "observability",
+      "status": "candidate",
+      "features": [
+        "processador-asaas"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ASA-34 (observability)"
+      ],
+      "created": "2026-12-22T19:34:40Z",
+      "last_seen": "2026-12-22T19:34:40Z"
+    },
+    {
+      "id": "L-005",
+      "key": "spec_precision_gap::when the design changes a response field list that the spec states as exhaustive update the spec ac in the same change",
+      "text": "When the design changes a response field list that the spec states as exhaustive, update the spec AC in the same change",
+      "signal": "spec_precision_gap",
+      "scope": "api-contract",
+      "status": "candidate",
+      "features": [
+        "processador-asaas"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ASA-23 (api-contract)"
+      ],
+      "created": "2026-12-22T19:34:40Z",
+      "last_seen": "2026-12-22T19:34:40Z"
+    },
+    {
+      "id": "L-006",
+      "key": "spec_precision_gap::specify a removed route as responding like any nonexistent route instead of fixing a status code because strapi answers unmatched posts with 405",
+      "text": "Specify a removed route as responding like any nonexistent route instead of fixing a status code, because Strapi answers unmatched POSTs with 405",
+      "signal": "spec_precision_gap",
+      "scope": "routes",
+      "status": "candidate",
+      "features": [
+        "processador-asaas"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ASA-37 / T9 Done-when (routes)"
+      ],
+      "created": "2026-12-22T19:34:40Z",
+      "last_seen": "2026-12-22T19:34:40Z"
+    },
+    {
+      "id": "L-007",
+      "key": "surviving_mutant::when the spec enumerates data that must stay out of a log assert the absence of every listed item not only some of them",
+      "text": "When the spec enumerates data that must stay out of a log, assert the absence of every listed item, not only some of them",
+      "signal": "surviving_mutant",
+      "scope": "observability",
+      "status": "candidate",
+      "features": [
+        "processador-asaas"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M15 backend/src/modules/checkout/application/create-checkout.ts:162 (observability)"
+      ],
+      "created": "2026-12-22T19:42:51Z",
+      "last_seen": "2026-12-22T19:42:51Z"
+    },
+    {
+      "id": "L-008",
+      "key": "ac_gap::when the spec enumerates data that must stay out of a log assert the absence of every listed item not only some of them",
+      "text": "When the spec enumerates data that must stay out of a log, assert the absence of every listed item, not only some of them",
+      "signal": "ac_gap",
+      "scope": "observability",
+      "status": "candidate",
+      "features": [
+        "processador-asaas"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "ASA-34 (telefone) backend/src/modules/checkout/application/create-checkout.test.ts:270-280 (observability)"
+      ],
+      "created": "2026-12-22T19:42:51Z",
+      "last_seen": "2026-12-22T19:42:51Z"
     }
   ]
 }
