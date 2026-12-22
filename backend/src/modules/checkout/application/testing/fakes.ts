@@ -1,5 +1,6 @@
 import type { CartItem } from '../../../../utils/cart';
 import { Money } from '../../domain/money';
+import type { PaymentSnapshot } from '../../domain/payment-reconciliation';
 import type { PaymentEventType } from '../../domain/payment-transitions';
 import { transitionFor } from '../../domain/payment-transitions';
 import {
@@ -19,6 +20,7 @@ import {
   type OrderItemSnapshot,
   type OrderRepository,
   type OrderSnapshot,
+  type PaymentSnapshotReader,
   type PaymentRefs,
   type PricedLine,
   type ProductCatalog,
@@ -326,9 +328,25 @@ export class FakeShippingQuoter implements ShippingQuoter {
   }
 }
 
-export class FakePaymentGateway implements CheckoutOpener {
+export class FakePaymentGateway implements CheckoutOpener, PaymentSnapshotReader {
   requests: CheckoutRequest[] = [];
   failure: Error | null = null;
+  snapshots = new Map<string, PaymentSnapshot>();
+  snapshotQueries: string[] = [];
+  snapshotFailure: Error | null = null;
+
+  setSnapshot(checkoutId: string, capturedCents: number, refundedCents = 0) {
+    this.snapshots.set(checkoutId, {
+      captured: Money.fromCents(capturedCents),
+      refunded: Money.fromCents(refundedCents),
+    });
+  }
+
+  async fetchPaymentSnapshot(checkoutId: string): Promise<PaymentSnapshot> {
+    this.snapshotQueries.push(checkoutId);
+    if (this.snapshotFailure) throw this.snapshotFailure;
+    return this.snapshots.get(checkoutId) ?? { captured: Money.zero(), refunded: Money.zero() };
+  }
 
   async createCheckout(input: CheckoutRequest): Promise<CreatedCheckout> {
     this.requests.push(input);

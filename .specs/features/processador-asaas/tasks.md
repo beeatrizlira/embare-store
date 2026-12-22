@@ -312,19 +312,20 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] `ignored` não consulta o gateway nem o repositório; pedido inexistente → sem mudança (ASA-16)
-- [ ] Erro do `fetchPaymentSnapshot` sobe sem alterar o pedido (ASA-17)
-- [ ] `paid` com cobrado igual ao total baixa estoque e cupom uma vez e agenda etiqueta; repetido não aplica de novo (ASA-15, ASA-25, ASA-31)
-- [ ] `paid` com cobrado diferente do total → pago, `needsReview` com a nota do ASA-18, sem etiqueta
-- [ ] Falta de estoque → pago, `stockApplied: false`, revisão (ASA-26)
-- [ ] Estorno total devolve estoque e libera cupom; parcial só muda para `partially_refunded` (ASA-27, ASA-28)
-- [ ] `closed` sem cobrança → `canceled`; `closed` com pedido pago → continua pago (ASA-05, ASA-06, ASA-29)
-- [ ] Pedido achado só por `orderId` usa o `paymentCheckoutId` gravado para consultar (ASA-41)
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 12 testes novos passam, os existentes inalterados
+- [x] `ignored` não consulta o gateway nem o repositório; pedido inexistente → sem mudança (ASA-16)
+- [x] Erro do `fetchPaymentSnapshot` sobe sem alterar o pedido (ASA-17)
+- [x] `paid` com cobrado igual ao total baixa estoque e cupom uma vez e agenda etiqueta; repetido não aplica de novo (ASA-15, ASA-25, ASA-31)
+- [x] `paid` com cobrado diferente do total → pago, `needsReview` com a nota do ASA-18, sem etiqueta
+- [x] Falta de estoque → pago, `stockApplied: false`, revisão (ASA-26)
+- [x] Estorno total devolve estoque e libera cupom; parcial só muda para `partially_refunded` (ASA-27, ASA-28)
+- [x] `closed` sem cobrança → `canceled`; `closed` com pedido pago → continua pago (ASA-05, ASA-06, ASA-29)
+- [x] Pedido achado só por `orderId` usa o `paymentCheckoutId` gravado para consultar (ASA-41)
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 12 testes novos passam, os existentes inalterados
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): aplica avisos de pagamento reconsultando o asaas`
 

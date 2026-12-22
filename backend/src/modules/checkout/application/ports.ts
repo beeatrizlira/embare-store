@@ -1,6 +1,6 @@
 import type { CartItem } from '../../../utils/cart';
 import type { Money } from '../domain/money';
-import type { NoticeSignal } from '../domain/payment-reconciliation';
+import type { NoticeSignal, PaymentSnapshot } from '../domain/payment-reconciliation';
 import type { PaymentMethod } from '../domain/payment-method';
 import type { OrderStatus, PaymentEventType, PaymentStatus } from '../domain/payment-transitions';
 import type { OrderTotals } from '../domain/pricing';
@@ -203,6 +203,10 @@ export interface CreatedCheckout {
 
 export interface CheckoutOpener {
   createCheckout(input: CheckoutRequest): Promise<CreatedCheckout>;
+}
+
+export interface PaymentSnapshotReader {
+  fetchPaymentSnapshot(checkoutId: string): Promise<PaymentSnapshot>;
 }
 
 export interface PaymentNotice {
