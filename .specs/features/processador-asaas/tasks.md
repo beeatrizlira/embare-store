@@ -127,15 +127,16 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] `sandbox` usa `https://api-sandbox.asaas.com/v3`; `production` usa `https://api.asaas.com/v3`
-- [ ] 400 vira `PaymentProviderRejectedError` com os `errors[].code` na mensagem
-- [ ] 401, 500, timeout e falha de rede viram `PaymentProviderUnavailableError` com o status HTTP ou a causa
-- [ ] A mensagem de nenhum erro contém a chave de API nem o corpo enviado (teste com chave e CPF marcadores)
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 7 testes novos passam, os existentes inalterados
+- [x] `sandbox` usa `https://api-sandbox.asaas.com/v3`; `production` usa `https://api.asaas.com/v3`
+- [x] 400 vira `PaymentProviderRejectedError` com os `errors[].code` na mensagem
+- [x] 401, 500, timeout e falha de rede viram `PaymentProviderUnavailableError` com o status HTTP ou a causa
+- [x] A mensagem de nenhum erro contém a chave de API nem o corpo enviado (teste com chave e CPF marcadores)
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 7 testes novos passam, os existentes inalterados
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): adiciona cliente http do asaas`
 

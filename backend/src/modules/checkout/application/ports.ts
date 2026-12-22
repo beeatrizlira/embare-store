@@ -177,6 +177,20 @@ export class InvalidWebhookSignatureError extends Error {
   }
 }
 
+export class PaymentProviderRejectedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PaymentProviderRejectedError';
+  }
+}
+
+export class PaymentProviderUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PaymentProviderUnavailableError';
+  }
+}
+
 export interface PaymentGateway {
   createSession(input: SessionRequest): Promise<CreatedSession>;
   parseWebhook(rawBody: Buffer | string, signature: string): PaymentEvent;
