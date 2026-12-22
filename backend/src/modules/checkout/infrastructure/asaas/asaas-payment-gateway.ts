@@ -1,6 +1,9 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { Money } from '../../domain/money';
+import type { PaymentSnapshot } from '../../domain/payment-reconciliation';
 import {
   InvalidWebhookTokenError,
+  PaymentProviderRejectedError,
   PaymentProviderUnavailableError,
   type CheckoutCustomer,
   type CheckoutRequest,
@@ -10,6 +13,7 @@ import {
 import { asaasRequest, type AsaasEnvironment, type AsaasHttpConfig } from './asaas-http';
 
 const CREATE_TIMEOUT_MS = 10_000;
+const SNAPSHOT_TIMEOUT_MS = 5_000;
 const PIX_MINUTES_TO_EXPIRE = 30;
 const CARD_MINUTES_TO_EXPIRE = 1440;
 const MAX_INSTALLMENTS = 6;
@@ -30,7 +34,36 @@ const SIGNALS: Record<string, PaymentNotice['signal']> = {
   PAYMENT_PARTIALLY_REFUNDED: 'refund',
 };
 
+const CAPTURED_STATUSES = new Set([
+  'CONFIRMED',
+  'RECEIVED',
+  'RECEIVED_IN_CASH',
+  'REFUNDED',
+  'REFUND_REQUESTED',
+  'REFUND_IN_PROGRESS',
+  'CHARGEBACK_REQUESTED',
+  'CHARGEBACK_DISPUTE',
+  'AWAITING_CHARGEBACK_REVERSAL',
+]);
+
 type JsonObject = Record<string, unknown>;
+
+interface AsaasRefund {
+  status?: unknown;
+  value?: unknown;
+}
+
+interface AsaasPayment {
+  status?: unknown;
+  value?: unknown;
+  deleted?: unknown;
+  refunds?: AsaasRefund[] | null;
+}
+
+interface AsaasPaymentList {
+  hasMore?: unknown;
+  data?: unknown;
+}
 
 const digits = (value: string) => value.replace(/\D/g, '');
 
@@ -48,6 +81,15 @@ function positiveInteger(value: unknown): number | null {
   if (typeof value !== 'string' && typeof value !== 'number') return null;
   const text = String(value);
   return /^[1-9]\d*$/.test(text) ? Number(text) : null;
+}
+
+const reais = (value: unknown) => Money.fromReais(Number(value));
+
+function refundedOf(payment: AsaasPayment): Money {
+  if (payment.status === 'REFUNDED') return reais(payment.value);
+  return (payment.refunds ?? [])
+    .filter((refund) => refund.status === 'DONE')
+    .reduce((sum, refund) => sum.plus(reais(refund.value)), Money.zero());
 }
 
 function customerData(customer: CheckoutCustomer) {
@@ -116,6 +158,32 @@ export class AsaasPaymentGateway {
       signal: SIGNALS[notice.event] ?? 'ignored',
       checkoutId: nonEmptyString(checkout?.id) ?? nonEmptyString(payment?.checkoutSession),
       orderId: positiveInteger(checkout?.externalReference) ?? positiveInteger(payment?.externalReference),
+    };
+  }
+
+  async fetchPaymentSnapshot(checkoutId: string): Promise<PaymentSnapshot> {
+    let list: AsaasPaymentList;
+    try {
+      list = await asaasRequest<AsaasPaymentList>(this.http, {
+        method: 'GET',
+        path: `/payments?checkoutSession=${encodeURIComponent(checkoutId)}&limit=100`,
+        timeoutMs: SNAPSHOT_TIMEOUT_MS,
+      });
+    } catch (error) {
+      if (error instanceof PaymentProviderRejectedError) throw new PaymentProviderUnavailableError(error.message);
+      throw error;
+    }
+
+    if (list?.hasMore === true || !Array.isArray(list?.data)) {
+      throw new PaymentProviderUnavailableError('Asaas GET /payments: lista de cobranças incompleta.');
+    }
+
+    const payments = (list.data as AsaasPayment[]).filter((payment) => payment.deleted !== true);
+    return {
+      captured: payments
+        .filter((payment) => CAPTURED_STATUSES.has(String(payment.status)))
+        .reduce((sum, payment) => sum.plus(reais(payment.value)), Money.zero()),
+      refunded: payments.reduce((sum, payment) => sum.plus(refundedOf(payment)), Money.zero()),
     };
   }
 }

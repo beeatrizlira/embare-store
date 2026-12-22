@@ -220,16 +220,17 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Cartão em 6 cobranças `CONFIRMED` soma o total; Pix `RECEIVED` soma o valor
-- [ ] `PENDING`, `OVERDUE`, `AWAITING_RISK_ANALYSIS` e `deleted: true` não contam como cobrado
-- [ ] `REFUNDED` soma o valor da cobrança no estornado; nas demais, só `refunds[]` com `status: DONE` (o `AWAITING_CRITICAL_ACTION_AUTHORIZATION` visto no sandbox não conta)
-- [ ] `hasMore: true` e erro HTTP lançam `PaymentProviderUnavailableError`
-- [ ] O `checkoutId` vai codificado na query (teste com caractere especial)
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 7 testes novos passam, os existentes inalterados
+- [x] Cartão em 6 cobranças `CONFIRMED` soma o total; Pix `RECEIVED` soma o valor
+- [x] `PENDING`, `OVERDUE`, `AWAITING_RISK_ANALYSIS` e `deleted: true` não contam como cobrado
+- [x] `REFUNDED` soma o valor da cobrança no estornado; nas demais, só `refunds[]` com `status: DONE` (o `AWAITING_CRITICAL_ACTION_AUTHORIZATION` visto no sandbox não conta)
+- [x] `hasMore: true` e erro HTTP lançam `PaymentProviderUnavailableError`
+- [x] O `checkoutId` vai codificado na query (teste com caractere especial)
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 7 testes novos passam, os existentes inalterados
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): consulta cobranças do checkout no asaas`
 

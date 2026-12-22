@@ -260,3 +260,119 @@ describe('parseNotice', () => {
     },
   );
 });
+
+describe('fetchPaymentSnapshot', () => {
+  const payment = (status: string, value: number, extra: Record<string, unknown> = {}) => ({
+    id: `pay_${Math.random()}`,
+    checkoutSession: 'chk_123',
+    status,
+    value,
+    deleted: false,
+    refunds: null,
+    ...extra,
+  });
+  const list = (data: unknown[], hasMore = false) => () => json(200, { object: 'list', hasMore, data });
+  const cents = async (checkoutId = 'chk_123') => {
+    const snapshot = await gateway.fetchPaymentSnapshot(checkoutId);
+    return { captured: snapshot.captured.cents, refunded: snapshot.refunded.cents };
+  };
+
+  it('ASA-13: consulta GET /payments filtrando pelo checkout, com limite 100 e timeout de 5 s', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    nextResponse = list([]);
+
+    await gateway.fetchPaymentSnapshot('chk_123');
+
+    expect(calls[0].url).toBe('https://api-sandbox.asaas.com/v3/payments?checkoutSession=chk_123&limit=100');
+    expect(calls[0].init.method).toBe('GET');
+    expect(timeout).toHaveBeenCalledWith(5_000);
+  });
+
+  it('codifica o checkoutId na query', async () => {
+    nextResponse = list([]);
+
+    await gateway.fetchPaymentSnapshot('chk/1&limit=1 ç');
+
+    expect(calls[0].url).toBe(
+      `https://api-sandbox.asaas.com/v3/payments?checkoutSession=${encodeURIComponent('chk/1&limit=1 ç')}&limit=100`,
+    );
+    expect(new URL(calls[0].url).searchParams.get('checkoutSession')).toBe('chk/1&limit=1 ç');
+  });
+
+  it('ASA-09: cartão em 6 cobranças CONFIRMED soma o total', async () => {
+    nextResponse = list([...Array.from({ length: 5 }, () => payment('CONFIRMED', 28.35)), payment('CONFIRMED', 28.39)]);
+
+    expect(await cents()).toEqual({ captured: 17_014, refunded: 0 });
+  });
+
+  it('ASA-04: Pix RECEIVED soma o valor', async () => {
+    nextResponse = list([payment('RECEIVED', 90.85)]);
+
+    expect(await cents()).toEqual({ captured: 9_085, refunded: 0 });
+  });
+
+  it.each([
+    'RECEIVED_IN_CASH',
+    'REFUND_REQUESTED',
+    'REFUND_IN_PROGRESS',
+    'CHARGEBACK_REQUESTED',
+    'CHARGEBACK_DISPUTE',
+    'AWAITING_CHARGEBACK_REVERSAL',
+  ])('cobrança %s conta como cobrada', async (status) => {
+    nextResponse = list([payment(status, 10)]);
+
+    expect(await cents()).toEqual({ captured: 1_000, refunded: 0 });
+  });
+
+  it('ASA-14: PENDING, OVERDUE, AWAITING_RISK_ANALYSIS e cobrança apagada não contam', async () => {
+    nextResponse = list([
+      payment('PENDING', 10),
+      payment('OVERDUE', 20),
+      payment('AWAITING_RISK_ANALYSIS', 30),
+      payment('RECEIVED', 40, { deleted: true }),
+    ]);
+
+    expect(await cents()).toEqual({ captured: 0, refunded: 0 });
+  });
+
+  it('ASA-27: REFUNDED soma o valor no cobrado e no estornado, sem somar refunds[] de novo', async () => {
+    nextResponse = list([
+      payment('REFUNDED', 50, { refunds: [{ status: 'DONE', value: 50 }] }),
+      payment('REFUNDED', 25.5),
+    ]);
+
+    expect(await cents()).toEqual({ captured: 7_550, refunded: 7_550 });
+  });
+
+  it('ASA-28: nas demais cobranças só soma refunds[] DONE; AWAITING_CRITICAL_ACTION_AUTHORIZATION não conta', async () => {
+    nextResponse = list([
+      payment('RECEIVED', 170.14, {
+        refunds: [
+          { status: 'DONE', value: 20 },
+          { status: 'AWAITING_CRITICAL_ACTION_AUTHORIZATION', value: 30 },
+          { status: 'DONE', value: 0.15 },
+        ],
+      }),
+    ]);
+
+    expect(await cents()).toEqual({ captured: 17_014, refunded: 2_015 });
+  });
+
+  it('ASA-17: hasMore true lança PaymentProviderUnavailableError', async () => {
+    nextResponse = list([payment('RECEIVED', 10)], true);
+
+    await expect(gateway.fetchPaymentSnapshot('chk_123')).rejects.toBeInstanceOf(PaymentProviderUnavailableError);
+  });
+
+  it.each([400, 401, 503])('ASA-17: erro HTTP %i lança PaymentProviderUnavailableError', async (status) => {
+    nextResponse = () => json(status, {});
+
+    await expect(gateway.fetchPaymentSnapshot('chk_123')).rejects.toBeInstanceOf(PaymentProviderUnavailableError);
+  });
+
+  it('ASA-17: resposta sem a lista de cobranças lança PaymentProviderUnavailableError', async () => {
+    nextResponse = () => json(200, { object: 'list', hasMore: false });
+
+    await expect(gateway.fetchPaymentSnapshot('chk_123')).rejects.toBeInstanceOf(PaymentProviderUnavailableError);
+  });
+});
