@@ -214,14 +214,14 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| ASA-01 | P1: Pagar com Pix | Tasks | In Tasks |
-| ASA-02 | P1: Pagar com Pix | Tasks | In Tasks |
+| ASA-01 | P1: Pagar com Pix | Execute | Implementing |
+| ASA-02 | P1: Pagar com Pix | Execute | Implementing |
 | ASA-03 | P1: Pagar com Pix | Tasks | In Tasks |
 | ASA-04 | P1: Pagar com Pix | Tasks | In Tasks |
 | ASA-05 | P1: Pagar com Pix | Tasks | In Tasks |
 | ASA-06 | P1: Pagar com Pix | Tasks | In Tasks |
-| ASA-07 | P1: Cartão em até 6x | Tasks | In Tasks |
-| ASA-08 | P1: Cartão em até 6x | Tasks | In Tasks |
+| ASA-07 | P1: Cartão em até 6x | Execute | Implementing |
+| ASA-08 | P1: Cartão em até 6x | Execute | Implementing |
 | ASA-09 | P1: Cartão em até 6x | Tasks | In Tasks |
 | ASA-10 | P1: Cartão em até 6x | Tasks | In Tasks |
 | ASA-11 | P1: Webhook seguro | Tasks | In Tasks |
@@ -233,7 +233,7 @@ O Stripe não oferece parcelamento de cartão para contas brasileiras: a API dev
 | ASA-17 | P1: Webhook seguro | Tasks | In Tasks |
 | ASA-18 | P1: Webhook seguro | Tasks | In Tasks |
 | ASA-19 | P1: Página de sucesso | Tasks | In Tasks |
-| ASA-20 | P1: Página de sucesso | Tasks | In Tasks |
+| ASA-20 | P1: Página de sucesso | Execute | Implementing |
 | ASA-21 | P1: Página de sucesso | Tasks | In Tasks |
 | ASA-22 | P1: Página de sucesso | Tasks | In Tasks |
 | ASA-23 | P1: Página de sucesso | Tasks | In Tasks |

@@ -170,6 +170,31 @@ export interface CreatedSession {
   paymentIntentId: string | null;
 }
 
+export interface CheckoutCustomer {
+  name: string;
+  cpf: string;
+  email: string;
+  phone: string;
+  zipcode: string;
+  street: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+}
+
+export interface CheckoutRequest {
+  orderId: number;
+  publicToken: string;
+  method: PaymentMethod;
+  lines: SessionLine[];
+  customer: CheckoutCustomer;
+}
+
+export interface CreatedCheckout {
+  checkoutId: string;
+  url: string;
+}
+
 export class InvalidWebhookSignatureError extends Error {
   constructor() {
     super('Assinatura do webhook invalida.');

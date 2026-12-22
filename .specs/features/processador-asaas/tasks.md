@@ -157,17 +157,18 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Pix: `billingTypes: ["PIX"]`, `chargeTypes: ["DETACHED"]`, `minutesToExpire: 30`, sem `installment`
-- [ ] Cartão: `billingTypes: ["CREDIT_CARD"]`, `chargeTypes: ["DETACHED","INSTALLMENT"]`, `installment.maxInstallmentCount: 6`, `minutesToExpire: 1440`
-- [ ] Soma de `items[].value` igual ao total em centavos, em caso com desconto Pix e rateio de centavos
-- [ ] `externalReference` igual ao id do pedido; `successUrl` e `expiredUrl` = `{STORE_PUBLIC_URL}/checkout/sucesso?pedido={token}`; `cancelUrl` = `{STORE_PUBLIC_URL}/carrinho`
-- [ ] `customerData` com CPF, telefone e CEP só com dígitos
-- [ ] Resposta sem `id` ou `link` lança `PaymentProviderUnavailableError`
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 7 testes novos passam, os existentes inalterados
+- [x] Pix: `billingTypes: ["PIX"]`, `chargeTypes: ["DETACHED"]`, `minutesToExpire: 30`, sem `installment`
+- [x] Cartão: `billingTypes: ["CREDIT_CARD"]`, `chargeTypes: ["DETACHED","INSTALLMENT"]`, `installment.maxInstallmentCount: 6`, `minutesToExpire: 1440`
+- [x] Soma de `items[].value` igual ao total em centavos, em caso com desconto Pix e rateio de centavos
+- [x] `externalReference` igual ao id do pedido; `successUrl` e `expiredUrl` = `{STORE_PUBLIC_URL}/checkout/sucesso?pedido={token}`; `cancelUrl` = `{STORE_PUBLIC_URL}/carrinho`
+- [x] `customerData` com CPF, telefone e CEP só com dígitos
+- [x] Resposta sem `id` ou `link` lança `PaymentProviderUnavailableError`
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 7 testes novos passam, os existentes inalterados
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): cria checkout pix e cartão 6x no asaas`
 
