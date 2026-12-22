@@ -1,11 +1,23 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PaymentProviderUnavailableError, type CheckoutRequest, type SessionLine } from '../../application/ports';
+import {
+  InvalidWebhookTokenError,
+  PaymentProviderUnavailableError,
+  type CheckoutRequest,
+  type SessionLine,
+} from '../../application/ports';
 import { Money } from '../../domain/money';
 import type { PaymentMethod } from '../../domain/payment-method';
 import { calculateOrderTotals, discountedLines } from '../../domain/pricing';
 import { AsaasPaymentGateway } from './asaas-payment-gateway';
 
+vi.mock('node:crypto', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:crypto')>();
+  return { ...actual, timingSafeEqual: vi.fn(actual.timingSafeEqual) };
+});
+
 const STORE_URL = 'https://loja.example.com';
+const WEBHOOK_TOKEN = 'token-do-webhook-com-32-caracteres!';
 const TOKEN = 'abc_DEF-123ghiJKL456mn';
 
 interface Call {
@@ -30,7 +42,7 @@ beforeEach(() => {
   gateway = new AsaasPaymentGateway({
     apiKey: '$aact_test',
     environment: 'sandbox',
-    webhookToken: 'w'.repeat(32),
+    webhookToken: WEBHOOK_TOKEN,
     storePublicUrl: STORE_URL,
     fetch: fetchImpl,
   });
@@ -38,6 +50,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.mocked(timingSafeEqual).mockClear();
 });
 
 const sentBody = () => JSON.parse(String(calls[0].init.body)) as Record<string, any>;
@@ -174,4 +187,76 @@ describe('createCheckout', () => {
 
     await expect(gateway.createCheckout(request())).rejects.toBeInstanceOf(PaymentProviderUnavailableError);
   });
+});
+
+describe('parseNotice', () => {
+  const checkoutEvent = (event: string) => ({
+    id: 'evt_1',
+    event,
+    checkout: { id: 'chk_123', status: 'PAID', externalReference: '5' },
+  });
+
+  it.each([
+    ['ausente', undefined],
+    ['vazio', ''],
+    ['de tamanho diferente', 'curto'],
+    ['errado com o mesmo tamanho', 'x'.repeat(WEBHOOK_TOKEN.length)],
+  ])('ASA-11: token %s lança InvalidWebhookTokenError', (_label, token) => {
+    expect(() => gateway.parseNotice(checkoutEvent('CHECKOUT_PAID'), token)).toThrow(InvalidWebhookTokenError);
+  });
+
+  it('ASA-12: compara o token com timingSafeEqual sobre o SHA-256 dos dois valores', () => {
+    const sha256 = (value: string) => createHash('sha256').update(value).digest();
+
+    expect(() => gateway.parseNotice(checkoutEvent('CHECKOUT_PAID'), 'y'.repeat(WEBHOOK_TOKEN.length))).toThrow(
+      InvalidWebhookTokenError,
+    );
+
+    expect(vi.mocked(timingSafeEqual)).toHaveBeenCalledTimes(1);
+    const [received, expected] = vi.mocked(timingSafeEqual).mock.calls[0] as [Buffer, Buffer];
+    expect(received.equals(sha256('y'.repeat(WEBHOOK_TOKEN.length)))).toBe(true);
+    expect(expected.equals(sha256(WEBHOOK_TOKEN))).toBe(true);
+  });
+
+  it.each([
+    ['CHECKOUT_PAID', 'paid'],
+    ['CHECKOUT_EXPIRED', 'closed'],
+    ['CHECKOUT_CANCELED', 'closed'],
+    ['PAYMENT_REFUNDED', 'refund'],
+    ['PAYMENT_PARTIALLY_REFUNDED', 'refund'],
+    ['PAYMENT_RECEIVED', 'ignored'],
+    ['CHECKOUT_CREATED', 'ignored'],
+  ])('ASA-16: evento %s vira sinal %s', (event, signal) => {
+    expect(gateway.parseNotice({ event }, WEBHOOK_TOKEN).signal).toBe(signal);
+  });
+
+  it('evento de checkout: checkoutId de checkout.id e orderId de checkout.externalReference', () => {
+    expect(gateway.parseNotice(checkoutEvent('CHECKOUT_PAID'), WEBHOOK_TOKEN)).toEqual({
+      signal: 'paid',
+      checkoutId: 'chk_123',
+      orderId: 5,
+    });
+  });
+
+  it('evento de cobrança: checkoutId de payment.checkoutSession e orderId de payment.externalReference', () => {
+    const body = {
+      event: 'PAYMENT_PARTIALLY_REFUNDED',
+      payment: { id: 'pay_1', checkoutSession: 'chk_456', externalReference: '12', status: 'RECEIVED' },
+    };
+
+    expect(gateway.parseNotice(body, WEBHOOK_TOKEN)).toEqual({ signal: 'refund', checkoutId: 'chk_456', orderId: 12 });
+  });
+
+  it.each(['abc', '0', '-3', '2.5', '', null])('externalReference %j não vira orderId', (externalReference) => {
+    const body = { event: 'CHECKOUT_PAID', checkout: { id: 'chk_123', externalReference } };
+
+    expect(gateway.parseNotice(body, WEBHOOK_TOKEN)).toEqual({ signal: 'paid', checkoutId: 'chk_123', orderId: null });
+  });
+
+  it.each([null, 'texto', 42, [], {}, { event: 5 }, { checkout: { id: 'chk_123' } }])(
+    'ASA-16: corpo malformado %j vira ignored sem exceção',
+    (body) => {
+      expect(gateway.parseNotice(body, WEBHOOK_TOKEN)).toEqual({ signal: 'ignored', checkoutId: null, orderId: null });
+    },
+  );
 });

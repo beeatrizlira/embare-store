@@ -189,16 +189,17 @@ T12 → T13 → T14 → T15
 
 **Done when**:
 
-- [ ] Token ausente, vazio, de tamanho diferente ou errado lança `InvalidWebhookTokenError`
-- [ ] A comparação usa `timingSafeEqual` sobre SHA-256 dos dois valores (teste espiona o import)
-- [ ] `CHECKOUT_PAID` → `paid`; `CHECKOUT_EXPIRED` e `CHECKOUT_CANCELED` → `closed`; `PAYMENT_REFUNDED` e `PAYMENT_PARTIALLY_REFUNDED` → `refund`; outro evento → `ignored`
-- [ ] `checkoutId` vem de `checkout.id` ou `payment.checkoutSession`; `orderId` vem de `externalReference` só quando é inteiro positivo
-- [ ] Corpo malformado (não objeto, sem `event`) vira `ignored`, sem exceção
-- [ ] Gate check passes: `npm --prefix backend run test:unit`
-- [ ] Test count: ≥ 9 testes novos passam, os existentes inalterados
+- [x] Token ausente, vazio, de tamanho diferente ou errado lança `InvalidWebhookTokenError`
+- [x] A comparação usa `timingSafeEqual` sobre SHA-256 dos dois valores (teste espiona o import)
+- [x] `CHECKOUT_PAID` → `paid`; `CHECKOUT_EXPIRED` e `CHECKOUT_CANCELED` → `closed`; `PAYMENT_REFUNDED` e `PAYMENT_PARTIALLY_REFUNDED` → `refund`; outro evento → `ignored`
+- [x] `checkoutId` vem de `checkout.id` ou `payment.checkoutSession`; `orderId` vem de `externalReference` só quando é inteiro positivo
+- [x] Corpo malformado (não objeto, sem `event`) vira `ignored`, sem exceção
+- [x] Gate check passes: `npm --prefix backend run test:unit`
+- [x] Test count: ≥ 9 testes novos passam, os existentes inalterados
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(checkout): lê e autentica o webhook do asaas`
 

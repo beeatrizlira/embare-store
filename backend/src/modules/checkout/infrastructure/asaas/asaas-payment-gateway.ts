@@ -1,8 +1,11 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import {
+  InvalidWebhookTokenError,
   PaymentProviderUnavailableError,
   type CheckoutCustomer,
   type CheckoutRequest,
   type CreatedCheckout,
+  type PaymentNotice,
 } from '../../application/ports';
 import { asaasRequest, type AsaasEnvironment, type AsaasHttpConfig } from './asaas-http';
 
@@ -19,7 +22,33 @@ export interface AsaasGatewayConfig {
   fetch?: typeof fetch;
 }
 
+const SIGNALS: Record<string, PaymentNotice['signal']> = {
+  CHECKOUT_PAID: 'paid',
+  CHECKOUT_EXPIRED: 'closed',
+  CHECKOUT_CANCELED: 'closed',
+  PAYMENT_REFUNDED: 'refund',
+  PAYMENT_PARTIALLY_REFUNDED: 'refund',
+};
+
+type JsonObject = Record<string, unknown>;
+
 const digits = (value: string) => value.replace(/\D/g, '');
+
+const sha256 = (value: string) => createHash('sha256').update(value).digest();
+
+function objectOf(value: unknown): JsonObject | null {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as JsonObject) : null;
+}
+
+function nonEmptyString(value: unknown): string | null {
+  return typeof value === 'string' && value ? value : null;
+}
+
+function positiveInteger(value: unknown): number | null {
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+  const text = String(value);
+  return /^[1-9]\d*$/.test(text) ? Number(text) : null;
+}
 
 function customerData(customer: CheckoutCustomer) {
   return {
@@ -71,5 +100,22 @@ export class AsaasPaymentGateway {
       throw new PaymentProviderUnavailableError('Asaas POST /checkouts: resposta sem id ou link.');
     }
     return { checkoutId: created.id, url: created.link };
+  }
+
+  parseNotice(body: unknown, token: string | undefined): PaymentNotice {
+    if (typeof token !== 'string' || !timingSafeEqual(sha256(token), sha256(this.config.webhookToken))) {
+      throw new InvalidWebhookTokenError();
+    }
+
+    const notice = objectOf(body);
+    if (!notice || typeof notice.event !== 'string') return { signal: 'ignored', checkoutId: null, orderId: null };
+
+    const checkout = objectOf(notice.checkout);
+    const payment = objectOf(notice.payment);
+    return {
+      signal: SIGNALS[notice.event] ?? 'ignored',
+      checkoutId: nonEmptyString(checkout?.id) ?? nonEmptyString(payment?.checkoutSession),
+      orderId: positiveInteger(checkout?.externalReference) ?? positiveInteger(payment?.externalReference),
+    };
   }
 }

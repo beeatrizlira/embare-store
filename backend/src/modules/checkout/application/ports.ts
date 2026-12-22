@@ -1,5 +1,6 @@
 import type { CartItem } from '../../../utils/cart';
 import type { Money } from '../domain/money';
+import type { NoticeSignal } from '../domain/payment-reconciliation';
 import type { PaymentMethod } from '../domain/payment-method';
 import type { OrderStatus, PaymentEventType, PaymentStatus } from '../domain/payment-transitions';
 import type { OrderTotals } from '../domain/pricing';
@@ -193,6 +194,19 @@ export interface CheckoutRequest {
 export interface CreatedCheckout {
   checkoutId: string;
   url: string;
+}
+
+export interface PaymentNotice {
+  signal: NoticeSignal | 'ignored';
+  checkoutId: string | null;
+  orderId: number | null;
+}
+
+export class InvalidWebhookTokenError extends Error {
+  constructor() {
+    super('Token do webhook inválido.');
+    this.name = 'InvalidWebhookTokenError';
+  }
 }
 
 export class InvalidWebhookSignatureError extends Error {
