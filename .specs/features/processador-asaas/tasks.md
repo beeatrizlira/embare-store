@@ -526,12 +526,13 @@ O `backend/.env` local não é tocado pelo commit.
 
 **Done when**:
 
-- [ ] `.env.example` sem `STRIPE_`, com as quatro variáveis do Asaas
-- [ ] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration && npm --prefix frontend run lint && npm --prefix frontend run typecheck && npm --prefix frontend run test`
-- [ ] Test count: total igual ao de T14
+- [x] `.env.example` sem `STRIPE_`, com as quatro variáveis do Asaas
+- [x] Gate check passes: `npm --prefix backend run typecheck && npm --prefix backend run test:unit && npm --prefix backend run test:integration && npm --prefix frontend run lint && npm --prefix frontend run typecheck && npm --prefix frontend run test`
+- [x] Test count: total igual ao de T14
 
 **Tests**: none
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `docs(backend): documenta variáveis do asaas`
 
