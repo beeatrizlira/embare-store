@@ -7,7 +7,7 @@ import Search from '../Search';
 import Sidebar from './Sidebar';
 import Logo from '../Logo';
 import { categories } from './data';
-import { useState, useEffect, useRef } from 'react';
+import { Suspense, useState, useEffect, useRef } from 'react';
 import { useCartStore, useCartTotals } from '@/store/cart';
 import CartDrawer from '../CartDrawer';
 
@@ -90,7 +90,9 @@ export default function Header() {
           <Logo />
           <div className={styles.actions}>
             <div className={styles.desktopSearch}>
-              <Search theme="minimal" />
+              <Suspense>
+                <Search theme="minimal" />
+              </Suspense>
             </div>
             <div className={styles.buttons}>
               <button
@@ -157,7 +159,9 @@ export default function Header() {
           </div>
         </div>
         <div className={styles.mobileSearch}>
-          <Search theme="minimal" />
+          <Suspense>
+            <Search theme="minimal" />
+          </Suspense>
         </div>
       </div>
       <CartDrawer />
