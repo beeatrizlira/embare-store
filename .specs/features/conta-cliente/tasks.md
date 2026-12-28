@@ -1290,14 +1290,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Com cookie, envia Bearer; sem cookie, envia sem
-- [ ] Sucesso com sessão → `PUT /clientes/me` com nome, telefone, CPF e endereço do pedido
-- [ ] Falha ao gravar o perfil não muda a resposta do checkout
-- [ ] Erro do checkout repassado sem gravar perfil
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Com cookie, envia Bearer; sem cookie, envia sem
+- [x] Sucesso com sessão → `PUT /clientes/me` com nome, telefone, CPF e endereço do pedido
+- [x] Falha ao gravar o perfil não muda a resposta do checkout
+- [x] Erro do checkout repassado sem gravar perfil
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(checkout): repassa o checkout pelo servidor do next com a sessão`
 
 ---
 
