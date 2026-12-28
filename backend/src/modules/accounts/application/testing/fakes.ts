@@ -13,6 +13,7 @@ import {
   type StoredProfile,
   type UserAccounts,
 } from '../ports';
+import type { CustomerOrderRow } from '../../domain/customer-order-view';
 import type { CustomerProfile } from '../../domain/profile';
 
 export { FakeLogger } from '../../../order-emails/application/testing/fakes';
@@ -25,11 +26,24 @@ export interface FakeUserRecord extends AccountUser {
 
 const publicUser = ({ id, email, confirmed, blocked }: FakeUserRecord): AccountUser => ({ id, email, confirmed, blocked });
 
+export interface FakeOrderRecord {
+  userId: number | null;
+  customerEmail: string;
+  row: CustomerOrderRow;
+}
+
+export interface FakeAccountLinks {
+  profiles?: FakeCustomerProfiles;
+  orders?: FakeOrderRecord[];
+}
+
 export class FakeUserAccounts implements UserAccounts {
   readonly records: FakeUserRecord[] = [];
   readonly created: Array<Record<string, unknown>> = [];
   readonly deleted: number[] = [];
   private nextId = 1;
+
+  constructor(private readonly links: FakeAccountLinks = {}) {}
 
   add(user: Partial<FakeUserRecord> & { email: string }): FakeUserRecord {
     const record: FakeUserRecord = {
@@ -82,6 +96,10 @@ export class FakeUserAccounts implements UserAccounts {
   async deleteWithProfile(id: number): Promise<void> {
     const index = this.records.findIndex((record) => record.id === id);
     if (index >= 0) this.records.splice(index, 1);
+    this.links.profiles?.profiles.delete(id);
+    for (const order of this.links.orders ?? []) {
+      if (order.userId === id) order.userId = null;
+    }
     this.deleted.push(id);
   }
 }

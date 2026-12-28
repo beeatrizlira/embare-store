@@ -446,13 +446,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Senha certa → conta e cliente apagados e log `[conta] conta {id} excluída`
-- [ ] Senha errada → `WrongPassword` sem apagar nada
-- [ ] Pedidos do fake continuam existindo sem vínculo
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Senha certa → conta e cliente apagados e log `[conta] conta {id} excluída`
+- [x] Senha errada → `WrongPassword` sem apagar nada
+- [x] Pedidos do fake continuam existindo sem vínculo
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): exclui a conta conferindo a senha`
 
 ---
 
