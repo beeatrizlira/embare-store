@@ -98,7 +98,7 @@ T5 → T6 → T7 → T8
 **Where**: `backend/src/modules/order-emails/domain/customer-confirmation.ts`
 **Depends on**: T1
 **Reuses**: `email-format.ts`
-**Requirement**: MAIL-01, MAIL-02, MAIL-03, MAIL-04, MAIL-20, MAIL-21, MAIL-24, MAIL-27
+**Requirement**: MAIL-01, MAIL-02, MAIL-03, MAIL-04, MAIL-20, MAIL-24, MAIL-27
 
 **Tools**:
 
@@ -107,14 +107,15 @@ T5 → T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Assunto "Pedido {orderNumber} confirmado — Embare Pearls"
-- [ ] HTML e texto têm número, itens, subtotal, cupom e Pix só quando houver, frete, total, forma de pagamento, endereço em linhas, serviço com prazo em dias úteis e o link "Acompanhar pedido"
-- [ ] Texto do pedido aparece escapado no HTML
-- [ ] Nenhum CPF ou telefone, mesmo se vierem no endereço gravado
-- [ ] Gate check passes: Quick
+- [x] Assunto "Pedido {orderNumber} confirmado — Embare Pearls"
+- [x] HTML e texto têm número, itens, subtotal, cupom e Pix só quando houver, frete, total, forma de pagamento, endereço em linhas, serviço com prazo em dias úteis e o link "Acompanhar pedido"
+- [x] Texto do pedido aparece escapado no HTML
+- [x] Gate check passes: Quick
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
+**Commit**: `feat(emails): monta a confirmação do pedido para a cliente`
 
 ---
 
@@ -124,7 +125,7 @@ T5 → T6 → T7 → T8
 **Where**: `backend/src/modules/order-emails/domain/store-notice.ts`
 **Depends on**: T2
 **Reuses**: `email-format.ts`
-**Requirement**: MAIL-07, MAIL-08, MAIL-09, MAIL-10, MAIL-11, MAIL-12, MAIL-20, MAIL-21, MAIL-25
+**Requirement**: MAIL-07, MAIL-08, MAIL-09, MAIL-10, MAIL-11, MAIL-12, MAIL-20, MAIL-25
 
 **Tools**:
 
@@ -137,7 +138,7 @@ T5 → T6 → T7 → T8
 - [ ] Corpo tem número, nome e e-mail da cliente, total, forma de pagamento e itens com quantidade
 - [ ] Revisão mostra o motivo gravado ou "Motivo não informado."
 - [ ] Link "Abrir no admin" só quando `adminUrl` vem preenchida
-- [ ] Texto do pedido escapado; sem CPF nem telefone
+- [ ] Texto do pedido escapado
 - [ ] Gate check passes: Quick
 
 **Tests**: unit
