@@ -727,13 +727,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Cookie `embare_sessao` com `httpOnly`, `sameSite=lax`, `path=/`, 30 dias
-- [ ] `secure` só em produção
-- [ ] `clearSession` apaga o cookie
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Cookie `embare_sessao` com `httpOnly`, `sameSite=lax`, `path=/`, 30 dias
+- [x] `secure` só em produção
+- [x] `clearSession` apaga o cookie
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): guarda a sessão num cookie httpOnly no servidor do next`
 
 ---
 
