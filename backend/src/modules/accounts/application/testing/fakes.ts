@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { EmailTakenError } from '../errors';
+import { CpfTakenError, EmailTakenError } from '../errors';
 import {
   EmailSendError,
   type AccountUser,
@@ -119,6 +119,8 @@ export class FakeCustomerProfiles implements CustomerProfiles {
   }
 
   async save(userId: number, profile: CustomerProfile): Promise<void> {
+    const cpfTaken = [...this.profiles].some(([owner, stored]) => owner !== userId && stored.cpf !== '' && stored.cpf === profile.cpf);
+    if (cpfTaken) throw new CpfTakenError();
     this.profiles.set(userId, profile);
   }
 }

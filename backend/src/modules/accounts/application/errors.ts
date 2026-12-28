@@ -48,3 +48,9 @@ export class SamePasswordError extends AccountError {
     super('same_password');
   }
 }
+
+export class CpfTakenError extends AccountError {
+  constructor() {
+    super('cpf_taken');
+  }
+}

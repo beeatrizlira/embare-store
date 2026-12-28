@@ -473,15 +473,17 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Perfil devolvido com o e-mail da conta
-- [ ] Atualização válida grava nome, telefone, CPF e endereço normalizados
-- [ ] Dado inválido → `ValidationFailed` sem gravar
-- [ ] CPF de outra conta → `CpfTaken`
-- [ ] Campos fora da lista (data de nascimento, endereço de cobrança) ignorados
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Perfil devolvido com o e-mail da conta
+- [x] Atualização válida grava nome, telefone, CPF e endereço normalizados
+- [x] Dado inválido → `ValidationFailed` sem gravar
+- [x] CPF de outra conta → `CpfTaken`
+- [x] Campos fora da lista (data de nascimento, endereço de cobrança) ignorados
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): lê e atualiza os dados da cliente`
 
 ---
 
