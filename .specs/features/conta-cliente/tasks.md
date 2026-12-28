@@ -418,14 +418,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Senha atual certa e nova válida → senha trocada e JWT novo
-- [ ] Senha atual errada → `WrongPassword`
-- [ ] Nova igual à atual → `SamePassword`
-- [ ] Nova inválida → `ValidationFailed`
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Senha atual certa e nova válida → senha trocada e JWT novo
+- [x] Senha atual errada → `WrongPassword`
+- [x] Nova igual à atual → `SamePassword`
+- [x] Nova inválida → `ValidationFailed`
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): troca a senha conferindo a atual`
 
 ---
 

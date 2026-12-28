@@ -36,3 +36,15 @@ export class NotConfirmedError extends AccountError {
     super('not_confirmed');
   }
 }
+
+export class WrongPasswordError extends AccountError {
+  constructor() {
+    super('wrong_password');
+  }
+}
+
+export class SamePasswordError extends AccountError {
+  constructor() {
+    super('same_password');
+  }
+}
