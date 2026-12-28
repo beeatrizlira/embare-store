@@ -529,14 +529,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Cria usuária local, papel Authenticated, `username = email`, senha em hash
-- [ ] E-mail repetido → `EmailTakenError`, inclusive em dois cadastros simultâneos
-- [ ] Busca por hash de confirmação e de nova senha
-- [ ] `deleteWithProfile` apaga cliente e usuária na mesma transação e mantém o pedido com `cliente` nulo
-- [ ] Gate Full (backend) passa, sem testes removidos
+- [x] Cria usuária local, papel Authenticated, `username = email`, senha em hash
+- [x] E-mail repetido → `EmailTakenError`, inclusive em dois cadastros simultâneos
+- [x] Busca por hash de confirmação e de nova senha
+- [x] `deleteWithProfile` apaga cliente e usuária na mesma transação e mantém o pedido com `cliente` nulo
+- [x] Gate Full (backend) passa, sem testes removidos
 
 **Tests**: integration
 **Gate**: Full (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): guarda as usuárias no users-permissions`
 
 ---
 
