@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Core } from '@strapi/strapi';
 import { startStrapi, stopStrapi } from './setup/strapi';
-import { RECIPIENT, couponUsage, createCoupon, createProduct, stocksOf } from './support/fixtures';
+import { couponUsage, createCoupon, createProduct, stocksOf } from './support/fixtures';
 import {
   READ_ORDERS,
   adminRequest,
@@ -10,6 +10,7 @@ import {
   seedAdminOrder,
   type TestAdmin,
 } from './support/orders-admin';
+import { captureLogs, expectNoPersonalData } from './support/logs';
 
 const CHANGED = 'O pedido foi alterado enquanto você olhava. Recarregue a página e confira.';
 const PAID_CANCEL =
@@ -271,24 +272,24 @@ describe('PED-55/PED-57: acesso às ações', () => {
 
 describe('PED-59: log das ações', () => {
   it('registra id do pedido, ação e id da admin, sem dados da cliente', async () => {
-    const info = vi.spyOn(app.log, 'info');
+    const logs = captureLogs(app);
     try {
       const order = await seedAdminOrder(app, { needsReview: true });
 
       await act(order.id, 'ship', { trackingCode: 'BR1' });
       await act(order.id, 'review');
 
-      const lines = info.mock.calls.map((call) => String(call[0])).filter((line) => line.includes('[pedidos-admin]'));
-      expect(lines).toEqual([
+      expect(logs.lines('info').filter((line) => line.includes('[pedidos-admin]'))).toEqual([
         `[pedidos-admin] pedido ${order.id}: ship por admin ${editor.id}`,
         `[pedidos-admin] pedido ${order.id}: markReviewed por admin ${editor.id}`,
       ]);
-      const text = lines.join('\n');
-      for (const personal of [RECIPIENT.name, RECIPIENT.cpf, RECIPIENT.phone, RECIPIENT.street, 'cliente@teste.local', 'Beatriz Lira']) {
+      const text = logs.allText();
+      expectNoPersonalData(text);
+      for (const personal of ['cliente@teste.local', 'Beatriz Lira']) {
         expect(text).not.toContain(personal);
       }
     } finally {
-      info.mockRestore();
+      logs.restore();
     }
   });
 });
