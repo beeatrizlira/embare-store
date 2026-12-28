@@ -1237,12 +1237,14 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Sucesso mostra "Senha alterada." e mantém a página
-- [ ] Mensagens exatas de senha atual incorreta e senha igual
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Sucesso mostra "Senha alterada." e mantém a página
+- [x] Mensagens exatas de senha atual incorreta e senha igual
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria a página de trocar senha em minha conta`
 
 ---
 
