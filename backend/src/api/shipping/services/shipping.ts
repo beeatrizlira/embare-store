@@ -90,6 +90,10 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
   }
 
   return {
+    async productsForLabel(items: PackageItem[]): Promise<ShippingProduct[]> {
+      return buildShippingProducts(items);
+    },
+
     async calculate(params: { zipcode: unknown; orderItems: unknown }) {
       return { data: await quote(params) };
     },

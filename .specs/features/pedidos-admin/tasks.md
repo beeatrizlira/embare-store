@@ -393,16 +393,17 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] `createCart` envia o carrinho com os produtos do banco e devolve o id
-- [ ] `findCart` mapeia não pago, pago, gerado, cancelado e 404 (`null`)
-- [ ] Erro HTTP vira `LabelProviderError(etapa, status)` sem o corpo da resposta na mensagem
-- [ ] Produto sem medidas vira `LabelProductsIncompleteError`
-- [ ] Testes existentes da etiqueta continuam verdes com o stub novo
-- [ ] Gate check passes: Full
-- [ ] Test count: ≥ 7 testes novos passam
+- [x] `createCart` envia o carrinho com os produtos do banco e devolve o id
+- [x] `findCart` mapeia não pago, pago, gerado, cancelado e 404 (`null`)
+- [x] Erro HTTP vira `LabelProviderError(etapa, status)` sem o corpo da resposta na mensagem
+- [x] Produto sem medidas vira `LabelProductsIncompleteError`
+- [x] Testes existentes da etiqueta continuam verdes com o stub novo
+- [x] Gate check passes: Full
+- [x] Test count: ≥ 7 testes novos passam
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): adiciona provedor de etiqueta do melhor envio`
 
