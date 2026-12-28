@@ -257,21 +257,21 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-16 | P1: Detalhe | Tasks | Pending |
 | PED-17 | P1: Detalhe | Tasks | Pending |
 | PED-18 | P1: Detalhe | Tasks | Pending |
-| PED-19 | P1: Mudar o status | Tasks | Pending |
+| PED-19 | P1: Mudar o status | Execute | Implementing |
 | PED-20 | P1: Mudar o status | Tasks | Pending |
-| PED-21 | P1: Mudar o status | Tasks | Pending |
-| PED-22 | P1: Mudar o status | Tasks | Pending |
-| PED-23 | P1: Mudar o status | Tasks | Pending |
+| PED-21 | P1: Mudar o status | Execute | Implementing |
+| PED-22 | P1: Mudar o status | Execute | Implementing |
+| PED-23 | P1: Mudar o status | Execute | Implementing |
 | PED-24 | P1: Mudar o status | Tasks | Pending |
-| PED-25 | P1: Mudar o status | Tasks | Pending |
+| PED-25 | P1: Mudar o status | Execute | Implementing |
 | PED-26 | P1: Mudar o status | Tasks | Pending |
-| PED-27 | P1: Mudar o status | Tasks | Pending |
-| PED-28 | P1: Mudar o status | Tasks | Pending |
-| PED-29 | P1: Mudar o status | Tasks | Pending |
+| PED-27 | P1: Mudar o status | Execute | Implementing |
+| PED-28 | P1: Mudar o status | Execute | Implementing |
+| PED-29 | P1: Mudar o status | Execute | Implementing |
 | PED-30 | P1: Mudar o status | Tasks | Pending |
 | PED-31 | P1: Mudar o status | Tasks | Pending |
 | PED-32 | P1: Mudar o status | Tasks | Pending |
-| PED-33 | P1: Mudar o status | Tasks | Pending |
+| PED-33 | P1: Mudar o status | Execute | Implementing |
 | PED-34 | P1: Duas abas | Tasks | Pending |
 | PED-35 | P1: Duas abas | Tasks | Pending |
 | PED-36 | P1: Duas abas | Tasks | Pending |
@@ -281,8 +281,8 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-40 | P1: Etiqueta | Tasks | Pending |
 | PED-41 | P1: Etiqueta | Tasks | Pending |
 | PED-42 | P1: Etiqueta | Tasks | Pending |
-| PED-43 | P1: Etiqueta | Tasks | Pending |
-| PED-44 | P1: Etiqueta | Tasks | Pending |
+| PED-43 | P1: Etiqueta | Execute | Implementing |
+| PED-44 | P1: Etiqueta | Execute | Implementing |
 | PED-45 | P1: Etiqueta | Tasks | Pending |
 | PED-46 | P1: Etiqueta | Tasks | Pending |
 | PED-47 | P1: Etiqueta | Tasks | Pending |

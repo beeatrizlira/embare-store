@@ -87,16 +87,17 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Cada um dos 8 status devolve exatamente as ações da tabela de PED-19 (com e sem revisão, com e sem etiqueta)
-- [ ] `refusalFor` devolve as mensagens literais de PED-23, 25, 27, 28, 29, 33, 43 e 44
-- [ ] `guardFor` devolve os status (e pagamentos/revisão) de origem de cada ação
-- [ ] Código com espaços nas pontas é aparado; vazio e > 64 caracteres recusados com as mensagens de PED-21 e PED-22
-- [ ] O domínio não importa Strapi, `fetch`, `process.env` nem relógio
-- [ ] Gate check passes: Quick
-- [ ] Test count: ≥ 20 testes novos passam
+- [x] Cada um dos 8 status devolve exatamente as ações da tabela de PED-19 (com e sem revisão, com e sem etiqueta)
+- [x] `refusalFor` devolve as mensagens literais de PED-23, 25, 27, 28, 29, 33, 43 e 44
+- [x] `guardFor` devolve os status (e pagamentos/revisão) de origem de cada ação
+- [x] Código com espaços nas pontas é aparado; vazio e > 64 caracteres recusados com as mensagens de PED-21 e PED-22
+- [x] O domínio não importa Strapi, `fetch`, `process.env` nem relógio
+- [x] Gate check passes: Quick
+- [x] Test count: ≥ 20 testes novos passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 **Commit**: `feat(pedidos): adiciona regras de ação do pedido no domínio`
 
 ---
