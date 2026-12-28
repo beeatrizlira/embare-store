@@ -177,17 +177,18 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Status válido vira filtro; inválido lança `InvalidOrderInputError("Filtro de status inválido.")`
-- [ ] `needsReview=true` filtra; qualquer outro valor não filtra
-- [ ] `q` é aparado; vazio não filtra; > 100 caracteres usa os 100 primeiros
-- [ ] `page`/`pageSize` inválidos viram 1/20; `pageSize` acima de 100 vira 100
-- [ ] `pagination` traz `page`, `pageSize`, `pageCount` (mínimo 1) e `total`
-- [ ] Sem `customerName`, usa o nome do destinatário; sem os dois, `null`
-- [ ] Gate check passes: Quick
-- [ ] Test count: ≥ 12 testes novos passam
+- [x] Status válido vira filtro; inválido lança `InvalidOrderInputError("Filtro de status inválido.")`
+- [x] `needsReview=true` filtra; qualquer outro valor não filtra
+- [x] `q` é aparado; vazio não filtra; > 100 caracteres usa os 100 primeiros
+- [x] `page`/`pageSize` inválidos viram 1/20; `pageSize` acima de 100 vira 100
+- [x] `pagination` traz `page`, `pageSize`, `pageCount` (mínimo 1) e `total`
+- [x] Sem `customerName`, usa o nome do destinatário; sem os dois, `null`
+- [x] Gate check passes: Quick
+- [x] Test count: ≥ 12 testes novos passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): adiciona caso de uso de lista de pedidos`
 

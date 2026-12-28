@@ -240,13 +240,13 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
 | PED-01 | P1: Ver e buscar | Tasks | Pending |
-| PED-02 | P1: Ver e buscar | Tasks | Pending |
-| PED-03 | P1: Ver e buscar | Tasks | Pending |
-| PED-04 | P1: Ver e buscar | Tasks | Pending |
-| PED-05 | P1: Ver e buscar | Tasks | Pending |
-| PED-06 | P1: Ver e buscar | Tasks | Pending |
-| PED-07 | P1: Ver e buscar | Tasks | Pending |
-| PED-08 | P1: Ver e buscar | Tasks | Pending |
+| PED-02 | P1: Ver e buscar | Execute | Implementing |
+| PED-03 | P1: Ver e buscar | Execute | Implementing |
+| PED-04 | P1: Ver e buscar | Execute | Implementing |
+| PED-05 | P1: Ver e buscar | Execute | Implementing |
+| PED-06 | P1: Ver e buscar | Execute | Implementing |
+| PED-07 | P1: Ver e buscar | Execute | Implementing |
+| PED-08 | P1: Ver e buscar | Execute | Implementing |
 | PED-09 | P1: Ver e buscar | Tasks | Pending |
 | PED-10 | P1: Ver e buscar | Tasks | Pending |
 | PED-11 | P1: Ver e buscar | Tasks | Pending |
@@ -303,9 +303,9 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-62 | P2: Página acessível | Tasks | Pending |
 | PED-63 | P2: Página acessível | Tasks | Pending |
 | PED-64 | P2: Página acessível | Tasks | Pending |
-| PED-65 | Edge cases | Tasks | Pending |
-| PED-66 | Edge cases | Tasks | Pending |
-| PED-67 | Edge cases | Tasks | Pending |
+| PED-65 | Edge cases | Execute | Implementing |
+| PED-66 | Edge cases | Execute | Implementing |
+| PED-67 | Edge cases | Execute | Implementing |
 
 **Coverage:** 67 total, 67 mapped to tasks (T1–T19), 0 unmapped
 
