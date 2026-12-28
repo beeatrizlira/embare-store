@@ -221,13 +221,15 @@ T5 → T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Requisição com `Authorization: Bearer`, `Content-Type: application/json` e corpo `{ from, to: [to], subject, html, text }`
-- [ ] Resposta não-OK lança `EmailSendError` com o status; timeout e erro de rede lançam com status null
-- [ ] A mensagem do erro não contém a chave
-- [ ] Gate check passes: Quick
+- [x] Requisição com `Authorization: Bearer`, `Content-Type: application/json` e corpo `{ from, to: [to], subject, html, text }`
+- [x] Resposta não-OK lança `EmailSendError` com o status; timeout e erro de rede lançam com status null
+- [x] A mensagem do erro não contém a chave
+- [x] Gate check passes: Quick
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
+**Commit**: `feat(emails): envia e-mails pela API do Resend`
 
 ---
 
