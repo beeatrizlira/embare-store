@@ -1,0 +1,43 @@
+@use '@/styles/tokens.scss' as *;
+@use 'sass:map';
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 12);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b5e4d;
+  }
+
+  input {
+    width: 100%;
+    border: 1px solid #d7ccb8;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #fffcf8;
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 14);
+    color: #2b2219;
+
+    &:focus {
+      outline: none;
+      border-color: #9f8a6f;
+      box-shadow: 0 0 0 3px rgba(159, 138, 111, 0.15);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: #9b3d31;
+    }
+  }
+
+  small {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 12);
+    color: #9b3d31;
+  }
+}

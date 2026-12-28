@@ -832,12 +832,14 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Campo com erro tem `aria-invalid=true` e `aria-describedby` apontando para a mensagem
-- [ ] Depois do envio com erro o foco vai para o primeiro campo inválido
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Campo com erro tem `aria-invalid=true` e `aria-describedby` apontando para a mensagem
+- [x] Depois do envio com erro o foco vai para o primeiro campo inválido
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria o campo acessível e o foco no primeiro erro`
 
 ---
 
