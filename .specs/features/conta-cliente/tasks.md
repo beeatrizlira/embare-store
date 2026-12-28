@@ -994,14 +994,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Login certo navega para `voltar` validado ou `/minha-conta`
-- [ ] Mensagens exatas de credenciais erradas, conta não confirmada e excesso de tentativas
-- [ ] Botão de reenviar mostra a mensagem neutra
-- [ ] Links para cadastro e esqueci a senha
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Login certo navega para `voltar` validado ou `/minha-conta`
+- [x] Mensagens exatas de credenciais erradas, conta não confirmada e excesso de tentativas
+- [x] Botão de reenviar mostra a mensagem neutra
+- [x] Links para cadastro e esqueci a senha
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria a página de login com reenvio e caminho de volta`
 
 ---
 
