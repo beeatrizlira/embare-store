@@ -1048,13 +1048,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Sucesso navega para `/entrar?senha=1`
-- [ ] `invalid_link` mostra a mensagem com link para `/esqueci-senha`
-- [ ] Senhas diferentes mostram "As senhas não são iguais." sem enviar
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Sucesso navega para `/entrar?senha=1`
+- [x] `invalid_link` mostra a mensagem com link para `/esqueci-senha`
+- [x] Senhas diferentes mostram "As senhas não são iguais." sem enviar
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria a página de nova senha com confirmação`
 
 ---
 
