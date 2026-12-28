@@ -149,6 +149,18 @@ describe('textos do detalhe', () => {
     expect(reviewReasonOf('  ')).toBe('Motivo não informado.');
   });
 
+  it('PED-16: data gravada no início da nota aparece no horário de Brasília, linha a linha', () => {
+    expect(
+      reviewReasonOf(
+        '[2026-12-22T20:57:06.287Z] Valor pago diferente do total do pedido.\n[2026-12-23T02:10:00.000Z] Estoque insuficiente.',
+      ),
+    ).toBe('22/12/2026 17:57 · Valor pago diferente do total do pedido.\n22/12/2026 23:10 · Estoque insuficiente.');
+  });
+
+  it('PED-16: linha sem data ou com data inválida fica como foi gravada', () => {
+    expect(reviewReasonOf('Conferir com a cliente.\n[ontem] Ligar.')).toBe('Conferir com a cliente.\n[ontem] Ligar.');
+  });
+
   it.each(['paid', 'processing', 'shipped', 'delivered'] as const)('PED-30: pedido %s mostra o texto do reembolso no Asaas', (status) => {
     expect(refundHintFor(status)).toBe(
       'Para cancelar um pedido pago, faça o reembolso no painel do Asaas. O pedido muda para Reembolsado sozinho.',

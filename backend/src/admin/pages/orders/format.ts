@@ -51,8 +51,22 @@ export function customerNameOf(name: string | null): string {
   return name?.trim() || EMPTY_VALUE;
 }
 
+const STAMPED_LINE = /^\[([^\]]+)\]\s*(.*)$/;
+
+function formatReviewLine(line: string): string {
+  const match = STAMPED_LINE.exec(line);
+  if (!match) return line;
+  const when = formatDateTime(match[1]);
+  return when === EMPTY_VALUE ? line : `${when} · ${match[2]}`;
+}
+
 export function reviewReasonOf(reason: string | null): string {
-  return reason?.trim() || MISSING_REVIEW_REASON;
+  const text = reason?.trim();
+  if (!text) return MISSING_REVIEW_REASON;
+  return text
+    .split('\n')
+    .map((line) => formatReviewLine(line.trim()))
+    .join('\n');
 }
 
 export function statusLabel(status: string): string {
