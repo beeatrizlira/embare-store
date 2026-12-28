@@ -754,13 +754,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Envia `Authorization: Bearer` só com token
-- [ ] Repassa status e JSON
-- [ ] Falha de rede → `{ status: 503, error: 'unavailable' }`
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Envia `Authorization: Bearer` só com token
+- [x] Repassa status e JSON
+- [x] Falha de rede → `{ status: 503, error: 'unavailable' }`
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): chama o strapi pelo servidor do next com bearer opcional`
 
 ---
 
