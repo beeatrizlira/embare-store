@@ -78,6 +78,7 @@ describe('findCart', () => {
     ['pago', { paid: true }, { purchased: true, generated: false, canceled: false }],
     ['gerado', { paid: true, generated: true }, { purchased: true, generated: true, canceled: false }],
     ['cancelado', { paid: true, canceled: true }, { purchased: true, generated: false, canceled: true }],
+    ['expirado sem pagar', { expired: true }, { purchased: false, generated: false, canceled: true }],
   ])('PED-38 a PED-42: carrinho %s', async (_name, state, expected) => {
     melhorEnvio.seedCart('cart-existente', state);
 
@@ -105,7 +106,7 @@ describe('compra, geração e impressão', () => {
     const url = await provider.print('cart-existente');
 
     expect(url).toBe(LABEL_URL);
-    expect(melhorEnvio.carts.get('cart-existente')).toEqual({ paid: true, generated: true, canceled: false });
+    expect(melhorEnvio.carts.get('cart-existente')).toEqual({ paid: true, generated: true, canceled: false, expired: false });
     expect(melhorEnvio.calls.find((call) => call.path === PURCHASE_PATH)?.body).toEqual({ orders: ['cart-existente'] });
   });
 

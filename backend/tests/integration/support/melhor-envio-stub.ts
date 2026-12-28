@@ -22,6 +22,7 @@ export interface CartStub {
   paid: boolean;
   generated: boolean;
   canceled: boolean;
+  expired: boolean;
 }
 
 export const DEFAULT_QUOTE: ShippingQuoteStub = {
@@ -66,11 +67,19 @@ export function installMelhorEnvioStub() {
       const at = (flag: boolean) => (flag ? '2026-12-28 10:00:00' : null);
       return respond({
         id,
-        status: cart.canceled ? 'canceled' : cart.generated ? 'generated' : cart.paid ? 'released' : 'pending',
+        status: cart.canceled
+          ? 'canceled'
+          : cart.expired
+            ? 'expired'
+            : cart.generated
+              ? 'generated'
+              : cart.paid
+                ? 'released'
+                : 'pending',
         paid_at: at(cart.paid),
         generated_at: at(cart.generated),
         canceled_at: at(cart.canceled),
-        expired_at: null,
+        expired_at: at(cart.expired),
       });
     }
 
@@ -88,7 +97,7 @@ export function installMelhorEnvioStub() {
       case '/api/v2/me/cart': {
         cartCounter += 1;
         const id = `cart-test-uuid-${cartCounter}`;
-        carts.set(id, { paid: false, generated: false, canceled: false });
+        carts.set(id, { paid: false, generated: false, canceled: false, expired: false });
         return respond({ id });
       }
       case PURCHASE_PATH:
@@ -130,7 +139,7 @@ export function installMelhorEnvioStub() {
       failures.clear();
     },
     seedCart(id: string, state: Partial<CartStub> = {}) {
-      carts.set(id, { paid: false, generated: false, canceled: false, ...state });
+      carts.set(id, { paid: false, generated: false, canceled: false, expired: false, ...state });
     },
     purchases() {
       return calls.filter((call) => call.path === PURCHASE_PATH).length;

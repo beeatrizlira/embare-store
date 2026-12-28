@@ -128,6 +128,21 @@ describe('POST /orders/:id/label', () => {
     expect((await orderRow(app, order.id)).melhor_envio_lock_at).toBeNull();
   });
 
+  it('PED-42: carrinho expirado no Melhor Envio responde 409 sem comprar', async () => {
+    melhorEnvio.seedCart('cart-expirado', { expired: true });
+    const order = await labelableOrder({ melhor_envio_cart_id: 'cart-expirado' });
+
+    const response = await generate(order.id);
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.message).toBe(
+      'A etiqueta deste pedido foi cancelada no Melhor Envio. Gere uma nova pelo painel do Melhor Envio.',
+    );
+    expect(melhorEnvio.purchases()).toBe(0);
+    expect(paths()).toEqual(['/api/v2/me/orders/cart-expirado']);
+    expect(await orderRow(app, order.id)).toMatchObject({ melhor_envio_lock_at: null, melhor_envio_label_url: null });
+  });
+
   it('PED-43: pedido com etiqueta responde 409 sem chamar o Melhor Envio', async () => {
     const order = await labelableOrder({ melhor_envio_label_url: 'https://melhorenvio.test/antiga.pdf' });
 
