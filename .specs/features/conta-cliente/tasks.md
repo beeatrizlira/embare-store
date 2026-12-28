@@ -502,13 +502,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Lista paginada com 10 por página, página inválida vira 1
-- [ ] Detalhe de pedido de outra pessoa ou inexistente → `NotFound`
-- [ ] Repassa ao repositório o id e o e-mail da conta
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Lista paginada com 10 por página, página inválida vira 1
+- [x] Detalhe de pedido de outra pessoa ou inexistente → `NotFound`
+- [x] Repassa ao repositório o id e o e-mail da conta
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): lista e detalha os pedidos da cliente`
 
 ---
 

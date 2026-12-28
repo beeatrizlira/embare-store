@@ -54,3 +54,9 @@ export class CpfTakenError extends AccountError {
     super('cpf_taken');
   }
 }
+
+export class NotFoundError extends AccountError {
+  constructor() {
+    super('not_found');
+  }
+}

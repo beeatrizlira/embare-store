@@ -5,15 +5,23 @@ import {
   type AccountUser,
   type AccountUserChange,
   type Clock,
+  type CustomerOrders,
   type CustomerProfiles,
   type EmailMessage,
   type EmailSender,
+  type OrderOwner,
   type Secrets,
   type SessionTokens,
   type StoredProfile,
   type UserAccounts,
 } from '../ports';
-import type { CustomerOrderRow } from '../../domain/customer-order-view';
+import {
+  toOrderDetail,
+  toOrderSummary,
+  type CustomerOrderDetail,
+  type CustomerOrderRow,
+  type CustomerOrderSummary,
+} from '../../domain/customer-order-view';
 import type { CustomerProfile } from '../../domain/profile';
 
 export { FakeLogger } from '../../../order-emails/application/testing/fakes';
@@ -172,5 +180,33 @@ export class FakeClock implements Clock {
 
   advance(seconds: number): void {
     this.current = new Date(this.current.getTime() + seconds * 1000);
+  }
+}
+
+export class FakeCustomerOrders implements CustomerOrders {
+  readonly calls: Array<{ owner: OrderOwner; page?: number; pageSize?: number; orderNumber?: string }> = [];
+
+  constructor(readonly records: FakeOrderRecord[] = []) {}
+
+  private owned(owner: OrderOwner): FakeOrderRecord[] {
+    return this.records.filter(
+      (record) =>
+        record.userId === owner.userId || (record.userId === null && record.customerEmail.toLowerCase() === owner.email),
+    );
+  }
+
+  async list(owner: OrderOwner, page: number, pageSize: number): Promise<{ rows: CustomerOrderSummary[]; total: number }> {
+    this.calls.push({ owner, page, pageSize });
+    const owned = this.owned(owner).sort(
+      (a, b) => new Date(b.row.createdAt as string).getTime() - new Date(a.row.createdAt as string).getTime(),
+    );
+    const offset = (page - 1) * pageSize;
+    return { rows: owned.slice(offset, offset + pageSize).map((record) => toOrderSummary(record.row)), total: owned.length };
+  }
+
+  async findByNumber(owner: OrderOwner, orderNumber: string): Promise<CustomerOrderDetail | null> {
+    this.calls.push({ owner, orderNumber });
+    const record = this.owned(owner).find((candidate) => candidate.row.orderNumber === orderNumber);
+    return record ? toOrderDetail(record.row) : null;
   }
 }
