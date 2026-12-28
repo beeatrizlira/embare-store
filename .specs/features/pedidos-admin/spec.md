@@ -258,22 +258,22 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-17 | P1: Detalhe | Execute | Implementing |
 | PED-18 | P1: Detalhe | Execute | Implementing |
 | PED-19 | P1: Mudar o status | Execute | Implementing |
-| PED-20 | P1: Mudar o status | Tasks | Pending |
+| PED-20 | P1: Mudar o status | Execute | Implementing |
 | PED-21 | P1: Mudar o status | Execute | Implementing |
 | PED-22 | P1: Mudar o status | Execute | Implementing |
 | PED-23 | P1: Mudar o status | Execute | Implementing |
-| PED-24 | P1: Mudar o status | Tasks | Pending |
+| PED-24 | P1: Mudar o status | Execute | Implementing |
 | PED-25 | P1: Mudar o status | Execute | Implementing |
-| PED-26 | P1: Mudar o status | Tasks | Pending |
+| PED-26 | P1: Mudar o status | Execute | Implementing |
 | PED-27 | P1: Mudar o status | Execute | Implementing |
 | PED-28 | P1: Mudar o status | Execute | Implementing |
 | PED-29 | P1: Mudar o status | Execute | Implementing |
 | PED-30 | P1: Mudar o status | Tasks | Pending |
 | PED-31 | P1: Mudar o status | Tasks | Pending |
-| PED-32 | P1: Mudar o status | Tasks | Pending |
+| PED-32 | P1: Mudar o status | Execute | Implementing |
 | PED-33 | P1: Mudar o status | Execute | Implementing |
-| PED-34 | P1: Duas abas | Tasks | Pending |
-| PED-35 | P1: Duas abas | Tasks | Pending |
+| PED-34 | P1: Duas abas | Execute | Implementing |
+| PED-35 | P1: Duas abas | Execute | Implementing |
 | PED-36 | P1: Duas abas | Tasks | Pending |
 | PED-37 | P1: Etiqueta | Execute | Implementing |
 | PED-38 | P1: Etiqueta | Execute | Implementing |
@@ -297,7 +297,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-56 | P1: Acesso | Tasks | Pending |
 | PED-57 | P1: Acesso | Tasks | Pending |
 | PED-58 | P1: Acesso | Tasks | Pending |
-| PED-59 | P1: Acesso | Tasks | Pending |
+| PED-59 | P1: Acesso | Execute | Implementing |
 | PED-60 | P1: Acesso | Tasks | Pending |
 | PED-61 | P2: Página acessível | Tasks | Pending |
 | PED-62 | P2: Página acessível | Tasks | Pending |

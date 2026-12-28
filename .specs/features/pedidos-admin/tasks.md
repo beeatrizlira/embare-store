@@ -240,17 +240,18 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Cada ação permitida grava o destino de PED-20, 24, 26, 32 e devolve o detalhe novo
-- [ ] Cada ação recusada lança `ActionNotAllowedError` com a mensagem da regra e não grava
-- [ ] Código inválido lança `InvalidOrderInputError` e não grava
-- [ ] `updateIf` recebe a guarda de `guardFor`; se devolve `false`, lança `OrderChangedError` com a mensagem de PED-35
-- [ ] Revisão grava `reviewedAt` do relógio e `reviewedBy` (nome e sobrenome, ou e-mail)
-- [ ] Log com id do pedido, ação e id da admin; sem nome, e-mail, CPF, telefone ou endereço
-- [ ] Gate check passes: Quick
-- [ ] Test count: ≥ 16 testes novos passam
+- [x] Cada ação permitida grava o destino de PED-20, 24, 26, 32 e devolve o detalhe novo
+- [x] Cada ação recusada lança `ActionNotAllowedError` com a mensagem da regra e não grava
+- [x] Código inválido lança `InvalidOrderInputError` e não grava
+- [x] `updateIf` recebe a guarda de `guardFor`; se devolve `false`, lança `OrderChangedError` com a mensagem de PED-35
+- [x] Revisão grava `reviewedAt` do relógio e `reviewedBy` (nome e sobrenome, ou e-mail)
+- [x] Log com id do pedido, ação e id da admin; sem nome, e-mail, CPF, telefone ou endereço
+- [x] Gate check passes: Quick
+- [x] Test count: ≥ 16 testes novos passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): adiciona caso de uso de mudança de status`
 
