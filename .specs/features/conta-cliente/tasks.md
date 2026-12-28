@@ -141,13 +141,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Token dentro do prazo aceito; um segundo depois do prazo recusado
-- [ ] Formato errado, data futura e data não numérica recusados
-- [ ] Hash muda quando a data do token é alterada
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Token dentro do prazo aceito; um segundo depois do prazo recusado
+- [x] Formato errado, data futura e data não numérica recusados
+- [x] Hash muda quando a data do token é alterada
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria o token dos links com validade e hash`
 
 ---
 
