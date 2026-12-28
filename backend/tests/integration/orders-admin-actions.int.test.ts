@@ -220,28 +220,29 @@ describe('POST /orders/:id/review', () => {
 
 describe('PED-35/PED-36: duas abas', () => {
   it.each([
-    ['ship', { status: 'paid' }, { trackingCode: 'BR1' }, 'shipped'],
-    ['deliver', { status: 'shipped' }, undefined, 'delivered'],
-    ['cancel', { status: 'pending_payment', paymentStatus: 'unpaid', paidAt: null }, undefined, 'canceled'],
-  ])('%s simultâneo: um 200, outro 409, pedido no destino', async (action, overrides, body, target) => {
+    ['ship', { status: 'paid' }, { trackingCode: 'BR1' }, 'shipped', 'Só dá para marcar como enviado um pedido pago ou em preparação.'],
+    ['deliver', { status: 'shipped' }, undefined, 'delivered', 'Só dá para marcar como entregue um pedido enviado.'],
+    ['cancel', { status: 'pending_payment', paymentStatus: 'unpaid', paidAt: null }, undefined, 'canceled', 'Este pedido já está cancelado.'],
+  ])('%s simultâneo: um 200, outro 409 com a mensagem de PED-35 ou a recusa do novo estado', async (action, overrides, body, target, refusal) => {
     const order = await seedAdminOrder(app, overrides);
 
     const responses = await Promise.all([act(order.id, action, body), act(order.id, action, body)]);
 
     expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
     const refused = responses.find((response) => response.status === 409)!;
-    expect([CHANGED, 'Só dá para marcar como enviado um pedido pago ou em preparação.', 'Só dá para marcar como entregue um pedido enviado.', 'Este pedido já está cancelado.']).toContain(
-      refused.body.error.message,
-    );
+    expect([CHANGED, refusal]).toContain(refused.body.error.message);
     expect((await orderRow(app, order.id)).status).toBe(target);
   });
 
-  it('revisão simultânea: um 200, outro 409', async () => {
+  it('revisão simultânea: um 200, outro 409 com a mensagem de PED-35 ou a recusa de revisão', async () => {
     const order = await seedAdminOrder(app, { needsReview: true });
 
     const responses = await Promise.all([act(order.id, 'review'), act(order.id, 'review')]);
 
     expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    const refused = responses.find((response) => response.status === 409)!;
+    expect([CHANGED, 'Este pedido não está marcado para revisão.']).toContain(refused.body.error.message);
+    expect((await orderRow(app, order.id)).needsReview).toBe(false);
   });
 });
 

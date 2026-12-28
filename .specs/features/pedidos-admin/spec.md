@@ -138,7 +138,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 
 1. PED-34: The backend SHALL gravar cada mudança de status com um `UPDATE` condicional que só altera o pedido se o status (e, no cancelamento, o status de pagamento; na revisão, o `needsReview`) ainda é o que a regra permite.
 2. PED-35: IF o pedido mudou entre a leitura e a gravação e o `UPDATE` condicional não altera nada THEN o backend SHALL responder 409 com a mensagem "O pedido foi alterado enquanto você olhava. Recarregue a página e confira.".
-3. PED-36: WHEN duas requisições da mesma ação chegam ao mesmo tempo para o mesmo pedido THEN exatamente uma SHALL receber 200 e a outra 409, e o pedido SHALL terminar no status de destino da ação.
+3. PED-36: WHEN duas requisições da mesma ação chegam ao mesmo tempo para o mesmo pedido THEN exatamente uma SHALL receber 200 e a outra 409, e o pedido SHALL terminar no status de destino da ação. A perdedora SHALL receber a mensagem de PED-35 quando leu o pedido antes da gravação da outra, ou a recusa da ação para o novo estado quando leu depois: "Só dá para marcar como enviado um pedido pago ou em preparação." (enviar), "Só dá para marcar como entregue um pedido enviado." (entregar), "Este pedido já está cancelado." (cancelar) ou "Este pedido não está marcado para revisão." (revisar).
 
 **Independent Test**: Disparar ao mesmo tempo dois "marcar como entregue" para um pedido enviado e ver um 200, um 409 e o pedido entregue.
 
@@ -204,7 +204,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 
 1. PED-61: The página SHALL usar os componentes do `@strapi/design-system`, com rótulo visível em cada campo de filtro, busca e código de rastreio.
 2. PED-62: IF o backend recusa o código de rastreio THEN a página SHALL mostrar a mensagem ligada ao campo do código (`Field.Error`).
-3. PED-63: WHEN uma ação termina THEN a página SHALL mostrar uma notificação em português com o resultado e recarregar o detalhe.
+3. PED-63: WHEN uma ação termina THEN a página SHALL mostrar uma notificação em português com o resultado e mostrar o detalhe atualizado: no sucesso, o detalhe que a própria ação devolve (sem nova leitura); no erro, o detalhe lido de novo do backend.
 4. PED-64: WHEN a resposta de erro do backend não traz mensagem THEN a página SHALL mostrar "Algo deu errado. Tente de novo.".
 
 **Independent Test**: Navegar pela página só com teclado, abrir o diálogo de envio, enviar vazio e ouvir a mensagem ligada ao campo.
