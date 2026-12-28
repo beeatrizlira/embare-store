@@ -272,19 +272,20 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Cada estado do carrinho chama só os passos de PED-37 a 41 (fake registra as chamadas) e grava carrinho e link
-- [ ] Cancelado: `LabelCanceledError` sem compra
-- [ ] Pedido com etiqueta ou fora de pago/em preparação: recusa sem chamar o provedor nem pegar a trava
-- [ ] Trava ocupada: `LabelInProgressError` sem chamar o provedor; `claimLabel` recebe `now - 5 min`
-- [ ] A trava é liberada no sucesso e em cada erro
-- [ ] Falha em cada etapa vira `LabelFailedError` com a mensagem literal de PED-48 a 51; o carrinho já gravado continua
-- [ ] Dados faltando (antes da trava) ou produtos sem medidas: `LabelDataMissingError` sem compra
-- [ ] Log da falha com id do pedido, etapa e status HTTP, sem dados da cliente
-- [ ] Gate check passes: Quick
-- [ ] Test count: ≥ 16 testes novos passam
+- [x] Cada estado do carrinho chama só os passos de PED-37 a 41 (fake registra as chamadas) e grava carrinho e link
+- [x] Cancelado: `LabelCanceledError` sem compra
+- [x] Pedido com etiqueta ou fora de pago/em preparação: recusa sem chamar o provedor nem pegar a trava
+- [x] Trava ocupada: `LabelInProgressError` sem chamar o provedor; `claimLabel` recebe `now - 5 min`
+- [x] A trava é liberada no sucesso e em cada erro
+- [x] Falha em cada etapa vira `LabelFailedError` com a mensagem literal de PED-48 a 51; o carrinho já gravado continua
+- [x] Dados faltando (antes da trava) ou produtos sem medidas: `LabelDataMissingError` sem compra
+- [x] Log da falha com id do pedido, etapa e status HTTP, sem dados da cliente
+- [x] Gate check passes: Quick
+- [x] Test count: ≥ 16 testes novos passam
 
 **Tests**: unit
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): gera etiqueta retomando de onde parou`
 

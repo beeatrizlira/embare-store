@@ -38,6 +38,7 @@ export class InMemoryAdminOrderRepository implements AdminOrderRepository {
   lastQuery: OrderListQuery | null = null;
   beforeUpdate: ((order: StoredOrder) => void) | null = null;
   claims: Array<{ now: Date; staleBefore: Date }> = [];
+  onClaim: ((order: StoredOrder) => void) | null = null;
   private nextId = 1;
 
   seed(overrides: Partial<StoredOrder> = {}): StoredOrder {
@@ -147,9 +148,10 @@ export class InMemoryAdminOrderRepository implements AdminOrderRepository {
   async claimLabel(id: number, now: Date, staleBefore: Date): Promise<boolean> {
     this.claims.push({ now, staleBefore });
     const order = this.byId(id);
+    this.onClaim?.(order);
     if (order.status !== 'paid' && order.status !== 'processing') return false;
     if (order.labelUrl) return false;
-    if (order.labelLockAt && order.labelLockAt.getTime() >= staleBefore.getTime()) return false;
+    if (order.labelLockAt && order.labelLockAt.getTime() > staleBefore.getTime()) return false;
     order.labelLockAt = now;
     return true;
   }
