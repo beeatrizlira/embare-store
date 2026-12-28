@@ -634,14 +634,15 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Todas as seções de PED-12 visíveis; endereço em linhas; link da etiqueta abre em nova aba
-- [ ] Aviso de revisão com motivo ou "Motivo não informado."; texto do Asaas para pedido pago
-- [ ] Botões só das ações permitidas; cancelar pede confirmação; envio pede código com erro ligado ao campo
-- [ ] Notificação de sucesso ou erro e detalhe recarregado depois de cada ação
-- [ ] Gate check passes: Build
+- [x] Todas as seções de PED-12 visíveis; endereço em linhas; link da etiqueta abre em nova aba
+- [x] Aviso de revisão com motivo ou "Motivo não informado."; texto do Asaas para pedido pago
+- [x] Botões só das ações permitidas; cancelar pede confirmação; envio pede código com erro ligado ao campo
+- [x] Notificação de sucesso ou erro e detalhe recarregado depois de cada ação
+- [x] Gate check passes: Build
 
 **Tests**: none
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): adiciona o detalhe do pedido ao admin`
 

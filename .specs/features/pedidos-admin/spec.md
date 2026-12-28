@@ -254,7 +254,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-13 | P1: Detalhe | Execute | Implementing |
 | PED-14 | P1: Detalhe | Execute | Implementing |
 | PED-15 | P1: Detalhe | Execute | Implementing |
-| PED-16 | P1: Detalhe | Tasks | Pending |
+| PED-16 | P1: Detalhe | Execute | Implementing |
 | PED-17 | P1: Detalhe | Execute | Implementing |
 | PED-18 | P1: Detalhe | Execute | Implementing |
 | PED-19 | P1: Mudar o status | Execute | Implementing |
@@ -268,7 +268,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-27 | P1: Mudar o status | Execute | Implementing |
 | PED-28 | P1: Mudar o status | Execute | Implementing |
 | PED-29 | P1: Mudar o status | Execute | Implementing |
-| PED-30 | P1: Mudar o status | Tasks | Pending |
+| PED-30 | P1: Mudar o status | Execute | Implementing |
 | PED-31 | P1: Mudar o status | Execute | Implementing |
 | PED-32 | P1: Mudar o status | Execute | Implementing |
 | PED-33 | P1: Mudar o status | Execute | Implementing |
@@ -292,7 +292,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-51 | P1: Etiqueta | Execute | Implementing |
 | PED-52 | P1: Etiqueta | Execute | Implementing |
 | PED-53 | P1: Etiqueta | Execute | Implementing |
-| PED-54 | P1: Etiqueta | Tasks | Pending |
+| PED-54 | P1: Etiqueta | Execute | Implementing |
 | PED-55 | P1: Acesso | Execute | Implementing |
 | PED-56 | P1: Acesso | Execute | Implementing |
 | PED-57 | P1: Acesso | Execute | Implementing |
@@ -300,8 +300,8 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-59 | P1: Acesso | Execute | Implementing |
 | PED-60 | P1: Acesso | Execute | Implementing |
 | PED-61 | P2: Página acessível | Execute | Implementing |
-| PED-62 | P2: Página acessível | Tasks | Pending |
-| PED-63 | P2: Página acessível | Tasks | Pending |
+| PED-62 | P2: Página acessível | Execute | Implementing |
+| PED-63 | P2: Página acessível | Execute | Implementing |
 | PED-64 | P2: Página acessível | Execute | Implementing |
 | PED-65 | Edge cases | Execute | Implementing |
 | PED-66 | Edge cases | Execute | Implementing |
