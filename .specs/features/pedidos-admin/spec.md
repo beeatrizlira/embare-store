@@ -47,7 +47,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | Nome do botão da etiqueta | "Gerar etiqueta" | Pedido que precisou de revisão nunca teve etiqueta; "de novo" confundiria | y |
 | Status de pagamento parcialmente reembolsado | As regras de ação olham só o `status` do pedido, como pedido no escopo; o cancelamento olha também o `paymentStatus` | Reembolso parcial não muda o status (ASA-28); enviar um pedido parcialmente reembolsado é decisão da dona | y |
 | Cancelar pedido não pago com checkout ainda aberto | Cancela; se a cliente pagar depois, o webhook marca pago (ASA-30). O diálogo de confirmação avisa | Dinheiro recebido não pode ser ignorado | y |
-| Dependências da página | `@strapi/design-system`, `@strapi/icons` e `react-router-dom` importados do que o `@strapi/strapi` já instala; nenhuma dependência nova no `package.json` | Evita mexer no `package-lock.json` sem rede; as versões são as que o admin usa | y |
+| Dependências da página | `@strapi/design-system` e `@strapi/icons` declarados no `backend/package.json` na versão que o `@strapi/strapi` já instala (2.0.1); `react-router-dom` importado do que o Strapi instala | Sem declarar, a página só funcionaria por içamento de pacotes; a versão é a mesma que o admin usa | y |
 | Teste da página React | Só a lógica pura (rótulos, formatação, botões) tem teste unitário; os componentes passam pelo build do admin e por verificação manual | O backend não tem jsdom nem Testing Library, e E2E está fora do escopo | y |
 
 **Open questions:** none - all resolved or logged above.
@@ -116,7 +116,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 6. PED-24: WHEN a admin marca como entregue um pedido `shipped` THEN o pedido SHALL ficar com status `delivered`.
 7. PED-25: IF a admin tenta marcar como entregue um pedido fora de `shipped` THEN o backend SHALL responder 409 com a mensagem "Só dá para marcar como entregue um pedido enviado." e não alterar o pedido.
 8. PED-26: WHEN a admin cancela um pedido permitido THEN o pedido SHALL ficar com status `canceled` e `canceledAt` preenchido, e estoque e uso de cupom SHALL continuar como estavam.
-9. PED-27: IF a admin tenta cancelar um pedido com status `paid`, `processing`, `shipped` ou `delivered` THEN o backend SHALL responder 409 com a mensagem "Pedido pago não pode ser cancelado por aqui. Para devolver o dinheiro, faça o reembolso no painel do Asaas; o pedido muda para Reembolsado sozinho." e não alterar o pedido.
+9. PED-27: IF a admin tenta cancelar um pedido com status `paid`, `processing`, `shipped` ou `delivered`, ou um pedido `pending_payment` ou `payment_failed` cujo pagamento não é `unpaid` nem `failed`, THEN o backend SHALL responder 409 com a mensagem "Pedido pago não pode ser cancelado por aqui. Para devolver o dinheiro, faça o reembolso no painel do Asaas; o pedido muda para Reembolsado sozinho." e não alterar o pedido.
 10. PED-28: IF a admin tenta cancelar um pedido `canceled` THEN o backend SHALL responder 409 com a mensagem "Este pedido já está cancelado.".
 11. PED-29: IF a admin tenta cancelar um pedido `refunded` THEN o backend SHALL responder 409 com a mensagem "Este pedido já foi reembolsado.".
 12. PED-30: WHILE o pedido tem status `paid`, `processing`, `shipped` ou `delivered` a página de detalhe SHALL mostrar o texto "Para cancelar um pedido pago, faça o reembolso no painel do Asaas. O pedido muda para Reembolsado sozinho.".
@@ -204,7 +204,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 
 1. PED-61: The página SHALL usar os componentes do `@strapi/design-system`, com rótulo visível em cada campo de filtro, busca e código de rastreio.
 2. PED-62: IF o backend recusa o código de rastreio THEN a página SHALL mostrar a mensagem ligada ao campo do código (`Field.Error`).
-3. PED-63: WHEN uma ação termina THEN a página SHALL mostrar uma notificação em português com o resultado e mostrar o detalhe atualizado: no sucesso, o detalhe que a própria ação devolve (sem nova leitura); no erro, o detalhe lido de novo do backend.
+3. PED-63: WHEN uma ação termina THEN a página SHALL mostrar uma notificação em português com o resultado e mostrar o detalhe atualizado: no sucesso, o detalhe que a própria ação devolve (sem nova leitura); no erro, o detalhe lido de novo do backend. Exceção: o 400 de código de rastreio inválido (PED-22) aparece no próprio campo do diálogo de envio, sem notificação e sem nova leitura.
 4. PED-64: WHEN a resposta de erro do backend não traz mensagem THEN a página SHALL mostrar "Algo deu errado. Tente de novo.".
 
 **Independent Test**: Navegar pela página só com teclado, abrir o diálogo de envio, enviar vazio e ouvir a mensagem ligada ao campo.
@@ -239,73 +239,73 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| PED-01 | P1: Ver e buscar | Execute | Implementing |
-| PED-02 | P1: Ver e buscar | Execute | Implementing |
-| PED-03 | P1: Ver e buscar | Execute | Implementing |
-| PED-04 | P1: Ver e buscar | Execute | Implementing |
-| PED-05 | P1: Ver e buscar | Execute | Implementing |
-| PED-06 | P1: Ver e buscar | Execute | Implementing |
-| PED-07 | P1: Ver e buscar | Execute | Implementing |
-| PED-08 | P1: Ver e buscar | Execute | Implementing |
-| PED-09 | P1: Ver e buscar | Execute | Implementing |
-| PED-10 | P1: Ver e buscar | Execute | Implementing |
-| PED-11 | P1: Ver e buscar | Execute | Implementing |
-| PED-12 | P1: Detalhe | Execute | Implementing |
-| PED-13 | P1: Detalhe | Execute | Implementing |
-| PED-14 | P1: Detalhe | Execute | Implementing |
-| PED-15 | P1: Detalhe | Execute | Implementing |
-| PED-16 | P1: Detalhe | Execute | Implementing |
-| PED-17 | P1: Detalhe | Execute | Implementing |
-| PED-18 | P1: Detalhe | Execute | Implementing |
-| PED-19 | P1: Mudar o status | Execute | Implementing |
-| PED-20 | P1: Mudar o status | Execute | Implementing |
-| PED-21 | P1: Mudar o status | Execute | Implementing |
-| PED-22 | P1: Mudar o status | Execute | Implementing |
-| PED-23 | P1: Mudar o status | Execute | Implementing |
-| PED-24 | P1: Mudar o status | Execute | Implementing |
-| PED-25 | P1: Mudar o status | Execute | Implementing |
-| PED-26 | P1: Mudar o status | Execute | Implementing |
-| PED-27 | P1: Mudar o status | Execute | Implementing |
-| PED-28 | P1: Mudar o status | Execute | Implementing |
-| PED-29 | P1: Mudar o status | Execute | Implementing |
-| PED-30 | P1: Mudar o status | Execute | Implementing |
-| PED-31 | P1: Mudar o status | Execute | Implementing |
-| PED-32 | P1: Mudar o status | Execute | Implementing |
-| PED-33 | P1: Mudar o status | Execute | Implementing |
-| PED-34 | P1: Duas abas | Execute | Implementing |
-| PED-35 | P1: Duas abas | Execute | Implementing |
-| PED-36 | P1: Duas abas | Execute | Implementing |
-| PED-37 | P1: Etiqueta | Execute | Implementing |
-| PED-38 | P1: Etiqueta | Execute | Implementing |
-| PED-39 | P1: Etiqueta | Execute | Implementing |
-| PED-40 | P1: Etiqueta | Execute | Implementing |
-| PED-41 | P1: Etiqueta | Execute | Implementing |
-| PED-42 | P1: Etiqueta | Execute | Implementing |
-| PED-43 | P1: Etiqueta | Execute | Implementing |
-| PED-44 | P1: Etiqueta | Execute | Implementing |
-| PED-45 | P1: Etiqueta | Execute | Implementing |
-| PED-46 | P1: Etiqueta | Execute | Implementing |
-| PED-47 | P1: Etiqueta | Execute | Implementing |
-| PED-48 | P1: Etiqueta | Execute | Implementing |
-| PED-49 | P1: Etiqueta | Execute | Implementing |
-| PED-50 | P1: Etiqueta | Execute | Implementing |
-| PED-51 | P1: Etiqueta | Execute | Implementing |
-| PED-52 | P1: Etiqueta | Execute | Implementing |
-| PED-53 | P1: Etiqueta | Execute | Implementing |
-| PED-54 | P1: Etiqueta | Execute | Implementing |
-| PED-55 | P1: Acesso | Execute | Implementing |
-| PED-56 | P1: Acesso | Execute | Implementing |
-| PED-57 | P1: Acesso | Execute | Implementing |
-| PED-58 | P1: Acesso | Execute | Implementing |
-| PED-59 | P1: Acesso | Execute | Implementing |
-| PED-60 | P1: Acesso | Execute | Implementing |
-| PED-61 | P2: Página acessível | Execute | Implementing |
-| PED-62 | P2: Página acessível | Execute | Implementing |
-| PED-63 | P2: Página acessível | Execute | Implementing |
-| PED-64 | P2: Página acessível | Execute | Implementing |
-| PED-65 | Edge cases | Execute | Implementing |
-| PED-66 | Edge cases | Execute | Implementing |
-| PED-67 | Edge cases | Execute | Implementing |
+| PED-01 | P1: Ver e buscar | Execute | Verified |
+| PED-02 | P1: Ver e buscar | Execute | Verified |
+| PED-03 | P1: Ver e buscar | Execute | Verified |
+| PED-04 | P1: Ver e buscar | Execute | Verified |
+| PED-05 | P1: Ver e buscar | Execute | Verified |
+| PED-06 | P1: Ver e buscar | Execute | Verified |
+| PED-07 | P1: Ver e buscar | Execute | Verified |
+| PED-08 | P1: Ver e buscar | Execute | Verified |
+| PED-09 | P1: Ver e buscar | Execute | Verified |
+| PED-10 | P1: Ver e buscar | Execute | Verified |
+| PED-11 | P1: Ver e buscar | Execute | Verified |
+| PED-12 | P1: Detalhe | Execute | Verified |
+| PED-13 | P1: Detalhe | Execute | Verified |
+| PED-14 | P1: Detalhe | Execute | Verified |
+| PED-15 | P1: Detalhe | Execute | Verified |
+| PED-16 | P1: Detalhe | Execute | Verified |
+| PED-17 | P1: Detalhe | Execute | Verified |
+| PED-18 | P1: Detalhe | Execute | Verified |
+| PED-19 | P1: Mudar o status | Execute | Verified |
+| PED-20 | P1: Mudar o status | Execute | Verified |
+| PED-21 | P1: Mudar o status | Execute | Verified |
+| PED-22 | P1: Mudar o status | Execute | Verified |
+| PED-23 | P1: Mudar o status | Execute | Verified |
+| PED-24 | P1: Mudar o status | Execute | Verified |
+| PED-25 | P1: Mudar o status | Execute | Verified |
+| PED-26 | P1: Mudar o status | Execute | Verified |
+| PED-27 | P1: Mudar o status | Execute | Verified |
+| PED-28 | P1: Mudar o status | Execute | Verified |
+| PED-29 | P1: Mudar o status | Execute | Verified |
+| PED-30 | P1: Mudar o status | Execute | Verified |
+| PED-31 | P1: Mudar o status | Execute | Verified |
+| PED-32 | P1: Mudar o status | Execute | Verified |
+| PED-33 | P1: Mudar o status | Execute | Verified |
+| PED-34 | P1: Duas abas | Execute | Verified |
+| PED-35 | P1: Duas abas | Execute | Verified |
+| PED-36 | P1: Duas abas | Execute | Verified |
+| PED-37 | P1: Etiqueta | Execute | Verified |
+| PED-38 | P1: Etiqueta | Execute | Verified |
+| PED-39 | P1: Etiqueta | Execute | Verified |
+| PED-40 | P1: Etiqueta | Execute | Verified |
+| PED-41 | P1: Etiqueta | Execute | Verified |
+| PED-42 | P1: Etiqueta | Execute | Verified |
+| PED-43 | P1: Etiqueta | Execute | Verified |
+| PED-44 | P1: Etiqueta | Execute | Verified |
+| PED-45 | P1: Etiqueta | Execute | Verified |
+| PED-46 | P1: Etiqueta | Execute | Verified |
+| PED-47 | P1: Etiqueta | Execute | Verified |
+| PED-48 | P1: Etiqueta | Execute | Verified |
+| PED-49 | P1: Etiqueta | Execute | Verified |
+| PED-50 | P1: Etiqueta | Execute | Verified |
+| PED-51 | P1: Etiqueta | Execute | Verified |
+| PED-52 | P1: Etiqueta | Execute | Verified |
+| PED-53 | P1: Etiqueta | Execute | Verified |
+| PED-54 | P1: Etiqueta | Execute | Verified |
+| PED-55 | P1: Acesso | Execute | Verified |
+| PED-56 | P1: Acesso | Execute | Verified |
+| PED-57 | P1: Acesso | Execute | Verified |
+| PED-58 | P1: Acesso | Execute | Verified |
+| PED-59 | P1: Acesso | Execute | Verified |
+| PED-60 | P1: Acesso | Execute | Verified |
+| PED-61 | P2: Página acessível | Execute | Verified |
+| PED-62 | P2: Página acessível | Execute | Verified |
+| PED-63 | P2: Página acessível | Execute | Verified |
+| PED-64 | P2: Página acessível | Execute | Verified |
+| PED-65 | Edge cases | Execute | Verified |
+| PED-66 | Edge cases | Execute | Verified |
+| PED-67 | Edge cases | Execute | Verified |
 
 **Coverage:** 67 total, 67 mapped to tasks (T1–T19), 0 unmapped
 
