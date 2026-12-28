@@ -20,6 +20,28 @@ export interface OrderList {
   meta: { pagination: { page: number; pageSize: number; pageCount: number; total: number } };
 }
 
+export interface OrderItem {
+  productName: string;
+  variantDescription: string | null;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface OrderDetail extends OrderSummary {
+  paymentMethod: 'pix' | 'card' | null;
+  items: OrderItem[];
+  subtotal: number;
+  couponCode: string | null;
+  couponDiscount: number;
+  pixDiscount: number;
+  shippingTotal: number;
+  addressLines: string[];
+  shippingService: string | null;
+  shippingCarrier: string | null;
+  shippingDeadline: number | null;
+  trackingCode: string | null;
+}
+
 export const STATUS_LABELS: Record<OrderStatus, string> = {
   pending_payment: 'Aguardando pagamento',
   paid: 'Pago',
@@ -33,6 +55,16 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
 
 export function statusLabel(status: string): string {
   return STATUS_LABELS[status as OrderStatus] ?? status;
+}
+
+const PAYMENT_METHOD_LABELS = { pix: 'Pix', card: 'Cartão de crédito' } as const;
+
+export function paymentMethodLabel(method: 'pix' | 'card'): string {
+  return PAYMENT_METHOD_LABELS[method];
+}
+
+export function formatDeadline(days: number): string {
+  return days === 1 ? '1 dia útil' : `${days} dias úteis`;
 }
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', {

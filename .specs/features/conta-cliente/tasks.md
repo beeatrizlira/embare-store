@@ -1183,12 +1183,14 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Mostra itens, valores, descontos só quando houver, endereço, serviço com prazo e rastreio quando houver
-- [ ] 404 do backend → "Pedido não encontrado." com status 404
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Mostra itens, valores, descontos só quando houver, endereço, serviço com prazo e rastreio quando houver
+- [x] 404 do backend → "Pedido não encontrado." com status 404
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria o detalhe do pedido em minha conta`
 
 ---
 
