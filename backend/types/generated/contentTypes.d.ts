@@ -760,6 +760,7 @@ export interface ApiPedidoPedido extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     melhor_envio_cart_id: Schema.Attribute.String;
     melhor_envio_label_url: Schema.Attribute.String;
+    melhor_envio_lock_at: Schema.Attribute.DateTime & Schema.Attribute.Private;
     metadata: Schema.Attribute.JSON;
     needsReview: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     notes: Schema.Attribute.Text;
@@ -780,6 +781,8 @@ export interface ApiPedidoPedido extends Struct.CollectionTypeSchema {
       Schema.Attribute.Unique;
     publishedAt: Schema.Attribute.DateTime;
     recipient_address: Schema.Attribute.JSON;
+    reviewedAt: Schema.Attribute.DateTime;
+    reviewedBy: Schema.Attribute.String & Schema.Attribute.Private;
     shipping_carrier: Schema.Attribute.String;
     shipping_deadline: Schema.Attribute.Integer;
     shipping_price: Schema.Attribute.Decimal;
