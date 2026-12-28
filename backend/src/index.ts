@@ -1,4 +1,6 @@
 import type { Core } from '@strapi/strapi';
+import { accountEmailWarnings } from './modules/accounts/infrastructure/container';
+import { configureAccounts } from './modules/accounts/infrastructure/strapi/configure-accounts';
 import { emailConfigWarnings } from './modules/order-emails/infrastructure/container';
 import { ordersAdminRouter } from './modules/orders/infrastructure/http/admin-routes';
 
@@ -262,5 +264,7 @@ export default {
   async bootstrap({ strapi }: { strapi: any }) {
     await migrateLegacyOrderItems(strapi);
     for (const warning of emailConfigWarnings(process.env)) strapi.log.warn(warning);
+    await configureAccounts(strapi);
+    for (const warning of accountEmailWarnings(process.env)) strapi.log.warn(warning);
   },
 };

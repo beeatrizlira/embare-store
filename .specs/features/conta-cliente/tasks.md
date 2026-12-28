@@ -640,13 +640,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Sem `RESEND_API_KEY` ou `EMAIL_FROM` → aviso `[email] e-mails de conta desligados: falta {VAR}` e envio desligado
-- [ ] Com a configuração → envio pelo `ResendEmailSender`
-- [ ] `src/index.ts` roda `configureAccounts` e os avisos
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Sem `RESEND_API_KEY` ou `EMAIL_FROM` → aviso `[email] e-mails de conta desligados: falta {VAR}` e envio desligado
+- [x] Com a configuração → envio pelo `ResendEmailSender`
+- [x] `src/index.ts` roda `configureAccounts` e os avisos
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): monta o módulo de contas e configura no bootstrap`
 
 ---
 
