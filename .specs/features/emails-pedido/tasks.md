@@ -163,16 +163,18 @@ T5 → T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Envia a confirmação ao e-mail da cliente e o aviso ao e-mail da loja, os dois com `from` da configuração
-- [ ] Pedido em revisão recebe a mesma confirmação e o aviso de revisão
-- [ ] Falha num envio vira log com pedido, tipo e status (ou "sem resposta") e o outro e-mail sai mesmo assim
-- [ ] Sem e-mail da loja na configuração, só a confirmação sai
-- [ ] Sem e-mail da cliente, registra "[email] pedido {id}: confirmação sem destinatário" e envia o aviso
-- [ ] Nenhum log contém e-mail, nome ou endereço
-- [ ] Gate check passes: Quick
+- [x] Envia a confirmação ao e-mail da cliente e o aviso ao e-mail da loja, os dois com `from` da configuração
+- [x] Pedido em revisão recebe a mesma confirmação e o aviso de revisão
+- [x] Falha num envio vira log com pedido, tipo e status (ou "sem resposta") e o outro e-mail sai mesmo assim
+- [x] Sem e-mail da loja na configuração, só a confirmação sai
+- [x] Sem e-mail da cliente, registra "[email] pedido {id}: confirmação sem destinatário" e envia o aviso
+- [x] Nenhum log contém e-mail, nome ou endereço
+- [x] Gate check passes: Quick
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
+**Commit**: `feat(emails): envia a confirmação e o aviso do pedido pago`
 
 ---
 
