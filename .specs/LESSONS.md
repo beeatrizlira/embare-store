@@ -104,6 +104,12 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: spec.md Assumptions
 - last seen: 2026-12-28T12:14:47Z
 
+### L-016 - Requisito de efeito colateral depois do commit exige um fake de transação que exponha se há transação aberta e uma asserção de que o efeito roda fora dela; ler o estado gravado não basta.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `checkout/application` · harmful: 0
+- features: emails-pedido
+- evidence: validation.md M22 / MAIL-13 / backend/src/modules/checkout/application/testing/fakes.ts:155 (checkout/application)
+- last seen: 2026-12-28T14:52:03Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

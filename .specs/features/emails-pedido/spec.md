@@ -153,33 +153,33 @@ Hoje, quando um pagamento é confirmado, ninguém fica sabendo: a cliente não r
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| MAIL-01 | P1: Confirmação da cliente | - | Pending |
-| MAIL-02 | P1: Confirmação da cliente | - | Pending |
-| MAIL-03 | P1: Confirmação da cliente | - | Pending |
-| MAIL-04 | P1: Confirmação da cliente | - | Pending |
-| MAIL-05 | P1: Confirmação da cliente | - | Pending |
-| MAIL-06 | P1: Confirmação da cliente | - | Pending |
-| MAIL-07 | P1: Aviso da loja | - | Pending |
-| MAIL-08 | P1: Aviso da loja | - | Pending |
-| MAIL-09 | P1: Aviso da loja | - | Pending |
-| MAIL-10 | P1: Aviso da loja | - | Pending |
-| MAIL-11 | P1: Aviso da loja | - | Pending |
-| MAIL-12 | P1: Aviso da loja | - | Pending |
-| MAIL-13 | P1: E-mail não atrapalha | - | Pending |
-| MAIL-14 | P1: E-mail não atrapalha | - | Pending |
-| MAIL-15 | P1: E-mail não atrapalha | - | Pending |
-| MAIL-16 | P1: E-mail não atrapalha | - | Pending |
-| MAIL-17 | P1: E-mail não atrapalha | - | Pending |
-| MAIL-18 | P1: E-mail não atrapalha | - | Pending |
-| MAIL-19 | P1: E-mail não atrapalha | - | Pending |
-| MAIL-20 | P1: E-mails seguros | - | Pending |
-| MAIL-21 | P1: E-mails seguros | - | Pending |
-| MAIL-22 | P1: E-mails seguros | - | Pending |
-| MAIL-23 | P1: E-mails seguros | - | Pending |
-| MAIL-24 | Edge cases | - | Pending |
-| MAIL-25 | Edge cases | - | Pending |
-| MAIL-26 | Edge cases | - | Pending |
-| MAIL-27 | Edge cases | - | Pending |
+| MAIL-01 | P1: Confirmação da cliente | Execute | Verified |
+| MAIL-02 | P1: Confirmação da cliente | Execute | Verified |
+| MAIL-03 | P1: Confirmação da cliente | Execute | Verified |
+| MAIL-04 | P1: Confirmação da cliente | Execute | Verified |
+| MAIL-05 | P1: Confirmação da cliente | Execute | Verified |
+| MAIL-06 | P1: Confirmação da cliente | Execute | Verified |
+| MAIL-07 | P1: Aviso da loja | Execute | Verified |
+| MAIL-08 | P1: Aviso da loja | Execute | Verified |
+| MAIL-09 | P1: Aviso da loja | Execute | Verified |
+| MAIL-10 | P1: Aviso da loja | Execute | Verified |
+| MAIL-11 | P1: Aviso da loja | Execute | Verified |
+| MAIL-12 | P1: Aviso da loja | Execute | Verified |
+| MAIL-13 | P1: E-mail não atrapalha | Execute | Verified |
+| MAIL-14 | P1: E-mail não atrapalha | Execute | Verified |
+| MAIL-15 | P1: E-mail não atrapalha | Execute | Verified |
+| MAIL-16 | P1: E-mail não atrapalha | Execute | Verified |
+| MAIL-17 | P1: E-mail não atrapalha | Execute | Verified |
+| MAIL-18 | P1: E-mail não atrapalha | Execute | Verified |
+| MAIL-19 | P1: E-mail não atrapalha | Execute | Verified |
+| MAIL-20 | P1: E-mails seguros | Execute | Verified |
+| MAIL-21 | P1: E-mails seguros | Execute | Verified |
+| MAIL-22 | P1: E-mails seguros | Execute | Verified |
+| MAIL-23 | P1: E-mails seguros | Execute | Verified |
+| MAIL-24 | Edge cases | Execute | Verified |
+| MAIL-25 | Edge cases | Execute | Verified |
+| MAIL-26 | Edge cases | Execute | Verified |
+| MAIL-27 | Edge cases | Execute | Verified |
 
 **Coverage:** 27 total, 0 mapped to tasks, 27 unmapped ⚠️
 

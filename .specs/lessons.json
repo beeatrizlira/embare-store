@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 16,
+  "next_id": 17,
   "lessons": [
     {
       "id": "L-001",
@@ -274,6 +274,24 @@
       ],
       "created": "2026-12-28T12:14:47Z",
       "last_seen": "2026-12-28T12:14:47Z"
+    },
+    {
+      "id": "L-016",
+      "key": "surviving_mutant::requisito de efeito colateral depois do commit exige um fake de transacao que exponha se ha transacao aberta e uma assercao de que o efeito roda fora dela ler o estado gravado nao basta",
+      "text": "Requisito de efeito colateral depois do commit exige um fake de transação que exponha se há transação aberta e uma asserção de que o efeito roda fora dela; ler o estado gravado não basta.",
+      "signal": "surviving_mutant",
+      "scope": "checkout/application",
+      "status": "candidate",
+      "features": [
+        "emails-pedido"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "validation.md M22 / MAIL-13 / backend/src/modules/checkout/application/testing/fakes.ts:155 (checkout/application)"
+      ],
+      "created": "2026-12-28T14:52:03Z",
+      "last_seen": "2026-12-28T14:52:03Z"
     }
   ]
 }

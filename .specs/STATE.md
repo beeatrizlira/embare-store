@@ -84,12 +84,13 @@
 
 ## Handoff
 
-- **Feature**: `.specs/features/pedidos-admin` (+ correção dos bugs conhecidos, sem spec formal)
-- **Phase / Task**: Execute concluído; Verifier PASS na rodada 2 (rodada 1 FAIL por dois mutantes de teste, corrigidos)
-- **Completed**: pedidos-admin T1–T19 + 8 correções da rodada 1 + lacunas da rodada 2; 8 bugs do checklist (branch `fix/bugs-conhecidos`); tudo junto no branch `feat/bugs-e-pedidos-admin`
+- **Feature**: `.specs/features/emails-pedido`
+- **Phase / Task**: Execute concluído; Verifier PASS na rodada 2 (rodada 1 FAIL por um mutante sobrevivente em MAIL-13, corrigido em `1c20887`)
+- **Completed**: emails-pedido T1–T8 + correção do teste de MAIL-13; antes disso, na main local: CNPJ do remetente em `company_document` (`a21b4c3`) e confirmação em português com foco no título (`a48970d`)
 - **In-progress** (file:line): none
-- **Next step**: conferir a página "Pedidos" no admin logada no navegador; confirmar no sandbox do Melhor Envio o estado de carrinho pendente e o 404; depois decidir merge/push
-- **Blockers**: nenhum no código; contas de produção (Asaas, Melhor Envio) dependem da titular
-- **Pendências fora da feature**: `GET /api/me/pedidos/:id` (`pedido.meOne`) devolve a linha crua (expõe `publicToken`); `includeUnparsed` em `backend/config/middlewares.ts` não é mais necessário; `stripe` ainda listado no `package-lock.json` da raiz; carrinhos já salvos no navegador mantêm o preço antigo; links do menu e rodapé apontam para `/coleções` (com acento)
+- **Next step**: decidir merge/push de `feat/emails-pedido`; depois criar a conta no Resend, verificar o domínio da loja e preencher `RESEND_API_KEY`, `EMAIL_FROM` e `STORE_NOTIFICATION_EMAIL`; próximo item do checklist: Conta da cliente
+- **Observações não bloqueantes do Verifier**: MAIL-21 conferido nos dados do e-mail, não no corpo enviado; falta teste de Resend falhando com pedido em revisão; com `STORE_PUBLIC_URL` vazia o link da cliente sai relativo e nada avisa na inicialização
+- **Blockers**: nenhum no código; contas de produção (Asaas, Melhor Envio, Resend) dependem da titular
+- **Pendências fora da feature**: `GET /api/me/pedidos/:id` (`pedido.meOne`) devolve a linha crua (expõe `publicToken`); `includeUnparsed` em `backend/config/middlewares.ts` não é mais necessário; `stripe` ainda listado no `package-lock.json` da raiz; carrinhos já salvos no navegador mantêm o preço antigo; links do menu e rodapé apontam para `/coleções` (com acento); dados de remetente de teste em `backend/.env`
 - **Uncommitted files**: `CHECKLIST-LANCAMENTO.md`, `backend/docker-compose.yml`, `.claude/`, `backend/.strapi-updater.json`, `backend/public/uploads/*`
-- **Branch**: `feat/bugs-e-pedidos-admin` (local, não enviado)
+- **Branch**: `feat/emails-pedido` (local, não enviado), criado da main local em `a48970d` (main com 2 commits não enviados)
