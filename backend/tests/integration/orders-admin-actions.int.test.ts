@@ -172,12 +172,13 @@ describe('POST /orders/:id/cancel', () => {
     expect(response.body.error.message).toBe('Este pedido já foi reembolsado.');
   });
 
-  it('PED-34: pagamento confirmado depois da leitura vence o cancelamento', async () => {
+  it('PED-19/PED-27: aguardando pagamento com pagamento já confirmado é recusado pela regra do domínio', async () => {
     const order = await seedAdminOrder(app, { status: 'pending_payment', paymentStatus: 'paid', paidAt: null });
 
     const response = await act(order.id, 'cancel');
 
     expect(response.status).toBe(409);
+    expect(response.body.error.message).toBe(PAID_CANCEL);
     expect((await orderRow(app, order.id)).status).toBe('pending_payment');
   });
 });
