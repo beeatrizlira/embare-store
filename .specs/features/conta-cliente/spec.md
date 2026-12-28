@@ -233,63 +233,63 @@ A loja não tem login. A cliente compra como convidada e, depois do pagamento, s
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| CONTA-01 | P1: Criar a conta | - | Pending |
-| CONTA-02 | P1: Criar a conta | - | Pending |
-| CONTA-03 | P1: Criar a conta | - | Pending |
-| CONTA-04 | P1: Criar a conta | - | Pending |
-| CONTA-05 | P1: Criar a conta | - | Pending |
-| CONTA-06 | P1: Criar a conta | - | Pending |
-| CONTA-07 | P1: Criar a conta | - | Pending |
-| CONTA-08 | P1: Criar a conta | - | Pending |
-| CONTA-09 | P1: Criar a conta | - | Pending |
-| CONTA-10 | P1: Criar a conta | - | Pending |
-| CONTA-11 | P1: Criar a conta | - | Pending |
-| CONTA-12 | P1: Entrar e sair | - | Pending |
-| CONTA-13 | P1: Entrar e sair | - | Pending |
-| CONTA-14 | P1: Entrar e sair | - | Pending |
-| CONTA-15 | P1: Entrar e sair | - | Pending |
-| CONTA-16 | P1: Entrar e sair | - | Pending |
-| CONTA-17 | P1: Entrar e sair | - | Pending |
-| CONTA-18 | P1: Entrar e sair | - | Pending |
-| CONTA-19 | P1: Entrar e sair | - | Pending |
-| CONTA-20 | P1: Entrar e sair | - | Pending |
-| CONTA-21 | P1: Recuperar a senha | - | Pending |
-| CONTA-22 | P1: Recuperar a senha | - | Pending |
-| CONTA-23 | P1: Recuperar a senha | - | Pending |
-| CONTA-24 | P1: Recuperar a senha | - | Pending |
-| CONTA-25 | P1: Recuperar a senha | - | Pending |
-| CONTA-26 | P1: Ver meus pedidos | - | Pending |
-| CONTA-27 | P1: Ver meus pedidos | - | Pending |
-| CONTA-28 | P1: Ver meus pedidos | - | Pending |
-| CONTA-29 | P1: Ver meus pedidos | - | Pending |
-| CONTA-30 | P1: Ver meus pedidos | - | Pending |
-| CONTA-31 | P1: Ver meus pedidos | - | Pending |
-| CONTA-32 | P1: Ver meus pedidos | - | Pending |
-| CONTA-33 | P1: Ver meus pedidos | - | Pending |
-| CONTA-34 | P1: Comprar logada | - | Pending |
-| CONTA-35 | P1: Comprar logada | - | Pending |
-| CONTA-36 | P1: Comprar logada | - | Pending |
-| CONTA-37 | P1: Comprar logada | - | Pending |
-| CONTA-38 | P1: Comprar logada | - | Pending |
-| CONTA-39 | P2: Editar dados | - | Pending |
-| CONTA-40 | P2: Editar dados | - | Pending |
-| CONTA-41 | P2: Editar dados | - | Pending |
-| CONTA-42 | P2: Editar dados | - | Pending |
-| CONTA-43 | P2: Editar dados | - | Pending |
-| CONTA-44 | P2: Trocar a senha | - | Pending |
-| CONTA-45 | P2: Trocar a senha | - | Pending |
-| CONTA-46 | P2: Trocar a senha | - | Pending |
-| CONTA-47 | P2: Excluir a conta | - | Pending |
-| CONTA-48 | P2: Excluir a conta | - | Pending |
-| CONTA-49 | P2: Excluir a conta | - | Pending |
-| CONTA-50 | P2: Excluir a conta | - | Pending |
-| CONTA-51 | Edge cases | - | Pending |
-| CONTA-52 | Edge cases | - | Pending |
-| CONTA-53 | Edge cases | - | Pending |
-| CONTA-54 | Edge cases | - | Pending |
-| CONTA-55 | Edge cases | - | Pending |
-| CONTA-56 | Edge cases | - | Pending |
-| CONTA-57 | Edge cases | - | Pending |
+| CONTA-01 | P1: Criar a conta | Execute | Verified |
+| CONTA-02 | P1: Criar a conta | Execute | Verified |
+| CONTA-03 | P1: Criar a conta | Execute | Verified |
+| CONTA-04 | P1: Criar a conta | Execute | Verified |
+| CONTA-05 | P1: Criar a conta | Execute | Verified |
+| CONTA-06 | P1: Criar a conta | Execute | Verified |
+| CONTA-07 | P1: Criar a conta | Execute | Verified |
+| CONTA-08 | P1: Criar a conta | Execute | Verified |
+| CONTA-09 | P1: Criar a conta | Execute | Verified |
+| CONTA-10 | P1: Criar a conta | Execute | Verified |
+| CONTA-11 | P1: Criar a conta | Execute | Verified |
+| CONTA-12 | P1: Entrar e sair | Execute | Verified |
+| CONTA-13 | P1: Entrar e sair | Execute | Verified |
+| CONTA-14 | P1: Entrar e sair | Execute | Verified |
+| CONTA-15 | P1: Entrar e sair | Execute | Verified |
+| CONTA-16 | P1: Entrar e sair | Execute | Verified |
+| CONTA-17 | P1: Entrar e sair | Execute | Verified |
+| CONTA-18 | P1: Entrar e sair | Execute | Verified |
+| CONTA-19 | P1: Entrar e sair | Execute | Verified |
+| CONTA-20 | P1: Entrar e sair | Execute | Verified |
+| CONTA-21 | P1: Recuperar a senha | Execute | Verified |
+| CONTA-22 | P1: Recuperar a senha | Execute | Verified |
+| CONTA-23 | P1: Recuperar a senha | Execute | Verified |
+| CONTA-24 | P1: Recuperar a senha | Execute | Verified |
+| CONTA-25 | P1: Recuperar a senha | Execute | Verified |
+| CONTA-26 | P1: Ver meus pedidos | Execute | Verified |
+| CONTA-27 | P1: Ver meus pedidos | Execute | Verified |
+| CONTA-28 | P1: Ver meus pedidos | Execute | Verified |
+| CONTA-29 | P1: Ver meus pedidos | Execute | Verified |
+| CONTA-30 | P1: Ver meus pedidos | Execute | Verified |
+| CONTA-31 | P1: Ver meus pedidos | Execute | Verified |
+| CONTA-32 | P1: Ver meus pedidos | Execute | Verified |
+| CONTA-33 | P1: Ver meus pedidos | Execute | Verified |
+| CONTA-34 | P1: Comprar logada | Execute | Verified |
+| CONTA-35 | P1: Comprar logada | Execute | Verified |
+| CONTA-36 | P1: Comprar logada | Execute | Verified |
+| CONTA-37 | P1: Comprar logada | Execute | Verified |
+| CONTA-38 | P1: Comprar logada | Execute | Verified |
+| CONTA-39 | P2: Editar dados | Execute | Verified |
+| CONTA-40 | P2: Editar dados | Execute | Verified |
+| CONTA-41 | P2: Editar dados | Execute | Verified |
+| CONTA-42 | P2: Editar dados | Execute | Verified |
+| CONTA-43 | P2: Editar dados | Execute | Verified |
+| CONTA-44 | P2: Trocar a senha | Execute | Verified |
+| CONTA-45 | P2: Trocar a senha | Execute | Verified |
+| CONTA-46 | P2: Trocar a senha | Execute | Verified |
+| CONTA-47 | P2: Excluir a conta | Execute | Verified |
+| CONTA-48 | P2: Excluir a conta | Execute | Verified |
+| CONTA-49 | P2: Excluir a conta | Execute | Verified |
+| CONTA-50 | P2: Excluir a conta | Execute | Verified |
+| CONTA-51 | Edge cases | Execute | Verified |
+| CONTA-52 | Edge cases | Execute | Verified |
+| CONTA-53 | Edge cases | Execute | Verified |
+| CONTA-54 | Edge cases | Execute | Verified |
+| CONTA-55 | Edge cases | Execute | Verified |
+| CONTA-56 | Edge cases | Execute | Verified |
+| CONTA-57 | Edge cases | Execute | Verified |
 
 **Coverage:** 57 total, 0 mapped to tasks, 57 unmapped ⚠️ (mapeados na fase de tarefas)
 

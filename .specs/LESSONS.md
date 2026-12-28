@@ -110,6 +110,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: validation.md M22 / MAIL-13 / backend/src/modules/checkout/application/testing/fakes.ts:155 (checkout/application)
 - last seen: 2026-12-28T14:52:03Z
 
+### L-017 - Componente pai que aplica o estado da conta ao envio (e-mail, campos escondidos) precisa de teste próprio; testar só o filho que avisa o estado não basta.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `frontend/components` · harmful: 0
+- features: conta-cliente
+- evidence: F13/F18 frontend/src/components/CartPage/index.tsx:64,215 (frontend/components)
+- last seen: 2026-12-28T18:21:24Z
+
+### L-018 - Critério que depende de comportamento já existente (token inválido vira convidada) precisa de teste de rota na própria feature; não presuma que o código antigo está coberto.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `tests/integration` · harmful: 0
+- features: conta-cliente
+- evidence: CONTA-38 sem teste (backend/src/api/pedido/controllers/pedido.ts:49) (tests/integration)
+- last seen: 2026-12-28T18:21:24Z
+
+### L-019 - Atrás do servidor do Next o IP visto pelo Strapi é sempre o mesmo; chave de limite com IP e sem e-mail vira balde único da loja, então use o IP real repassado ou um segredo da requisição.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `backend/routes` · harmful: 0
+- features: conta-cliente
+- evidence: backend/src/api/conta/routes/conta.ts:1 (rateLimit sem email no corpo) (backend/routes)
+- last seen: 2026-12-28T18:21:24Z
+
+### L-020 - Texto visível citado na spec deve ser conferido letra por letra contra a spec, não contra o texto atual do componente reaproveitado.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `frontend` · harmful: 0
+- features: conta-cliente
+- evidence: frontend/src/components/Pagination/index.tsx:87 (Proxima) (frontend)
+- last seen: 2026-12-28T18:21:24Z
+
+### L-021 - Premissa da spec que o código passa a contrariar deve ser atualizada no mesmo commit.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · harmful: 0
+- features: conta-cliente
+- evidence: CONTA-53 backend/src/modules/accounts/infrastructure/strapi/configure-accounts.ts:23
+- last seen: 2026-12-28T18:21:24Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

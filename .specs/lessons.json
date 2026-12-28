@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 17,
+  "next_id": 22,
   "lessons": [
     {
       "id": "L-001",
@@ -292,6 +292,96 @@
       ],
       "created": "2026-12-28T14:52:03Z",
       "last_seen": "2026-12-28T14:52:03Z"
+    },
+    {
+      "id": "L-017",
+      "key": "surviving_mutant::componente pai que aplica o estado da conta ao envio e mail campos escondidos precisa de teste proprio testar so o filho que avisa o estado nao basta",
+      "text": "Componente pai que aplica o estado da conta ao envio (e-mail, campos escondidos) precisa de teste próprio; testar só o filho que avisa o estado não basta.",
+      "signal": "surviving_mutant",
+      "scope": "frontend/components",
+      "status": "candidate",
+      "features": [
+        "conta-cliente"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "F13/F18 frontend/src/components/CartPage/index.tsx:64,215 (frontend/components)"
+      ],
+      "created": "2026-12-28T18:21:24Z",
+      "last_seen": "2026-12-28T18:21:24Z"
+    },
+    {
+      "id": "L-018",
+      "key": "ac_gap::criterio que depende de comportamento ja existente token invalido vira convidada precisa de teste de rota na propria feature nao presuma que o codigo antigo esta coberto",
+      "text": "Critério que depende de comportamento já existente (token inválido vira convidada) precisa de teste de rota na própria feature; não presuma que o código antigo está coberto.",
+      "signal": "ac_gap",
+      "scope": "tests/integration",
+      "status": "candidate",
+      "features": [
+        "conta-cliente"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CONTA-38 sem teste (backend/src/api/pedido/controllers/pedido.ts:49) (tests/integration)"
+      ],
+      "created": "2026-12-28T18:21:24Z",
+      "last_seen": "2026-12-28T18:21:24Z"
+    },
+    {
+      "id": "L-019",
+      "key": "spec_precision_gap::atras do servidor do next o ip visto pelo strapi e sempre o mesmo chave de limite com ip e sem e mail vira balde unico da loja entao use o ip real repassado ou um segredo da requisicao",
+      "text": "Atrás do servidor do Next o IP visto pelo Strapi é sempre o mesmo; chave de limite com IP e sem e-mail vira balde único da loja, então use o IP real repassado ou um segredo da requisição.",
+      "signal": "spec_precision_gap",
+      "scope": "backend/routes",
+      "status": "candidate",
+      "features": [
+        "conta-cliente"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "backend/src/api/conta/routes/conta.ts:1 (rateLimit sem email no corpo) (backend/routes)"
+      ],
+      "created": "2026-12-28T18:21:24Z",
+      "last_seen": "2026-12-28T18:21:24Z"
+    },
+    {
+      "id": "L-020",
+      "key": "spec_precision_gap::texto visivel citado na spec deve ser conferido letra por letra contra a spec nao contra o texto atual do componente reaproveitado",
+      "text": "Texto visível citado na spec deve ser conferido letra por letra contra a spec, não contra o texto atual do componente reaproveitado.",
+      "signal": "spec_precision_gap",
+      "scope": "frontend",
+      "status": "candidate",
+      "features": [
+        "conta-cliente"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "frontend/src/components/Pagination/index.tsx:87 (Proxima) (frontend)"
+      ],
+      "created": "2026-12-28T18:21:24Z",
+      "last_seen": "2026-12-28T18:21:24Z"
+    },
+    {
+      "id": "L-021",
+      "key": "spec_precision_gap::premissa da spec que o codigo passa a contrariar deve ser atualizada no mesmo commit",
+      "text": "Premissa da spec que o código passa a contrariar deve ser atualizada no mesmo commit.",
+      "signal": "spec_precision_gap",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "conta-cliente"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "CONTA-53 backend/src/modules/accounts/infrastructure/strapi/configure-accounts.ts:23"
+      ],
+      "created": "2026-12-28T18:21:24Z",
+      "last_seen": "2026-12-28T18:21:24Z"
     }
   ]
 }
