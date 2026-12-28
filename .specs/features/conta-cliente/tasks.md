@@ -613,13 +613,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Depois de rodar: `POST /api/auth/local/register`, `/api/auth/local` e `/api/auth/forgot-password` respondem 403
-- [ ] Papel Authenticated tem exatamente as permissões do design
-- [ ] Rodar duas vezes não duplica permissões
-- [ ] Gate Full (backend) passa, sem testes removidos
+- [x] Depois de rodar: `POST /api/auth/local/register`, `/api/auth/local` e `/api/auth/forgot-password` respondem 403
+- [x] Papel Authenticated tem exatamente as permissões do design
+- [x] Rodar duas vezes não duplica permissões
+- [x] Gate Full (backend) passa, sem testes removidos
 
 **Tests**: integration
 **Gate**: Full (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): configura o users-permissions pelo código`
 
 ---
 
