@@ -209,16 +209,17 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Detalhe traz todos os campos de PED-12 com os valores do pedido
-- [ ] Pedido inexistente lança `OrderNotFoundError("Pedido não encontrado.")`
-- [ ] O detalhe serializado não contém `publicToken`, CPF, telefone, id do checkout nem id do carrinho
-- [ ] `review` traz motivo (notas), `reviewedAt` e `reviewedBy`
-- [ ] `actions` é o resultado de `availableActions` para o pedido
-- [ ] Gate check passes: Quick
-- [ ] Test count: ≥ 6 testes novos passam
+- [x] Detalhe traz todos os campos de PED-12 com os valores do pedido
+- [x] Pedido inexistente lança `OrderNotFoundError("Pedido não encontrado.")`
+- [x] O detalhe serializado não contém `publicToken`, CPF, telefone, id do checkout nem id do carrinho
+- [x] `review` traz motivo (notas), `reviewedAt` e `reviewedBy`
+- [x] `actions` é o resultado de `availableActions` para o pedido
+- [x] Gate check passes: Quick
+- [x] Test count: ≥ 6 testes novos passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): adiciona caso de uso de detalhe do pedido`
 
