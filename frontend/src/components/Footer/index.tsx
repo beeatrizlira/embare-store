@@ -12,16 +12,12 @@ export default function Footer() {
         <div className={styles.column}>
           <h4>A MARCA</h4>
           <Link href="/sobre">Sobre nós</Link>
-          <Link href="/lojas">Lojas</Link>
-          <Link href="/seja-um-franqueado">Seja um franqueado</Link>
-          <Link href="/grupo">Grupo</Link>
         </div>
 
         {/* INFORMAÇÕES */}
         <div className={styles.column}>
           <h4>INFORMAÇÕES ÚTEIS</h4>
           <Link href="/faq">FAQ</Link>
-          <Link href="/blog">Blog</Link>
           <Link href="/formas-de-pagamento">Formas de pagamento</Link>
           <Link href="/politica-de-privacidade">Política de Privacidade</Link>
           <Link href="/trocas-e-devolucoes">Trocas e Devoluções</Link>
@@ -31,7 +27,6 @@ export default function Footer() {
         {/* CONTATO */}
         <div className={styles.column}>
           <h4>FALE CONOSCO</h4>
-          <Link href="/troca-facil">Troca Fácil</Link>
           <Link href="/contato">Para atendimento: clique aqui</Link>
           <span className={styles.phone}>(11) 99999-9999</span>
         </div>
@@ -62,7 +57,7 @@ export default function Footer() {
         </div>
 
         <p className={styles.copy}>
-          © {new Date().getFullYear()} Sua Loja. Todos os direitos reservados.
+          © {new Date().getFullYear()} Embare Pearls. Todos os direitos reservados.
         </p>
       </div>
     </footer>
