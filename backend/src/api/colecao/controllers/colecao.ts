@@ -17,6 +17,10 @@ export default factories.createCoreController(
         .service('api::colecao.colecao')
         .findBySlug(slug);
 
+      if (!colecao) {
+        return ctx.notFound('Coleção não encontrada');
+      }
+
       ctx.body = {
         id: colecao.id,
         title: colecao.title,
