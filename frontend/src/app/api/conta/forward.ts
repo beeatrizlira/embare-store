@@ -21,6 +21,10 @@ export function forbiddenResponse(): NextResponse {
   return NextResponse.json({ error: 'forbidden' }, { status: 403 });
 }
 
+export function unauthorizedResponse(): NextResponse {
+  return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+}
+
 export function strapiErrorResponse(result: StrapiServerResult): NextResponse {
   if (result.error === 'unavailable') return NextResponse.json({ error: 'unavailable' }, { status: 503 });
   if (result.status === 429) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
@@ -31,13 +35,11 @@ export function strapiErrorResponse(result: StrapiServerResult): NextResponse {
     return NextResponse.json(body, { status: result.status });
   }
 
-  if (result.status === 401 || result.status === 403) {
-    return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-  }
+  if (result.status === 401 || result.status === 403) return unauthorizedResponse();
   return NextResponse.json({ error: 'unexpected' }, { status: 502 });
 }
 
-async function readAllowedFields(request: Request, fields: readonly string[]): Promise<Record<string, unknown>> {
+export async function readAllowedFields(request: Request, fields: readonly string[]): Promise<Record<string, unknown>> {
   const raw: unknown = await request.json().catch(() => null);
   if (!raw || typeof raw !== 'object') return {};
 

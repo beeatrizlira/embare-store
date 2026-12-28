@@ -1101,14 +1101,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Sem cookie → 401 sem chamar o Strapi
-- [ ] Trocar senha com sucesso troca o cookie
-- [ ] Excluir com sucesso apaga o cookie
-- [ ] Erros de campo repassados
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Sem cookie → 401 sem chamar o Strapi
+- [x] Trocar senha com sucesso troca o cookie
+- [x] Excluir com sucesso apaga o cookie
+- [x] Erros de campo repassados
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria as rotas de perfil, troca de senha e exclusão`
 
 ---
 
