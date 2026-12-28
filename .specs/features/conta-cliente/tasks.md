@@ -250,16 +250,18 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Cria a conta não confirmada, cria a cliente com o nome e envia o e-mail com `{storePublicUrl}/confirmar-email?confirmation=…`
-- [ ] Banco guarda só o hash do token
-- [ ] E-mail já usado → `EmailTaken` sem enviar nada
-- [ ] Dados inválidos → `ValidationFailed` com os campos, sem criar nada
-- [ ] Falha no envio → sucesso com o log `[email] conta {id}: falha ao enviar confirmação (…)`
-- [ ] Nenhum log contém e-mail, senha ou token
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Cria a conta não confirmada, cria a cliente com o nome e envia o e-mail com `{storePublicUrl}/confirmar-email?confirmation=…`
+- [x] Banco guarda só o hash do token
+- [x] E-mail já usado → `EmailTaken` sem enviar nada
+- [x] Dados inválidos → `ValidationFailed` com os campos, sem criar nada
+- [x] Falha no envio → sucesso com o log `[email] conta {id}: falha ao enviar confirmação (…)`
+- [x] Nenhum log contém e-mail, senha ou token
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cadastra a conta e envia a confirmação por e-mail`
 
 ---
 

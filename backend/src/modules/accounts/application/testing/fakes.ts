@@ -1,0 +1,156 @@
+import { createHash } from 'node:crypto';
+import { EmailTakenError } from '../errors';
+import {
+  EmailSendError,
+  type AccountUser,
+  type AccountUserChange,
+  type Clock,
+  type CustomerProfiles,
+  type EmailMessage,
+  type EmailSender,
+  type Secrets,
+  type SessionTokens,
+  type StoredProfile,
+  type UserAccounts,
+} from '../ports';
+import type { CustomerProfile } from '../../domain/profile';
+
+export { FakeLogger } from '../../../order-emails/application/testing/fakes';
+
+export interface FakeUserRecord extends AccountUser {
+  password: string;
+  confirmationTokenHash: string | null;
+  resetTokenHash: string | null;
+}
+
+const publicUser = ({ id, email, confirmed, blocked }: FakeUserRecord): AccountUser => ({ id, email, confirmed, blocked });
+
+export class FakeUserAccounts implements UserAccounts {
+  readonly records: FakeUserRecord[] = [];
+  readonly created: Array<Record<string, unknown>> = [];
+  readonly deleted: number[] = [];
+  private nextId = 1;
+
+  add(user: Partial<FakeUserRecord> & { email: string }): FakeUserRecord {
+    const record: FakeUserRecord = {
+      id: this.nextId++,
+      password: 'senha-atual-1',
+      confirmed: true,
+      blocked: false,
+      confirmationTokenHash: null,
+      resetTokenHash: null,
+      ...user,
+    };
+    this.records.push(record);
+    return record;
+  }
+
+  get(id: number): FakeUserRecord | undefined {
+    return this.records.find((record) => record.id === id);
+  }
+
+  async findByEmail(email: string): Promise<AccountUser | null> {
+    const record = this.records.find((user) => user.email === email);
+    return record ? publicUser(record) : null;
+  }
+
+  async create(input: { email: string; password: string; confirmationTokenHash: string }): Promise<AccountUser> {
+    this.created.push({ ...input });
+    if (this.records.some((user) => user.email === input.email)) throw new EmailTakenError();
+    return publicUser(this.add({ ...input, confirmed: false, blocked: false }));
+  }
+
+  async findByConfirmationHash(hash: string): Promise<AccountUser | null> {
+    const record = this.records.find((user) => user.confirmationTokenHash === hash);
+    return record ? publicUser(record) : null;
+  }
+
+  async findByResetHash(hash: string): Promise<AccountUser | null> {
+    const record = this.records.find((user) => user.resetTokenHash === hash);
+    return record ? publicUser(record) : null;
+  }
+
+  async update(id: number, change: AccountUserChange): Promise<void> {
+    const record = this.get(id);
+    if (record) Object.assign(record, change);
+  }
+
+  async verifyPassword(id: number, password: string): Promise<boolean> {
+    return this.get(id)?.password === password;
+  }
+
+  async deleteWithProfile(id: number): Promise<void> {
+    const index = this.records.findIndex((record) => record.id === id);
+    if (index >= 0) this.records.splice(index, 1);
+    this.deleted.push(id);
+  }
+}
+
+const EMPTY_PROFILE: StoredProfile = { fullName: '', phone: '', cpf: '', shippingAddress: null };
+
+export class FakeCustomerProfiles implements CustomerProfiles {
+  readonly profiles = new Map<number, StoredProfile>();
+
+  async createForUser(userId: number, fullName: string): Promise<void> {
+    this.profiles.set(userId, { ...EMPTY_PROFILE, fullName });
+  }
+
+  async get(userId: number): Promise<StoredProfile> {
+    if (!this.profiles.has(userId)) this.profiles.set(userId, { ...EMPTY_PROFILE });
+    return this.profiles.get(userId) as StoredProfile;
+  }
+
+  async save(userId: number, profile: CustomerProfile): Promise<void> {
+    this.profiles.set(userId, profile);
+  }
+}
+
+export class FakeEmailSender implements EmailSender {
+  readonly sent: EmailMessage[] = [];
+  private failure: unknown = null;
+
+  failWith(error: unknown = new EmailSendError(500)): void {
+    this.failure = error;
+  }
+
+  async send(message: EmailMessage): Promise<void> {
+    if (this.failure) throw this.failure;
+    this.sent.push(message);
+  }
+}
+
+export class FakeSessionTokens implements SessionTokens {
+  readonly issued: number[] = [];
+
+  issue(userId: number): string {
+    this.issued.push(userId);
+    return `jwt-da-conta-${userId}`;
+  }
+}
+
+export const fakeSha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
+
+export class FakeSecrets implements Secrets {
+  private counter = 0;
+
+  randomHex(bytes: number): string {
+    this.counter += 1;
+    return this.counter.toString(16).padStart(bytes * 2, 'c');
+  }
+
+  sha256(text: string): string {
+    return fakeSha256(text);
+  }
+}
+
+export class FakeClock implements Clock {
+  constructor(private current: Date = new Date('2026-12-28T12:00:00.000Z')) {}
+
+  now(): Date {
+    return new Date(this.current);
+  }
+
+  advance(seconds: number): void {
+    this.current = new Date(this.current.getTime() + seconds * 1000);
+  }
+}
