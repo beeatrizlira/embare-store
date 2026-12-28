@@ -1129,13 +1129,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Sem cookie → redirect para `/entrar?voltar={caminho}`
-- [ ] 401 do Strapi → redirect para `/api/conta/sair?voltar={caminho}`
-- [ ] Com sessão: menu Pedidos, Meus dados, Senha, Excluir conta e botão Sair
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Sem cookie → redirect para `/entrar?voltar={caminho}`
+- [x] 401 do Strapi → redirect para `/api/conta/sair?voltar={caminho}`
+- [x] Com sessão: menu Pedidos, Meus dados, Senha, Excluir conta e botão Sair
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria o layout de minha conta e a guarda da sessão`
 
 ---
 
