@@ -548,14 +548,15 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Os 8 rótulos de PED-09 e os de forma de pagamento de PED-10
-- [ ] `1234.56` → `R$ 1.234,56`; data ISO → `dd/mm/aaaa hh:mm` em Brasília
-- [ ] `errorMessageOf` usa a mensagem do backend ou "Algo deu errado. Tente de novo."
-- [ ] Gate check passes: Quick
-- [ ] Test count: ≥ 8 testes novos passam
+- [x] Os 8 rótulos de PED-09 e os de forma de pagamento de PED-10
+- [x] `1234.56` → `R$ 1.234,56`; data ISO → `dd/mm/aaaa hh:mm` em Brasília
+- [x] `errorMessageOf` usa a mensagem do backend ou "Algo deu errado. Tente de novo."
+- [x] Gate check passes: Quick
+- [x] Test count: ≥ 8 testes novos passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): adiciona rótulos e formatos da página de pedidos`
 
