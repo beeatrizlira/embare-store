@@ -112,15 +112,17 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Senha com 7 caracteres → `password_too_short`; com 8 → válida; com 72 → válida; com 73 → `password_too_long`
-- [ ] Senha com 72 caracteres mas mais de 72 bytes em UTF-8 → `password_too_long`
-- [ ] E-mail com espaços e maiúsculas normalizado; formato inválido → `invalid_email`
-- [ ] Nome vazio ou só espaços → `required`
-- [ ] Confirmação diferente → `passwords_differ`
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Senha com 7 caracteres → `password_too_short`; com 8 → válida; com 72 → válida; com 73 → `password_too_long`
+- [x] Senha com 72 caracteres mas mais de 72 bytes em UTF-8 → `password_too_long`
+- [x] E-mail com espaços e maiúsculas normalizado; formato inválido → `invalid_email`
+- [x] Nome vazio ou só espaços → `required`
+- [x] Confirmação diferente → `passwords_differ`
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): valida nome, e-mail e senha do cadastro`
 
 ---
 
