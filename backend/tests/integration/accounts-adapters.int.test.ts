@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Core } from '@strapi/strapi';
 import { CpfTakenError, EmailTakenError } from '../../src/modules/accounts/application/errors';
+import { StrapiCustomerOrders } from '../../src/modules/accounts/infrastructure/strapi/customer-orders';
 import { StrapiCustomerProfiles } from '../../src/modules/accounts/infrastructure/strapi/customer-profiles';
 import { StrapiUserAccounts } from '../../src/modules/accounts/infrastructure/strapi/user-accounts';
 import { startStrapi, stopStrapi } from './setup/strapi';
@@ -13,6 +14,7 @@ const ORDER_UID = 'api::pedido.pedido';
 let app: Core.Strapi;
 let users: StrapiUserAccounts;
 let profiles: StrapiCustomerProfiles;
+let customerOrders: StrapiCustomerOrders;
 let counter = 0;
 
 const uniqueEmail = (prefix = 'conta') => `${prefix}-${Date.now().toString(36)}${(counter += 1)}@cliente.test`;
@@ -21,6 +23,7 @@ beforeAll(async () => {
   app = await startStrapi();
   users = new StrapiUserAccounts(app);
   profiles = new StrapiCustomerProfiles(app);
+  customerOrders = new StrapiCustomerOrders(app);
 });
 
 afterAll(async () => {
@@ -231,5 +234,118 @@ describe('StrapiCustomerProfiles', () => {
     await profiles.get(id);
 
     expect(await clientesOf(id)).toHaveLength(1);
+  });
+});
+
+describe('StrapiCustomerOrders', () => {
+  const DETAIL_KEYS = [
+    'orderNumber',
+    'createdAt',
+    'status',
+    'total',
+    'paymentMethod',
+    'items',
+    'subtotal',
+    'couponCode',
+    'couponDiscount',
+    'pixDiscount',
+    'shippingTotal',
+    'addressLines',
+    'shippingService',
+    'shippingCarrier',
+    'shippingDeadline',
+    'trackingCode',
+  ].sort();
+
+  async function accountWithCliente() {
+    const user = await createUser();
+    const cliente = await app.db.query(CLIENTE_UID).create({ data: { user: user.id, fullName: 'Conta' } });
+    return { owner: { userId: user.id, email: user.email }, clienteId: cliente.id as number };
+  }
+
+  async function seedOrder(data: { customerEmail: string; createdAt: string; clienteId?: number; extra?: Record<string, unknown> }) {
+    const order = await seedAdminOrder(app, { customerEmail: data.customerEmail, createdAt: new Date(data.createdAt), ...data.extra });
+    if (data.clienteId) await app.db.query(ORDER_UID).update({ where: { id: order.id }, data: { cliente: data.clienteId } });
+    return order;
+  }
+
+  it('CONTA-27: lista o pedido vinculado e o de convidada com o mesmo e-mail em outra caixa, do mais recente ao mais antigo', async () => {
+    const { owner, clienteId } = await accountWithCliente();
+    const other = await accountWithCliente();
+    const linked = await seedOrder({ customerEmail: 'qualquer@cliente.test', createdAt: '2026-12-10T10:00:00Z', clienteId });
+    const guest = await seedOrder({ customerEmail: owner.email.toUpperCase(), createdAt: '2026-12-11T10:00:00Z' });
+    await seedOrder({ customerEmail: `outra-${owner.email}`, createdAt: '2026-12-12T10:00:00Z' });
+    await seedOrder({ customerEmail: owner.email, createdAt: '2026-12-13T10:00:00Z', clienteId: other.clienteId });
+
+    const result = await customerOrders.list(owner, 1, 10);
+
+    expect(result.total).toBe(2);
+    expect(result.rows).toEqual([
+      { orderNumber: guest.orderNumber, createdAt: '2026-12-11T10:00:00.000Z', status: 'paid', total: Number(guest.total) },
+      { orderNumber: linked.orderNumber, createdAt: '2026-12-10T10:00:00.000Z', status: 'paid', total: Number(linked.total) },
+    ]);
+    expect((await customerOrders.list(other.owner, 1, 10)).rows.map((row) => row.orderNumber)).toHaveLength(1);
+  });
+
+  it('CONTA-27: pagina com offset e limite e conta o total com o mesmo filtro', async () => {
+    const { owner, clienteId } = await accountWithCliente();
+    const days = ['01', '02', '03'];
+    const created = [];
+    for (const day of days) created.push(await seedOrder({ customerEmail: owner.email, createdAt: `2026-11-${day}T10:00:00Z`, clienteId }));
+
+    const first = await customerOrders.list(owner, 1, 2);
+    const second = await customerOrders.list(owner, 2, 2);
+
+    expect(first.rows.map((row) => row.orderNumber)).toEqual([created[2].orderNumber, created[1].orderNumber]);
+    expect(second.rows.map((row) => row.orderNumber)).toEqual([created[0].orderNumber]);
+    expect(first.total).toBe(3);
+    expect(second.total).toBe(3);
+  });
+
+  it('CONTA-30 e CONTA-32: detalhe pelo número só com as chaves permitidas', async () => {
+    const { owner, clienteId } = await accountWithCliente();
+    const order = await seedOrder({
+      customerEmail: owner.email,
+      createdAt: '2026-12-20T10:00:00Z',
+      clienteId,
+      extra: { shipping_tracking_code: 'BR123456789BR', notes: 'nota interna', needsReview: true, metadata: { interno: true } },
+    });
+
+    const detail = await customerOrders.findByNumber(owner, order.orderNumber);
+
+    expect(Object.keys(detail!).sort()).toEqual(DETAIL_KEYS);
+    expect(detail).toEqual({
+      orderNumber: order.orderNumber,
+      createdAt: '2026-12-20T10:00:00.000Z',
+      status: 'paid',
+      total: 186,
+      paymentMethod: 'pix',
+      items: [{ productName: 'Anel Lua', variantDescription: 'Prata / 16', quantity: 2, lineTotal: 200 }],
+      subtotal: 200,
+      couponCode: 'BEMVINDA',
+      couponDiscount: 20,
+      pixDiscount: 9,
+      shippingTotal: 15,
+      addressLines: expect.arrayContaining([expect.stringContaining('Rua A')]),
+      shippingService: 'PAC',
+      shippingCarrier: 'Correios',
+      shippingDeadline: 5,
+      trackingCode: 'BR123456789BR',
+    });
+    const serialized = JSON.stringify(detail);
+    for (const secret of [order.publicToken, order.paymentCheckoutId, 'nota interna', '12345678909', '11999999999']) {
+      expect(serialized).not.toContain(secret);
+    }
+  });
+
+  it('CONTA-31: pedido de outra conta ou inexistente → null', async () => {
+    const { owner } = await accountWithCliente();
+    const other = await accountWithCliente();
+    const foreign = await seedOrder({ customerEmail: owner.email, createdAt: '2026-12-21T10:00:00Z', clienteId: other.clienteId });
+    const foreignGuest = await seedOrder({ customerEmail: `outra-${owner.email}`, createdAt: '2026-12-21T10:00:00Z' });
+
+    await expect(customerOrders.findByNumber(owner, foreign.orderNumber)).resolves.toBeNull();
+    await expect(customerOrders.findByNumber(owner, foreignGuest.orderNumber)).resolves.toBeNull();
+    await expect(customerOrders.findByNumber(owner, 'PED-NAO-EXISTE')).resolves.toBeNull();
   });
 });

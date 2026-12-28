@@ -585,14 +585,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Lista pedido vinculado e pedido de convidada com o mesmo e-mail em outra caixa
-- [ ] Não lista pedido de convidada de outro e-mail nem pedido vinculado a outra cliente com o mesmo e-mail
-- [ ] Ordena do mais recente ao mais antigo e pagina
-- [ ] Detalhe por número com só as chaves permitidas
-- [ ] Gate Full (backend) passa, sem testes removidos
+- [x] Lista pedido vinculado e pedido de convidada com o mesmo e-mail em outra caixa
+- [x] Não lista pedido de convidada de outro e-mail nem pedido vinculado a outra cliente com o mesmo e-mail
+- [x] Ordena do mais recente ao mais antigo e pagina
+- [x] Detalhe por número com só as chaves permitidas
+- [x] Gate Full (backend) passa, sem testes removidos
 
 **Tests**: integration
 **Gate**: Full (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): lê os pedidos da cliente no strapi`
 
 ---
 
