@@ -12,6 +12,7 @@ import { updateCurrentCustomerProfile } from '@/services/Strapi/Customer';
 
 interface CustomerDataFormProps {
   initialValue?: CheckoutCustomerData | null;
+  hasCustomerSession?: boolean;
   onSubmit: (value: CheckoutCustomerData) => void | Promise<void>;
 }
 
@@ -23,6 +24,7 @@ interface CustomerFormValues {
 
 export default function CustomerDataForm({
   initialValue,
+  hasCustomerSession = false,
   onSubmit,
 }: CustomerDataFormProps) {
   const validateCpf = useCpfValidation();
@@ -78,11 +80,13 @@ export default function CustomerDataForm({
       phone: values.phone.trim(),
     };
 
-    await updateCurrentCustomerProfile({
-      fullName: customerData.name,
-      cpf: onlyDigits(customerData.cpf),
-      phone: onlyDigits(customerData.phone),
-    });
+    if (hasCustomerSession) {
+      await updateCurrentCustomerProfile({
+        fullName: customerData.name,
+        cpf: onlyDigits(customerData.cpf),
+        phone: onlyDigits(customerData.phone),
+      });
+    }
 
     await onSubmit(customerData);
   }
