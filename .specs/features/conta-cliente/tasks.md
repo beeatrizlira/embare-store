@@ -168,14 +168,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] CPF válido aceito; dígito verificador errado e CPF de dígitos repetidos recusados
-- [ ] Telefone com 9 e 12 dígitos recusado; 10 e 11 aceitos
-- [ ] CEP sem 8 dígitos, UF fora das 27 siglas e campo obrigatório vazio recusados
-- [ ] Complemento vazio aceito; saída normalizada só com dígitos em CPF, telefone e CEP
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] CPF válido aceito; dígito verificador errado e CPF de dígitos repetidos recusados
+- [x] Telefone com 9 e 12 dígitos recusado; 10 e 11 aceitos
+- [x] CEP sem 8 dígitos, UF fora das 27 siglas e campo obrigatório vazio recusados
+- [x] Complemento vazio aceito; saída normalizada só com dígitos em CPF, telefone e CEP
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): valida os dados e o endereço da cliente`
 
 ---
 
