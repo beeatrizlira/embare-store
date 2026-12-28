@@ -58,7 +58,6 @@
     }
 
     &:focus-visible {
-      outline: none;
       border-color: #c8b89a;
       box-shadow: 0 0 0 2px rgba(200, 184, 154, 0.14);
     }
@@ -110,6 +109,10 @@
 
   &:hover {
     background-color: #faf8f3;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
   }
 }
 

@@ -62,4 +62,8 @@
     transform: translateY(-1px);
     filter: brightness(1.05);
   }
+
+  &:focus-visible {
+    outline-color: #f2f5f8;
+  }
 }
