@@ -15,6 +15,8 @@ export interface ActionButton {
 export const CANCEL_CONFIRMATION =
   'Cancelar este pedido? Se a cliente pagar depois, o pedido volta a ficar pago.';
 
+export const CANCEL_CONFIRM_LABEL = 'Sim, cancelar';
+
 const BUTTONS: Record<OrderAction, Omit<ActionButton, 'action'>> = {
   generateLabel: {
     label: 'Gerar etiqueta',

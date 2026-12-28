@@ -26,7 +26,7 @@ import {
   Tr,
   Typography,
 } from '@strapi/design-system';
-import { CANCEL_CONFIRMATION, actionButtons, type ActionButton } from './actions';
+import { CANCEL_CONFIRMATION, CANCEL_CONFIRM_LABEL, actionButtons, type ActionButton } from './actions';
 import {
   REVIEW_BADGE,
   customerNameOf,
@@ -173,6 +173,8 @@ const OrderDetailPage = () => {
   const [state, setState] = React.useState<DetailState>({ kind: 'loading' });
   const [busy, setBusy] = React.useState(false);
   const [labelResult, setLabelResult] = React.useState<LabelResult>(null);
+  const [completedActions, setCompletedActions] = React.useState(0);
+  const headerRef = React.useRef<HTMLDivElement>(null);
 
   const load = React.useCallback(async () => {
     try {
@@ -188,6 +190,17 @@ const OrderDetailPage = () => {
     load();
   }, [load]);
 
+  React.useEffect(() => {
+    if (completedActions === 0) return;
+    const timer = window.setTimeout(() => {
+      const title = headerRef.current?.querySelector<HTMLElement>('h1');
+      if (!title) return;
+      title.tabIndex = -1;
+      title.focus();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [completedActions]);
+
   const run = async (button: ActionButton, body?: Record<string, unknown>): Promise<string | null> => {
     setBusy(true);
     if (button.action === 'generateLabel') setLabelResult(null);
@@ -199,6 +212,7 @@ const OrderDetailPage = () => {
       setState({ kind: 'ready', order: data.data });
       if (button.action === 'generateLabel') setLabelResult({ kind: 'success', url: data.data.shipping.labelUrl });
       toggleNotification({ type: 'success', message: button.successMessage });
+      setCompletedActions((count) => count + 1);
       return null;
     } catch (error) {
       const message = errorMessageOf(error);
@@ -222,11 +236,13 @@ const OrderDetailPage = () => {
   return (
     <Page.Main>
       <Page.Title>{`Pedido ${order.orderNumber}`}</Page.Title>
-      <Layouts.Header
-        navigationAction={<BackButton fallback=".." />}
-        title={`Pedido ${order.orderNumber}`}
-        subtitle={`${statusLabel(order.status)} · criado em ${formatDateTime(order.dates.createdAt)}`}
-      />
+      <div ref={headerRef}>
+        <Layouts.Header
+          navigationAction={<BackButton fallback=".." />}
+          title={`Pedido ${order.orderNumber}`}
+          subtitle={`${statusLabel(order.status)} · criado em ${formatDateTime(order.dates.createdAt)}`}
+        />
+      </div>
       <Layouts.Content>
         <Flex direction="column" alignItems="stretch" gap={4}>
           {order.review.needed && (
@@ -279,9 +295,13 @@ const OrderDetailPage = () => {
                         </Dialog.Trigger>
                         <ConfirmDialog
                           title={button.label}
-                          onConfirm={async () => {
-                            await run(button);
-                          }}
+                          endAction={
+                            <Dialog.Action>
+                              <Button fullWidth variant={button.variant} onClick={() => run(button)}>
+                                {CANCEL_CONFIRM_LABEL}
+                              </Button>
+                            </Dialog.Action>
+                          }
                           startAction={
                             <Dialog.Cancel>
                               <Button variant="tertiary" fullWidth>

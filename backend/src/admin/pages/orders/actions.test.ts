@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CANCEL_CONFIRMATION, actionButtons } from './actions';
+import { CANCEL_CONFIRMATION, CANCEL_CONFIRM_LABEL, actionButtons } from './actions';
 
 describe('PED-18: botões das ações', () => {
   it('só gera botões para as ações recebidas, na ordem recebida', () => {
@@ -29,6 +29,10 @@ describe('PED-18: botões das ações', () => {
     expect(buttons.filter((button) => button.needsConfirmation).map((button) => button.action)).toEqual(['cancel']);
     expect(buttons.find((button) => button.action === 'cancel')?.variant).toBe('danger-light');
     expect(CANCEL_CONFIRMATION).toContain('Se a cliente pagar depois, o pedido volta a ficar pago.');
+  });
+
+  it('PED-31: o botão que confirma o cancelamento fala português', () => {
+    expect(CANCEL_CONFIRM_LABEL).toBe('Sim, cancelar');
   });
 
   it('só "Marcar como enviado" pede o código de rastreio', () => {
