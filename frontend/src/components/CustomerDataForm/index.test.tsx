@@ -34,15 +34,21 @@ describe('CustomerDataForm', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('atualiza o perfil da cliente quando há sessão', async () => {
+  it('com os dados da conta vem preenchido e segue sem gravar o perfil (quem grava é /api/checkout)', async () => {
     const onSubmit = vi.fn();
-    render(<CustomerDataForm onSubmit={onSubmit} hasCustomerSession />);
+    render(
+      <CustomerDataForm
+        onSubmit={onSubmit}
+        initialValue={{ name: 'Maria Silva', cpf: VALID_CPF, phone: '(11) 99999-9999' }}
+      />,
+    );
 
-    await fillAndSubmit();
+    expect(screen.getByLabelText('Nome completo')).toHaveValue('Maria Silva');
+    expect(screen.getByLabelText('CPF')).toHaveValue(VALID_CPF);
+    expect(screen.getByLabelText('Telefone')).toHaveValue('(11) 99999-9999');
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar para endereco' }));
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/clientes\/me$/);
-    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'PUT' });
-    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith({ name: 'Maria Silva', cpf: VALID_CPF, phone: '(11) 99999-9999' });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

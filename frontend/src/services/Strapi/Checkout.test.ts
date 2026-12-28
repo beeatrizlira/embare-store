@@ -43,6 +43,24 @@ describe('createCheckoutSession', () => {
       expect(body).not.toHaveProperty(field);
     }
   });
+
+  it('CONTA-35: posta em /api/checkout do próprio site, que repassa a sessão ao Strapi', async () => {
+    const fetchMock = mockFetch(200, {
+      data: { orderId: 1, orderNumber: 'PED-1', checkoutUrl: 'https://sandbox.asaas.com/checkoutSession/show/abc' },
+    });
+
+    const session = await createCheckoutSession(checkoutInput);
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/checkout');
+    expect(fetchMock.mock.calls[0][1].method).toBe('POST');
+    expect(session.checkoutUrl).toBe('https://sandbox.asaas.com/checkoutSession/show/abc');
+  });
+
+  it('erro repassado por /api/checkout vira a mensagem do backend', async () => {
+    mockFetch(400, { data: null, error: { status: 400, message: 'Produto sem estoque.' } });
+
+    await expect(createCheckoutSession(checkoutInput)).rejects.toThrow('Produto sem estoque.');
+  });
 });
 
 const TOKEN = 'Xk3_pQ9-aB7cD2eF4gH6iJ';

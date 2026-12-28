@@ -1,3 +1,5 @@
+import type { AccountProfile } from './profile';
+
 export interface AccountResponse {
   ok: boolean;
   error?: string;
@@ -26,4 +28,13 @@ export function postAccount(route: string, body: Record<string, string>): Promis
 
 export function putAccount(route: string, body: Record<string, unknown>): Promise<AccountResponse> {
   return sendAccount('PUT', route, body);
+}
+
+export async function getAccountProfile(): Promise<AccountProfile | null> {
+  try {
+    const response = await fetch('/api/conta/perfil', { cache: 'no-store' });
+    return response.ok ? ((await response.json()) as AccountProfile) : null;
+  } catch {
+    return null;
+  }
 }

@@ -8,11 +8,9 @@ import styles from './styles.module.scss';
 import { useCpfValidation } from '@/hooks/useCpfValidation';
 import { formatCpf, formatPhone, onlyDigits } from '@/utils/checkoutMasks';
 import type { CheckoutCustomerData } from '@/components/CheckoutFlow/types';
-import { updateCurrentCustomerProfile } from '@/services/Strapi/Customer';
 
 interface CustomerDataFormProps {
   initialValue?: CheckoutCustomerData | null;
-  hasCustomerSession?: boolean;
   onSubmit: (value: CheckoutCustomerData) => void | Promise<void>;
 }
 
@@ -24,7 +22,6 @@ interface CustomerFormValues {
 
 export default function CustomerDataForm({
   initialValue,
-  hasCustomerSession = false,
   onSubmit,
 }: CustomerDataFormProps) {
   const validateCpf = useCpfValidation();
@@ -74,21 +71,11 @@ export default function CustomerDataForm({
   }, [initialValue, reset]);
 
   async function submit(values: CustomerFormValues) {
-    const customerData = {
+    await onSubmit({
       name: values.name.trim(),
       cpf: values.cpf.trim(),
       phone: values.phone.trim(),
-    };
-
-    if (hasCustomerSession) {
-      await updateCurrentCustomerProfile({
-        fullName: customerData.name,
-        cpf: onlyDigits(customerData.cpf),
-        phone: onlyDigits(customerData.phone),
-      });
-    }
-
-    await onSubmit(customerData);
+    });
   }
 
   return (

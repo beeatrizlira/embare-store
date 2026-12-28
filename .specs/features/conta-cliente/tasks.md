@@ -1318,13 +1318,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Com perfil: campos preenchidos e e-mail sem edição
-- [ ] Sem sessão: link `/entrar?voltar=/carrinho` e fluxo atual intacto
-- [ ] `createCheckoutSession` chama `/api/checkout`
-- [ ] Testes atuais do checkout continuam passando
-- [ ] Gate Build (frontend) passa, sem testes removidos
+- [x] Com perfil: campos preenchidos e e-mail sem edição
+- [x] Sem sessão: link `/entrar?voltar=/carrinho` e fluxo atual intacto
+- [x] `createCheckoutSession` chama `/api/checkout`
+- [x] Testes atuais do checkout continuam passando
+- [x] Gate Build (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Build (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(checkout): preenche o carrinho pela conta e usa /api/checkout`
 
 ---

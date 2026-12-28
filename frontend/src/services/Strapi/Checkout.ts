@@ -64,7 +64,7 @@ function parseCheckoutError(payload: unknown): string {
 export async function createCheckoutSession(
   input: CreateCheckoutSessionInput,
 ): Promise<CheckoutSessionData> {
-  const response = await fetch(`${STRAPI_URL}/api/checkout/session`, {
+  const response = await fetch('/api/checkout', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

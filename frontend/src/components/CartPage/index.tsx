@@ -54,13 +54,14 @@ export default function CartPage() {
   const clearCart = useCartStore((state) => state.clearCart);
   const { subtotal, totalItems } = useCartTotals();
   const [customerEmail, setCustomerEmail] = useState('');
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [isStartingCheckout, setIsStartingCheckout] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
 
   const shippingOrderItems = buildShippingOrderItems(items);
 
   async function handleCheckout(flowData: CheckoutFlowSubmitData) {
-    const normalizedEmail = customerEmail.trim().toLowerCase();
+    const normalizedEmail = (accountEmail ?? customerEmail).trim().toLowerCase();
     if (!isValidEmail(normalizedEmail)) {
       setCheckoutError('Informe um e-mail valido para continuar.');
       return;
@@ -211,6 +212,7 @@ export default function CartPage() {
             <strong>{toCurrency(subtotal)}</strong>
           </p>
 
+          {accountEmail ? null : (
           <label className={styles.emailField}>
             <span>E-mail de confirmacao</span>
             <input
@@ -228,6 +230,7 @@ export default function CartPage() {
               aria-invalid={Boolean(checkoutError)}
             />
           </label>
+          )}
 
           <CheckoutFlow
             customerEmail={customerEmail}
@@ -236,6 +239,7 @@ export default function CartPage() {
             isStartingCheckout={isStartingCheckout}
             checkoutError={checkoutError}
             onCheckout={handleCheckout}
+            onAccountEmail={setAccountEmail}
           />
 
           <small className={styles.summaryNote}>

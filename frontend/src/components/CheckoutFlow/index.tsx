@@ -1,12 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import styles from './styles.module.scss';
 import CustomerDataForm from '@/components/CustomerDataForm';
 import AddressForm from '@/components/AddressForm';
 import ShippingOptions from '@/components/ShippingOptions';
 import PaymentMethodSelector from '@/components/PaymentMethodSelector';
 import { pixPreview } from '@/utils/pixPreview';
+import { formatCpf, formatPhone, formatZipcode } from '@/utils/checkoutMasks';
+import { getAccountProfile } from '@/services/account/client';
+import type { AccountProfile } from '@/services/account/profile';
 import type {
   CheckoutAddressData,
   CheckoutCustomerData,
@@ -22,6 +26,22 @@ interface CheckoutFlowProps {
   isStartingCheckout: boolean;
   checkoutError: string;
   onCheckout: (data: CheckoutFlowSubmitData) => Promise<void>;
+  onAccountEmail?: (email: string) => void;
+}
+
+type AccountState =
+  | { status: 'loading' }
+  | { status: 'guest' }
+  | { status: 'account'; email: string; customer: CheckoutCustomerData | null; address: CheckoutAddressData | null };
+
+function customerFromProfile(profile: AccountProfile): CheckoutCustomerData | null {
+  if (!profile.fullName && !profile.cpf && !profile.phone) return null;
+  return { name: profile.fullName, cpf: formatCpf(profile.cpf), phone: formatPhone(profile.phone) };
+}
+
+function addressFromProfile(profile: AccountProfile): CheckoutAddressData | null {
+  const address = profile.shippingAddress;
+  return address ? { ...address, zipcode: formatZipcode(address.zipcode) } : null;
 }
 
 function toCurrency(value: number): string {
@@ -42,7 +62,9 @@ export default function CheckoutFlow({
   isStartingCheckout,
   checkoutError,
   onCheckout,
+  onAccountEmail,
 }: CheckoutFlowProps) {
+  const [account, setAccount] = useState<AccountState>({ status: 'loading' });
   const [activeStep, setActiveStep] = useState<1 | 2 | 3>(1);
   const [flowState, setFlowState] = useState<CheckoutFlowState>({
     customer: null,
@@ -51,7 +73,35 @@ export default function CheckoutFlow({
     paymentMethod: null,
   });
 
-  const emailReady = isValidEmail(customerEmail.trim().toLowerCase());
+  const accountEmail = account.status === 'account' ? account.email : null;
+  const accountCustomer = account.status === 'account' ? account.customer : null;
+  const accountAddress = account.status === 'account' ? account.address : null;
+
+  useEffect(() => {
+    let active = true;
+    void getAccountProfile().then((profile) => {
+      if (!active) return;
+      setAccount(
+        profile
+          ? {
+              status: 'account',
+              email: profile.email,
+              customer: customerFromProfile(profile),
+              address: addressFromProfile(profile),
+            }
+          : { status: 'guest' },
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (accountEmail) onAccountEmail?.(accountEmail);
+  }, [accountEmail, onAccountEmail]);
+
+  const emailReady = isValidEmail((accountEmail ?? customerEmail).trim().toLowerCase());
   const shippingPrice = flowState.shipping?.price ?? 0;
   const preview = pixPreview(subtotal, shippingPrice);
   const total = flowState.paymentMethod === 'pix' ? preview.pixTotal : preview.cardTotal;
@@ -85,6 +135,17 @@ export default function CheckoutFlow({
 
   return (
     <div className={styles.container}>
+      {account.status === 'account' ? (
+        <p className={styles.account}>
+          E-mail da conta: <strong>{account.email}</strong>
+        </p>
+      ) : null}
+      {account.status === 'guest' ? (
+        <p className={styles.account}>
+          Já tem conta? <Link href="/entrar?voltar=/carrinho">Entrar</Link>
+        </p>
+      ) : null}
+
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
           <div className={styles.sectionTitle}>
@@ -119,7 +180,7 @@ export default function CheckoutFlow({
           </dl>
         ) : (
           <CustomerDataForm
-            initialValue={flowState.customer}
+            initialValue={flowState.customer ?? accountCustomer}
             onSubmit={handleCustomerSubmit}
           />
         )}
@@ -171,7 +232,7 @@ export default function CheckoutFlow({
           </dl>
         ) : (
           <AddressForm
-            initialValue={flowState.address}
+            initialValue={flowState.address ?? accountAddress}
             onSubmit={handleAddressSubmit}
           />
         )}
