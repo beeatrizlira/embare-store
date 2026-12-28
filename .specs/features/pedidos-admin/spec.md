@@ -251,9 +251,9 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-10 | P1: Ver e buscar | Tasks | Pending |
 | PED-11 | P1: Ver e buscar | Tasks | Pending |
 | PED-12 | P1: Detalhe | Tasks | Pending |
-| PED-13 | P1: Detalhe | Tasks | Pending |
+| PED-13 | P1: Detalhe | Execute | Implementing |
 | PED-14 | P1: Detalhe | Tasks | Pending |
-| PED-15 | P1: Detalhe | Tasks | Pending |
+| PED-15 | P1: Detalhe | Execute | Implementing |
 | PED-16 | P1: Detalhe | Tasks | Pending |
 | PED-17 | P1: Detalhe | Tasks | Pending |
 | PED-18 | P1: Detalhe | Tasks | Pending |

@@ -117,15 +117,16 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Endereço completo vira as quatro linhas de PED-13, com CEP `00000-000`
-- [ ] Sem complemento, a segunda linha não tem " - "
-- [ ] Endereço ausente vira lista vazia; campos vazios não geram linhas com separadores soltos
-- [ ] Nenhuma linha contém o CPF nem o telefone
-- [ ] Gate check passes: Quick
-- [ ] Test count: ≥ 5 testes novos passam
+- [x] Endereço completo vira as quatro linhas de PED-13, com CEP `00000-000`
+- [x] Sem complemento, a segunda linha não tem " - "
+- [x] Endereço ausente vira lista vazia; campos vazios não geram linhas com separadores soltos
+- [x] Nenhuma linha contém o CPF nem o telefone
+- [x] Gate check passes: Quick
+- [x] Test count: ≥ 5 testes novos passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): formata o endereço de entrega em linhas`
 
