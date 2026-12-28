@@ -308,13 +308,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Conta pendente recebe novo e-mail e o link antigo deixa de valer
-- [ ] Conta inexistente, confirmada ou bloqueada → sucesso sem e-mail
-- [ ] Falha no envio vira log e sucesso
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Conta pendente recebe novo e-mail e o link antigo deixa de valer
+- [x] Conta inexistente, confirmada ou bloqueada → sucesso sem e-mail
+- [x] Falha no envio vira log e sucesso
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): reenvia o link de confirmação para conta pendente`
 
 ---
 
