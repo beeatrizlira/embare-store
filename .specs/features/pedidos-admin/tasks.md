@@ -606,13 +606,14 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Menu com permissão de leitura de Pedido; rota `pedidos/*`
-- [ ] Filtros e busca com rótulo visível; tabela com as colunas de PED-02; selo de revisão; "Nenhum pedido encontrado."
-- [ ] Typecheck do admin passa (`tsc -p src/admin/tsconfig.json`, incluído em `npm run typecheck`)
-- [ ] Gate check passes: Build
+- [x] Menu com permissão de leitura de Pedido; rota `pedidos/*`
+- [x] Filtros e busca com rótulo visível; tabela com as colunas de PED-02; selo de revisão; "Nenhum pedido encontrado."
+- [x] Typecheck do admin passa (`tsc -p src/admin/tsconfig.json`, incluído em `npm run typecheck`)
+- [x] Gate check passes: Build
 
 **Tests**: none
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): adiciona a lista de pedidos ao admin`
 

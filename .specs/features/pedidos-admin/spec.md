@@ -239,7 +239,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| PED-01 | P1: Ver e buscar | Tasks | Pending |
+| PED-01 | P1: Ver e buscar | Execute | Implementing |
 | PED-02 | P1: Ver e buscar | Execute | Implementing |
 | PED-03 | P1: Ver e buscar | Execute | Implementing |
 | PED-04 | P1: Ver e buscar | Execute | Implementing |
@@ -249,7 +249,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-08 | P1: Ver e buscar | Execute | Implementing |
 | PED-09 | P1: Ver e buscar | Execute | Implementing |
 | PED-10 | P1: Ver e buscar | Execute | Implementing |
-| PED-11 | P1: Ver e buscar | Tasks | Pending |
+| PED-11 | P1: Ver e buscar | Execute | Implementing |
 | PED-12 | P1: Detalhe | Execute | Implementing |
 | PED-13 | P1: Detalhe | Execute | Implementing |
 | PED-14 | P1: Detalhe | Execute | Implementing |
@@ -296,10 +296,10 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-55 | P1: Acesso | Execute | Implementing |
 | PED-56 | P1: Acesso | Execute | Implementing |
 | PED-57 | P1: Acesso | Execute | Implementing |
-| PED-58 | P1: Acesso | Tasks | Pending |
+| PED-58 | P1: Acesso | Execute | Implementing |
 | PED-59 | P1: Acesso | Execute | Implementing |
 | PED-60 | P1: Acesso | Execute | Implementing |
-| PED-61 | P2: Página acessível | Tasks | Pending |
+| PED-61 | P2: Página acessível | Execute | Implementing |
 | PED-62 | P2: Página acessível | Tasks | Pending |
 | PED-63 | P2: Página acessível | Tasks | Pending |
 | PED-64 | P2: Página acessível | Execute | Implementing |
