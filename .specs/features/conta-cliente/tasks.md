@@ -1022,12 +1022,14 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Qualquer e-mail válido mostra "Se houver uma conta com este e-mail…"
-- [ ] E-mail inválido mostra o erro do campo sem enviar
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Qualquer e-mail válido mostra "Se houver uma conta com este e-mail…"
+- [x] E-mail inválido mostra o erro do campo sem enviar
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria a página de esqueci a senha com mensagem neutra`
 
 ---
 

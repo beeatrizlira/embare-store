@@ -3,6 +3,8 @@ export type MessageContext = 'confirmation' | 'reset' | 'changePassword' | 'dele
 export const GENERIC_ERROR_MESSAGE = 'Não foi possível concluir agora. Tente de novo.';
 export const GENERIC_FIELD_MESSAGE = 'Confira este campo.';
 export const RESEND_CONFIRMATION_MESSAGE = 'Se houver uma conta pendente com este e-mail, enviamos um novo link.';
+export const PASSWORD_RESET_REQUESTED_MESSAGE =
+  'Se houver uma conta com este e-mail, enviamos um link para criar uma nova senha.';
 
 const ERROR_MESSAGES: Record<string, string> = {
   email_taken: 'Já existe uma conta com este e-mail.',
