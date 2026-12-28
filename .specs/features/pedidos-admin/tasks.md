@@ -364,14 +364,15 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Faz `GET` com o token e devolve `status`, `paid_at`, `generated_at`, `canceled_at`, `expired_at`
-- [ ] 404 devolve `null`; outro erro lança `Melhor Envio [status] caminho: ...`
-- [ ] Chamadas `POST` existentes continuam iguais
-- [ ] Gate check passes: Quick
-- [ ] Test count: ≥ 3 testes novos passam
+- [x] Faz `GET` com o token e devolve `status`, `paid_at`, `generated_at`, `canceled_at`, `expired_at`
+- [x] 404 devolve `null`; outro erro lança `Melhor Envio [status] caminho: ...`
+- [x] Chamadas `POST` existentes continuam iguais
+- [x] Gate check passes: Quick
+- [x] Test count: ≥ 3 testes novos passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(frete): consulta o estado de um envio no melhor envio`
 
