@@ -34,7 +34,7 @@ beforeEach(() => {
   couponUsage = new FakeCouponUsage();
   transactions = new FakeTransactionRunner([orders, inventory, couponUsage]);
   labels = new FakeLabelScheduler();
-  notifier = new FakeOrderPaidNotifier(orders);
+  notifier = new FakeOrderPaidNotifier(orders, transactions);
   logger = new FakeLogger();
   useCase = new HandlePaymentNotice({ orders, payments, transactions, inventory, couponUsage, labels, notifier, logger });
   inventory.setStock(ITEM, 2);
@@ -197,7 +197,7 @@ describe('pagamento confirmado', () => {
       expect(inventory.stockOf(ITEM)).toBe(1);
       expect(couponUsage.usage.get(COUPON_ID)).toBe(1);
       expect(labels.scheduled).toEqual([order.id]);
-      expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: false }]);
+      expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: false, insideTransaction: false }]);
     },
   );
 
@@ -224,7 +224,7 @@ describe('pagamento confirmado', () => {
     expect(saved).toMatchObject({ status: 'paid', paymentStatus: 'paid', needsReview: true });
     expect(saved.notes).toEqual(['Valor pago diferente do total do pedido.']);
     expect(labels.scheduled).toEqual([]);
-    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: true }]);
+    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: true, insideTransaction: false }]);
   });
 
   it('ASA-26: sem estoque fica pago, com stockApplied falso, em revisao e sem etiqueta', async () => {
@@ -241,7 +241,7 @@ describe('pagamento confirmado', () => {
     expect(inventory.stockOf(ITEM)).toBe(0);
     expect(couponUsage.usage.get(COUPON_ID)).toBe(1);
     expect(labels.scheduled).toEqual([]);
-    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: true }]);
+    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: true, insideTransaction: false }]);
   });
 
   it('ASA-25: cupom acima do limite coloca o pedido em revisao sem etiqueta', async () => {
@@ -257,7 +257,7 @@ describe('pagamento confirmado', () => {
     expect(saved.notes.join(' ')).toContain('Cupom usado acima do limite configurado.');
     expect(couponUsage.usage.get(COUPON_ID)).toBe(1);
     expect(labels.scheduled).toEqual([]);
-    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: true }]);
+    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: true, insideTransaction: false }]);
   });
 
   it('ASA-30: Pix pago depois de o pedido ser cancelado por expiracao fica pago e baixa o estoque', async () => {
@@ -271,7 +271,7 @@ describe('pagamento confirmado', () => {
     expect(result.updated).toBe(true);
     expect(orders.byId(order.id)).toMatchObject({ status: 'paid', paymentStatus: 'paid', stockApplied: true });
     expect(inventory.stockOf(ITEM)).toBe(1);
-    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: false }]);
+    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: false, insideTransaction: false }]);
   });
 });
 

@@ -154,17 +154,21 @@ export class InMemoryOrderRepository implements OrderRepository, Snapshottable {
 
 export class FakeTransactionRunner implements TransactionRunner {
   transactions = 0;
+  active = false;
 
   constructor(private readonly participants: Snapshottable[]) {}
 
   async run<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
     this.transactions += 1;
     const saved = this.participants.map((participant) => participant.snapshot());
+    this.active = true;
     try {
       return await work({ __brand: 'Tx' });
     } catch (error) {
       this.participants.forEach((participant, index) => participant.restore(saved[index]));
       throw error;
+    } finally {
+      this.active = false;
     }
   }
 }
@@ -340,13 +344,21 @@ export class FakeLabelScheduler implements LabelScheduler {
 }
 
 export class FakeOrderPaidNotifier implements OrderPaidNotifier {
-  notified: Array<{ orderId: number; status: string; needsReview: boolean }> = [];
+  notified: Array<{ orderId: number; status: string; needsReview: boolean; insideTransaction: boolean }> = [];
 
-  constructor(private readonly orders: InMemoryOrderRepository) {}
+  constructor(
+    private readonly orders: InMemoryOrderRepository,
+    private readonly transactions: FakeTransactionRunner,
+  ) {}
 
   orderPaid(orderId: number): void {
     const order = this.orders.byId(orderId);
-    this.notified.push({ orderId, status: order.status, needsReview: order.needsReview });
+    this.notified.push({
+      orderId,
+      status: order.status,
+      needsReview: order.needsReview,
+      insideTransaction: this.transactions.active,
+    });
   }
 }
 
