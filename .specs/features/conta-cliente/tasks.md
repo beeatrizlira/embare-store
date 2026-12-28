@@ -363,13 +363,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Conta existente recebe o e-mail com o link
-- [ ] Conta inexistente ou bloqueada → sucesso sem e-mail e sem gravar nada
-- [ ] Falha no envio vira log `[email] conta {id}: falha ao enviar nova senha (…)` e sucesso
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Conta existente recebe o e-mail com o link
+- [x] Conta inexistente ou bloqueada → sucesso sem e-mail e sem gravar nada
+- [x] Falha no envio vira log `[email] conta {id}: falha ao enviar nova senha (…)` e sucesso
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): envia o link para criar nova senha`
 
 ---
 
