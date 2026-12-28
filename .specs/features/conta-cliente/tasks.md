@@ -196,13 +196,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Detalhe tem exatamente as chaves do design
-- [ ] Linha com `publicToken`, `paymentCheckoutId`, `notes`, `metadata`, CPF e telefone no endereço não vaza nenhum deles
-- [ ] Código de rastreio nulo quando o pedido não foi enviado
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Detalhe tem exatamente as chaves do design
+- [x] Linha com `publicToken`, `paymentCheckoutId`, `notes`, `metadata`, CPF e telefone no endereço não vaza nenhum deles
+- [x] Código de rastreio nulo quando o pedido não foi enviado
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): monta a visão dos pedidos da cliente`
 
 ---
 
