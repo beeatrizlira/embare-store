@@ -84,7 +84,7 @@ export default function Pagination({
         disabled={currentPage >= totalPages}
         onClick={() => navigateToPage(currentPage + 1)}
       >
-        Proxima
+        Próxima
       </button>
     </nav>
   );

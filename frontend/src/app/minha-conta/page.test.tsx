@@ -95,7 +95,7 @@ describe('página /minha-conta', () => {
     strapiReturns(orders, { page: 2, pageSize: 10, pageCount: 3, total: 22 });
 
     await renderPage({ pagina: '2' });
-    await userEvent.click(screen.getByRole('button', { name: 'Proxima' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Próxima' }));
 
     expect(router.push).toHaveBeenCalledWith('/minha-conta?pagina=3', { scroll: true });
   });
