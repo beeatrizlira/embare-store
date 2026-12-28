@@ -3,6 +3,7 @@ import styles from './styles.module.scss';
 import { StrapiImage } from '@/types/Strapi';
 import Link from 'next/link';
 import { getStrapiMediaUrl } from '@/utils/strapiMedia';
+import { resolveDisplayPrice } from '@/utils/price';
 
 export interface ProductCard {
   name: string;
@@ -29,6 +30,7 @@ export default function ProductCard({
     currency: 'BRL',
   });
   const url = `/produto/${slug || documentId}`;
+  const { current, original } = resolveDisplayPrice({ price, salePrice });
   return (
     <article className={styles.container}>
       <Link className={styles.link} href={url}>
@@ -44,16 +46,18 @@ export default function ProductCard({
         </div>
         <div className={styles.data}>
           <h3 className={styles.name}>{name}</h3>
-          <p className={styles.price}>
-            {salePrice && (
-              <span className={styles.oldPrice} aria-hidden="true">
-                {formattedPrice.format(salePrice)}
-              </span>
-            )}
-            <strong className={styles.currentPrice}>
-              <data value={price}>{formattedPrice.format(price)}</data>
-            </strong>
-          </p>
+          {current !== null && (
+            <p className={styles.price}>
+              {original !== null && (
+                <span className={styles.oldPrice} aria-hidden="true">
+                  {formattedPrice.format(original)}
+                </span>
+              )}
+              <strong className={styles.currentPrice}>
+                <data value={current}>{formattedPrice.format(current)}</data>
+              </strong>
+            </p>
+          )}
         </div>
       </Link>
     </article>

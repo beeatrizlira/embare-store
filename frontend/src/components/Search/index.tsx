@@ -19,8 +19,7 @@ interface SearchResultItem {
   documentId: string;
   slug?: string;
   name: string;
-  price: number;
-  salePrice?: number | null;
+  price: number | null;
   imageUrl?: string | null;
 }
 
@@ -213,12 +212,14 @@ export default function Search({ theme = 'default' }: SearchProps) {
 
                     <div className={styles.resultContent}>
                       <p className={styles.resultName}>{item.name}</p>
-                      <p className={styles.resultPrice}>
-                        {new Intl.NumberFormat('pt-BR', {
-                          style: 'currency',
-                          currency: 'BRL',
-                        }).format(item.price)}
-                      </p>
+                      {item.price !== null && (
+                        <p className={styles.resultPrice}>
+                          {new Intl.NumberFormat('pt-BR', {
+                            style: 'currency',
+                            currency: 'BRL',
+                          }).format(item.price)}
+                        </p>
+                      )}
                     </div>
                   </Link>
                 </li>

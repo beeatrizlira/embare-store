@@ -7,6 +7,7 @@ import { getStrapiMediaUrl } from '@/utils/strapiMedia';
 import MarkdownContent from '@/components/MarkdownContent';
 import styles from './styles.module.scss';
 import { useCartStore } from '@/store/cart';
+import { resolveDisplayPrice } from '@/utils/price';
 
 interface ProductDetailProps {
   product: ProductNormalized;
@@ -76,15 +77,19 @@ export default function ProductDetail({ product }: ProductDetailProps) {
     Math.max(0, galleryImages.length - 1),
   );
   const selectedImage = galleryImages[activeImageIndex] ?? galleryImages[0];
-  const displayPrice = selectedVariant?.price ?? product.price;
-  const displaySalePrice = selectedVariant?.salePrice ?? product.salePrice;
+  const { current: displayPrice, original: displayOriginalPrice } =
+    resolveDisplayPrice(product, selectedVariant);
   const displayStock = selectedVariant?.stock ?? product.stock;
   const requiresColor = colors.length > 0 && !selectedColor;
   const requiresSize = sizes.length > 0 && !selectedSize;
   const outOfStock = typeof displayStock === 'number' && displayStock <= 0;
   const invalidVariantSelection = variants.length > 0 && !selectedVariant;
   const canAddToCart =
-    !requiresColor && !requiresSize && !outOfStock && !invalidVariantSelection;
+    !requiresColor &&
+    !requiresSize &&
+    !outOfStock &&
+    !invalidVariantSelection &&
+    displayPrice !== null;
 
   function onImageMouseMove(event: React.MouseEvent<HTMLDivElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -211,12 +216,16 @@ export default function ProductDetail({ product }: ProductDetailProps) {
         </p>
         <h1 className={styles.title}>{product.name}</h1>
 
-        <div className={styles.price}>
-          {displaySalePrice && (
-            <span className={styles.oldPrice}>{toCurrency(displaySalePrice)}</span>
-          )}
-          <strong>{toCurrency(displayPrice)}</strong>
-        </div>
+        {displayPrice !== null && (
+          <div className={styles.price}>
+            {displayOriginalPrice !== null && (
+              <span className={styles.oldPrice}>
+                {toCurrency(displayOriginalPrice)}
+              </span>
+            )}
+            <strong>{toCurrency(displayPrice)}</strong>
+          </div>
+        )}
 
         {typeof displayStock === 'number' && (
           <p className={styles.stock}>

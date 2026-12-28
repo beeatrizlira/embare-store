@@ -1,5 +1,6 @@
 import { getProducts } from '@/services/Strapi/Product';
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveDisplayPrice } from '@/utils/price';
 
 export async function GET(request: NextRequest) {
   try {
@@ -19,8 +20,7 @@ export async function GET(request: NextRequest) {
       documentId: product.documentId,
       slug: (product as { slug?: string }).slug,
       name: product.name,
-      price: product.price,
-      salePrice: product.salePrice,
+      price: resolveDisplayPrice(product).current,
       imageUrl: product.images?.[0]?.url || null,
     }));
 
