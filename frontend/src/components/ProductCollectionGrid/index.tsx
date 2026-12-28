@@ -99,7 +99,7 @@ export default function ProductCollectionGrid({
                     className={`${styles.emblaContainer} ${!canScroll ? styles.isStatic : ''
                       }`}
                   >
-                    {collection.products.slice(1).map((product) => (
+                    {collection.products.map((product) => (
                       <div
                         key={product.documentId}
                         className={styles.emblaSlide}
