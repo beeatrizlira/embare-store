@@ -1263,13 +1263,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Aviso de que não pode ser desfeito e de que os pedidos ficam guardados
-- [ ] Sucesso navega para `/entrar?excluida=1` com "Sua conta foi excluída."
-- [ ] Senha errada → "Senha incorreta."
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Aviso de que não pode ser desfeito e de que os pedidos ficam guardados
+- [x] Sucesso navega para `/entrar?excluida=1` com "Sua conta foi excluída."
+- [x] Senha errada → "Senha incorreta."
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria a página de excluir conta com aviso e senha`
 
 ---
 
