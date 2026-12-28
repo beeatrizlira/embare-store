@@ -18,3 +18,9 @@ export class EmailTakenError extends AccountError {
     super('email_taken');
   }
 }
+
+export class InvalidLinkError extends AccountError {
+  constructor() {
+    super('invalid_link');
+  }
+}

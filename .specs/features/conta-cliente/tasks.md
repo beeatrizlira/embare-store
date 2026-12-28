@@ -280,14 +280,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Token válido confirma a conta e apaga o hash
-- [ ] Segundo uso → `InvalidLink`
-- [ ] Token com mais de 7 dias → `InvalidLink` sem confirmar
-- [ ] Token desconhecido → `InvalidLink`
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Token válido confirma a conta e apaga o hash
+- [x] Segundo uso → `InvalidLink`
+- [x] Token com mais de 7 dias → `InvalidLink` sem confirmar
+- [x] Token desconhecido → `InvalidLink`
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): confirma o e-mail pelo link de 7 dias`
 
 ---
 
