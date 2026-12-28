@@ -11,8 +11,19 @@ import InstagramTaggbox from '@/components/InstagramTagbox';
 import BenefitsSection from '@/components/Benefits';
 import Footer from '@/components/Footer';
 import { toCategorySlug } from '@/utils/categorySlug';
+import { logStrapiFailure } from '@/utils/serverLog';
+import { Collection } from '@/types/Strapi';
 
 const HOME_COLLECTION_SLOTS = 2;
+
+async function loadHomeCollections(): Promise<Collection[]> {
+  try {
+    return await getPublishedCollections(HOME_COLLECTION_SLOTS);
+  } catch (error) {
+    logStrapiFailure('home', error);
+    return [];
+  }
+}
 
 export default async function Home() {
   const heroData: HeroProps['items'] = [
@@ -79,8 +90,7 @@ export default async function Home() {
     },
   ];
 
-  const [firstCollection, secondCollection] =
-    await getPublishedCollections(HOME_COLLECTION_SLOTS);
+  const [firstCollection, secondCollection] = await loadHomeCollections();
   return (
     <div>
       <Header />

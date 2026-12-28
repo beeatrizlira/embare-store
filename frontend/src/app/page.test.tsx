@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Collection } from '@/types/Strapi';
 import { getPublishedCollections } from '@/services/Strapi/Collection';
 import Home from './page';
@@ -27,6 +27,10 @@ async function renderHome() {
 
 beforeEach(() => {
   getPublishedCollectionsMock.mockReset();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('Home', () => {
@@ -60,5 +64,23 @@ describe('Home', () => {
 
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
     expect(screen.getByText('benefícios')).toBeInTheDocument();
+  });
+
+  it('renderiza sem a seção de coleções e registra o erro sem o objeto original quando o Strapi falha', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const failure = new TypeError('fetch failed', {
+      cause: { code: 'ECONNREFUSED', request: { body: 'cliente@teste.local' } },
+    });
+    getPublishedCollectionsMock.mockRejectedValue(failure);
+
+    await renderHome();
+
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+    expect(screen.getByText('benefícios')).toBeInTheDocument();
+    expect(consoleError).toHaveBeenCalledTimes(1);
+    const logged = consoleError.mock.calls[0];
+    expect(logged).toHaveLength(1);
+    expect(logged[0]).toEqual(expect.stringContaining('fetch failed'));
+    expect(logged[0]).not.toContain('cliente@teste.local');
   });
 });
