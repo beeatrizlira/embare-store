@@ -781,12 +781,14 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Cada código do design tem o texto exato da spec
-- [ ] Código desconhecido → mensagem genérica
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Cada código do design tem o texto exato da spec
+- [x] Código desconhecido → mensagem genérica
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): traduz os códigos de erro da conta para os textos da spec`
 
 ---
 
