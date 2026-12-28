@@ -74,6 +74,14 @@
 - **Date**: 2026-12-28
 - **Status**: active
 
+### AD-010
+- **Decision**: Efeitos externos de um pagamento confirmado (etiqueta, e-mails) rodam depois da transação gravada, em segundo plano, disparados por uma porta do checkout; uma falha neles só vira log e nunca muda o resultado do pagamento, do estoque ou da revisão.
+- **Reason**: O pagamento é a parte crítica; serviços externos lentos ou fora do ar não podem travar nem desfazer a confirmação.
+- **Trade-off**: Sem fila persistente, um efeito pode se perder se o Strapi reiniciar no meio; a página "Pedidos" do admin é a rede de segurança.
+- **Scope**: Backend, módulos `checkout`, `orders` e `order-emails`.
+- **Date**: 2026-12-28
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/pedidos-admin` (+ correção dos bugs conhecidos, sem spec formal)
