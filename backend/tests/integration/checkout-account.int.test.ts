@@ -67,3 +67,27 @@ describe('CONTA-34: pedido de cliente logada', () => {
     expect(order.customerEmail).toBe(email);
   });
 });
+
+describe('CONTA-38: sessão vencida no checkout', () => {
+  it('com Bearer inválido cria o pedido como convidada, com o e-mail enviado', async () => {
+    const response = await checkout('token-invalido');
+
+    expect(response.status).toBe(200);
+    const order = await savedOrder(response.body.data.orderId);
+    expect(order.customerEmail).toBe(RECIPIENT.email);
+    expect(order.cliente).toBeNull();
+  });
+
+  it('com o JWT de uma conta excluída cria o pedido como convidada, com o e-mail enviado', async () => {
+    const { userId, clienteId, jwt } = await account();
+    await app.db.query(CLIENTE_UID).delete({ where: { id: clienteId } });
+    await app.db.query('plugin::users-permissions.user').delete({ where: { id: userId } });
+
+    const response = await checkout(jwt);
+
+    expect(response.status).toBe(200);
+    const order = await savedOrder(response.body.data.orderId);
+    expect(order.customerEmail).toBe(RECIPIENT.email);
+    expect(order.cliente).toBeNull();
+  });
+});
