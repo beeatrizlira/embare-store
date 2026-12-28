@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 11,
+  "next_id": 16,
   "lessons": [
     {
       "id": "L-001",
@@ -184,6 +184,96 @@
       ],
       "created": "2026-12-22T21:04:33Z",
       "last_seen": "2026-12-22T21:04:33Z"
+    },
+    {
+      "id": "L-011",
+      "key": "surviving_mutant::assercao de ausencia de dado pessoal em log deve olhar todas as chamadas de log e console com todos os argumentos nao so as linhas com o prefixo da feature ao corrigir uma corrija os testes irmaos",
+      "text": "Asserção de ausência de dado pessoal em log deve olhar todas as chamadas de log e console, com todos os argumentos, não só as linhas com o prefixo da feature; ao corrigir uma, corrija os testes irmãos.",
+      "signal": "surviving_mutant",
+      "scope": "tests/integration",
+      "status": "candidate",
+      "features": [
+        "pedidos-admin"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M7a (tests/integration)"
+      ],
+      "created": "2026-12-28T12:14:47Z",
+      "last_seen": "2026-12-28T12:14:47Z"
+    },
+    {
+      "id": "L-012",
+      "key": "surviving_mutant::um criterio com alternativas cancelado ou expirou exige que o stub do sistema externo consiga produzir cada alternativa",
+      "text": "Um critério com alternativas (cancelado ou expirou) exige que o stub do sistema externo consiga produzir cada alternativa.",
+      "signal": "surviving_mutant",
+      "scope": "tests/integration/support",
+      "status": "candidate",
+      "features": [
+        "pedidos-admin"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "M18 (tests/integration/support)"
+      ],
+      "created": "2026-12-28T12:14:47Z",
+      "last_seen": "2026-12-28T12:14:47Z"
+    },
+    {
+      "id": "L-013",
+      "key": "spec_precision_gap::criterio de concorrencia deve dizer qual mensagem a requisicao perdedora recebe",
+      "text": "Critério de concorrência deve dizer qual mensagem a requisição perdedora recebe.",
+      "signal": "spec_precision_gap",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "pedidos-admin"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PED-36"
+      ],
+      "created": "2026-12-28T12:14:47Z",
+      "last_seen": "2026-12-28T12:14:47Z"
+    },
+    {
+      "id": "L-014",
+      "key": "ac_gap::sem teste de dom texto citado em criterio deve morar em modulo puro com teste unitario nao escrito direto no componente",
+      "text": "Sem teste de DOM, texto citado em critério deve morar em módulo puro com teste unitário, não escrito direto no componente.",
+      "signal": "ac_gap",
+      "scope": "backend/src/admin",
+      "status": "candidate",
+      "features": [
+        "pedidos-admin"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "PED-11 (backend/src/admin)"
+      ],
+      "created": "2026-12-28T12:14:47Z",
+      "last_seen": "2026-12-28T12:14:47Z"
+    },
+    {
+      "id": "L-015",
+      "key": "spec_deviation::premissa da spec que o codigo passa a contrariar deve ser atualizada no mesmo commit",
+      "text": "Premissa da spec que o código passa a contrariar deve ser atualizada no mesmo commit.",
+      "signal": "spec_deviation",
+      "scope": "",
+      "status": "candidate",
+      "features": [
+        "pedidos-admin"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "spec.md Assumptions"
+      ],
+      "created": "2026-12-28T12:14:47Z",
+      "last_seen": "2026-12-28T12:14:47Z"
     }
   ]
 }

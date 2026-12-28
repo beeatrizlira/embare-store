@@ -58,14 +58,30 @@
 - **Date**: 2026-12-22
 - **Status**: active
 
+### AD-008
+- **Decision**: Toda compra de etiqueta (automática após o pagamento e manual pelo admin) passa por um único caso de uso, que pega uma trava expirável no pedido (`melhor_envio_lock_at`, 5 min) por update condicional e consulta o estado do envio no Melhor Envio antes de comprar, retomando da etapa em que parou.
+- **Reason**: A etiqueta custa dinheiro; dois fluxos ou duas abas não podem comprá-la duas vezes, e o banco local pode estar atrás do Melhor Envio depois de uma falha no meio.
+- **Trade-off**: Uma chamada extra ao Melhor Envio por geração; uma trava órfã segura novas tentativas por até 5 minutos.
+- **Scope**: `modules/orders` e qualquer passo que gaste dinheiro em sistema externo.
+- **Date**: 2026-12-28
+- **Status**: active
+
+### AD-009
+- **Decision**: Rotas do admin próprio são registradas em `src/index.ts` com `strapi.server.routes({ type: 'admin', prefix: '/pedidos-admin' })` e protegidas pelas permissões do Content Manager sobre Pedido (`plugin::content-manager.explorer.read` para ler, `.update` para agir).
+- **Reason**: O Strapi força rotas de `src/api` para a API pública; as permissões do Content Manager já são as que a dona administra no painel.
+- **Trade-off**: As rotas ficam fora do lugar habitual do Strapi; quem der permissão de leitura em Pedido no Content Manager também libera a página.
+- **Scope**: Backend, admin.
+- **Date**: 2026-12-28
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: `.specs/features/processador-asaas`
-- **Phase / Task**: Execute concluído; Verifier PASS (rodada 3) e UAT no sandbox aprovada (Pix pago, cartão 6x, Pix expirado)
-- **Completed**: T1–T15, correções do Verifier e duas correções da UAT (1a03e76, e6a5554): parcelas achadas pelo CPF do pedido
+- **Feature**: `.specs/features/pedidos-admin` (+ correção dos bugs conhecidos, sem spec formal)
+- **Phase / Task**: Execute concluído; Verifier PASS na rodada 2 (rodada 1 FAIL por dois mutantes de teste, corrigidos)
+- **Completed**: pedidos-admin T1–T19 + 8 correções da rodada 1 + lacunas da rodada 2; 8 bugs do checklist (branch `fix/bugs-conhecidos`); tudo junto no branch `feat/bugs-e-pedidos-admin`
 - **In-progress** (file:line): none
-- **Next step**: decidir merge/push do branch; depois seguir o CHECKLIST-LANCAMENTO.md (desatualizado: ainda cita o Stripe)
+- **Next step**: conferir a página "Pedidos" no admin logada no navegador; confirmar no sandbox do Melhor Envio o estado de carrinho pendente e o 404; depois decidir merge/push
 - **Blockers**: nenhum no código; contas de produção (Asaas, Melhor Envio) dependem da titular
-- **Pendências fora da feature**: `GET /api/me/pedidos/:id` devolve a linha crua (expõe `publicToken` à dona do pedido); `includeUnparsed` em `backend/config/middlewares.ts` não é mais necessário; log do webhook sem asserção de conteúdo; carrinho só é limpo na página de sucesso; pedido 6 do banco de dev ficou `paid` indevidamente (mantido a pedido da usuária)
-- **Uncommitted files**: `CHECKLIST-LANCAMENTO.md`, `backend/docker-compose.yml`, `.claude/launch.json`, `backend/.strapi-updater.json`
-- **Branch**: feat/processador-asaas (local, não enviado)
+- **Pendências fora da feature**: `GET /api/me/pedidos/:id` (`pedido.meOne`) devolve a linha crua (expõe `publicToken`); `includeUnparsed` em `backend/config/middlewares.ts` não é mais necessário; `stripe` ainda listado no `package-lock.json` da raiz; carrinhos já salvos no navegador mantêm o preço antigo; links do menu e rodapé apontam para `/coleções` (com acento)
+- **Uncommitted files**: `CHECKLIST-LANCAMENTO.md`, `backend/docker-compose.yml`, `.claude/`, `backend/.strapi-updater.json`, `backend/public/uploads/*`
+- **Branch**: `feat/bugs-e-pedidos-admin` (local, não enviado)

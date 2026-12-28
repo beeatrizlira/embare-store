@@ -74,6 +74,36 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: ASA-13
 - last seen: 2026-12-22T21:04:33Z
 
+### L-011 - Asserção de ausência de dado pessoal em log deve olhar todas as chamadas de log e console, com todos os argumentos, não só as linhas com o prefixo da feature; ao corrigir uma, corrija os testes irmãos.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/integration` · harmful: 0
+- features: pedidos-admin
+- evidence: M7a (tests/integration)
+- last seen: 2026-12-28T12:14:47Z
+
+### L-012 - Um critério com alternativas (cancelado ou expirou) exige que o stub do sistema externo consiga produzir cada alternativa.
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `tests/integration/support` · harmful: 0
+- features: pedidos-admin
+- evidence: M18 (tests/integration/support)
+- last seen: 2026-12-28T12:14:47Z
+
+### L-013 - Critério de concorrência deve dizer qual mensagem a requisição perdedora recebe.
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · harmful: 0
+- features: pedidos-admin
+- evidence: PED-36
+- last seen: 2026-12-28T12:14:47Z
+
+### L-014 - Sem teste de DOM, texto citado em critério deve morar em módulo puro com teste unitário, não escrito direto no componente.
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `backend/src/admin` · harmful: 0
+- features: pedidos-admin
+- evidence: PED-11 (backend/src/admin)
+- last seen: 2026-12-28T12:14:47Z
+
+### L-015 - Premissa da spec que o código passa a contrariar deve ser atualizada no mesmo commit.
+- signal: `spec_deviation` · recurrence: 1 feature(s) · harmful: 0
+- features: pedidos-admin
+- evidence: spec.md Assumptions
+- last seen: 2026-12-28T12:14:47Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
