@@ -275,16 +275,16 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-34 | P1: Duas abas | Tasks | Pending |
 | PED-35 | P1: Duas abas | Tasks | Pending |
 | PED-36 | P1: Duas abas | Tasks | Pending |
-| PED-37 | P1: Etiqueta | Tasks | Pending |
-| PED-38 | P1: Etiqueta | Tasks | Pending |
-| PED-39 | P1: Etiqueta | Tasks | Pending |
-| PED-40 | P1: Etiqueta | Tasks | Pending |
-| PED-41 | P1: Etiqueta | Tasks | Pending |
-| PED-42 | P1: Etiqueta | Tasks | Pending |
+| PED-37 | P1: Etiqueta | Execute | Implementing |
+| PED-38 | P1: Etiqueta | Execute | Implementing |
+| PED-39 | P1: Etiqueta | Execute | Implementing |
+| PED-40 | P1: Etiqueta | Execute | Implementing |
+| PED-41 | P1: Etiqueta | Execute | Implementing |
+| PED-42 | P1: Etiqueta | Execute | Implementing |
 | PED-43 | P1: Etiqueta | Execute | Implementing |
 | PED-44 | P1: Etiqueta | Execute | Implementing |
 | PED-45 | P1: Etiqueta | Tasks | Pending |
-| PED-46 | P1: Etiqueta | Tasks | Pending |
+| PED-46 | P1: Etiqueta | Execute | Implementing |
 | PED-47 | P1: Etiqueta | Tasks | Pending |
 | PED-48 | P1: Etiqueta | Tasks | Pending |
 | PED-49 | P1: Etiqueta | Tasks | Pending |

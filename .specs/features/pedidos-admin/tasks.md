@@ -147,15 +147,16 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] `null`, vazio e `'gerando'` não contam como carrinho; um id real conta
-- [ ] Sem carrinho (ou 404): `createCart, purchase, generate, print`; não pago: `purchase, generate, print`; pago: `generate, print`; gerado: `print`
-- [ ] Cancelado ou expirado: `{ blocked: 'canceled' }`
-- [ ] `lockStaleBefore(now)` é exatamente 5 min antes
-- [ ] Gate check passes: Quick
-- [ ] Test count: ≥ 8 testes novos passam
+- [x] `null`, vazio e `'gerando'` não contam como carrinho; um id real conta
+- [x] Sem carrinho (ou 404): `createCart, purchase, generate, print`; não pago: `purchase, generate, print`; pago: `generate, print`; gerado: `print`
+- [x] Cancelado ou expirado: `{ blocked: 'canceled' }`
+- [x] `lockStaleBefore(now)` é exatamente 5 min antes
+- [x] Gate check passes: Quick
+- [x] Test count: ≥ 8 testes novos passam
 
 **Tests**: unit
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): planeja os passos da etiqueta pelo estado no melhor envio`
 
