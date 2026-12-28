@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { parseLinkToken } from '../domain/link-token';
 import { EmailTakenError, ValidationFailedError } from './errors';
-import { EmailSendError, type AccountsConfig } from './ports';
+import { EmailDisabledError, EmailSendError, type AccountsConfig } from './ports';
 import { RegisterAccount } from './register-account';
 import {
   FakeClock,
@@ -146,6 +146,18 @@ describe('CONTA-51: falha ao enviar a confirmação', () => {
 
     await expect(register()).resolves.toEqual({ email: 'ana@cliente.test' });
     expect(logger.errors).toEqual(['[email] conta 1: falha ao enviar confirmação (erro inesperado)']);
+  });
+});
+
+describe('CONTA-52: envio de e-mail desligado', () => {
+  it('a conta é criada e o log diz que o e-mail não saiu', async () => {
+    sender.failWith(new EmailDisabledError());
+
+    await expect(register()).resolves.toEqual({ email: 'ana@cliente.test' });
+    expect(users.records).toHaveLength(1);
+    expect(logger.infos).toEqual([]);
+    expect(logger.errors).toEqual([]);
+    expect(logger.warnings).toEqual(['[email] conta 1: confirmação não enviada (envio desligado)']);
   });
 });
 

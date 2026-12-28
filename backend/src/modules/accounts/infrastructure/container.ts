@@ -7,7 +7,7 @@ import { DeleteAccount } from '../application/delete-account';
 import { LogIn } from '../application/log-in';
 import { GetProfile, UpdateProfile } from '../application/manage-profile';
 import { GetMyOrder, ListMyOrders } from '../application/my-orders';
-import type { AccountsConfig, Clock, EmailMessage, EmailSender } from '../application/ports';
+import { EmailDisabledError, type AccountsConfig, type Clock, type EmailMessage, type EmailSender } from '../application/ports';
 import { RegisterAccount } from '../application/register-account';
 import { RequestPasswordReset } from '../application/request-password-reset';
 import { ResendConfirmation } from '../application/resend-confirmation';
@@ -29,7 +29,9 @@ export function accountEmailWarnings(env: Env): string[] {
 }
 
 export class DisabledEmailSender implements EmailSender {
-  async send(_message: EmailMessage): Promise<void> {}
+  async send(_message: EmailMessage): Promise<void> {
+    throw new EmailDisabledError();
+  }
 }
 
 export function accountEmailSender(env: Env): EmailSender {

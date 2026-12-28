@@ -4,6 +4,13 @@ import type { CustomerProfile } from '../domain/profile';
 export { EmailSendError } from '../../order-emails/application/ports';
 export type { EmailMessage, EmailSender, Logger } from '../../order-emails/application/ports';
 
+export class EmailDisabledError extends Error {
+  constructor() {
+    super('envio desligado');
+    this.name = 'EmailDisabledError';
+  }
+}
+
 export interface AccountUser {
   id: number;
   email: string;

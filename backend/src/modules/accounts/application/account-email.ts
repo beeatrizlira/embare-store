@@ -1,6 +1,6 @@
 import type { EmailContent } from '../../order-emails/domain/order-email';
 import { createLinkToken, hashLinkToken, parseLinkToken } from '../domain/link-token';
-import { EmailSendError, type AccountsConfig, type Clock, type EmailSender, type Logger, type Secrets } from './ports';
+import { EmailDisabledError, EmailSendError, type AccountsConfig, type Clock, type EmailSender, type Logger, type Secrets } from './ports';
 
 const TOKEN_BYTES = 32;
 
@@ -38,6 +38,10 @@ export async function sendAccountEmail(
     await sender.send({ from: config.emailFrom, to, ...content });
     logger.info(`[email] conta ${userId}: ${kind} enviada`);
   } catch (error) {
+    if (error instanceof EmailDisabledError) {
+      logger.warn(`[email] conta ${userId}: ${kind} não enviada (envio desligado)`);
+      return;
+    }
     const reason = error instanceof EmailSendError ? error.message : 'erro inesperado';
     logger.error(`[email] conta ${userId}: falha ao enviar ${kind} (${reason})`);
   }

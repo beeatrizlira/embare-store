@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ResendEmailSender } from '../../order-emails/infrastructure/resend/resend-email-sender';
+import { EmailDisabledError } from '../application/ports';
 import { DisabledEmailSender, accountEmailSender, accountEmailWarnings, readAccountsConfig } from './container';
 import { NodeSecrets } from './node-secrets';
 import { StrapiSessionTokens } from './strapi/session-tokens';
@@ -41,7 +42,7 @@ describe('CONTA-52: escolha do envio', () => {
     for (const env of [{ ...FULL, RESEND_API_KEY: '' }, { ...FULL, EMAIL_FROM: '' }]) {
       const sender = accountEmailSender(env);
       expect(sender).toBeInstanceOf(DisabledEmailSender);
-      await expect(sender.send({ from: 'x', to: 'ana@cliente.test', subject: 's', html: 'h', text: 't' })).resolves.toBeUndefined();
+      await expect(sender.send({ from: 'x', to: 'ana@cliente.test', subject: 's', html: 'h', text: 't' })).rejects.toBeInstanceOf(EmailDisabledError);
     }
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
