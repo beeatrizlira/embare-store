@@ -103,12 +103,14 @@ const ShipDialog = ({
   const [open, setOpen] = React.useState(false);
   const [code, setCode] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const fieldError = await onSubmit(code);
     if (fieldError) {
       setError(fieldError);
+      inputRef.current?.focus();
       return;
     }
     setOpen(false);
@@ -135,6 +137,7 @@ const ShipDialog = ({
               <Field.Root name="trackingCode" id="codigo-rastreio" error={error ?? undefined} required>
                 <Field.Label>Código de rastreio</Field.Label>
                 <Field.Input
+                  ref={inputRef}
                   value={code}
                   maxLength={64}
                   autoComplete="off"
