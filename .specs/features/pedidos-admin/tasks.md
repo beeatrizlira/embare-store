@@ -486,18 +486,19 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Primeira geração cria carrinho, compra, gera, imprime e grava o link (200)
-- [ ] Falha na geração (502 com a mensagem) e nova tentativa: uma única chamada de compra no total
-- [ ] Carrinho já pago no stub: nenhuma chamada de compra
-- [ ] Cancelado: 409; com etiqueta: 409; trava recente: 409 sem chamada ao Melhor Envio; trava velha: gera
-- [ ] Dados faltando: 422
-- [ ] Duas gerações simultâneas: uma compra no máximo
-- [ ] Log da falha sem dados da cliente
-- [ ] Gate check passes: Full
-- [ ] Test count: ≥ 9 testes novos passam
+- [x] Primeira geração cria carrinho, compra, gera, imprime e grava o link (200)
+- [x] Falha na geração (502 com a mensagem) e nova tentativa: uma única chamada de compra no total
+- [x] Carrinho já pago no stub: nenhuma chamada de compra
+- [x] Cancelado: 409; com etiqueta: 409; trava recente: 409 sem chamada ao Melhor Envio; trava velha: gera
+- [x] Dados faltando: 422
+- [x] Duas gerações simultâneas: uma compra no máximo
+- [x] Log da falha sem dados da cliente
+- [x] Gate check passes: Full
+- [x] Test count: ≥ 9 testes novos passam
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): expõe geração de etiqueta na rota de admin`
 

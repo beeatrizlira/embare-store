@@ -13,6 +13,7 @@ import { toOrderDetail, type OrderDetail } from './get-order-detail';
 import {
   LabelProductsIncompleteError,
   LabelProviderError,
+  type AdminActor,
   type AdminOrderRepository,
   type Clock,
   type LabelOrder,
@@ -48,8 +49,8 @@ function toLabelOrder(record: OrderRecord): LabelOrder | null {
 export class GenerateLabel {
   constructor(private readonly deps: GenerateLabelDeps) {}
 
-  async execute(orderId: number): Promise<OrderDetail> {
-    const { orders, clock } = this.deps;
+  async execute(orderId: number, actor?: AdminActor): Promise<OrderDetail> {
+    const { orders, clock, logger } = this.deps;
     const record = await this.load(orderId);
 
     const refusal = refusalFor('generateLabel', {
@@ -72,6 +73,9 @@ export class GenerateLabel {
       await orders.releaseLabel(record.id);
     }
 
+    logger.info(
+      `[pedidos-admin] pedido ${record.id}: generateLabel ${actor ? `por admin ${actor.id}` : 'automática'}`,
+    );
     return toOrderDetail(await this.load(record.id));
   }
 

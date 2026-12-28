@@ -323,3 +323,31 @@ describe('PED-60: log da falha', () => {
     }
   });
 });
+
+describe('PED-59: log do sucesso', () => {
+  it('registra id do pedido, ação e id da admin, sem dados da cliente nem da admin', async () => {
+    const order = paidOrder();
+
+    await useCase.execute(order.id, { id: 7, name: 'Beatriz Lira' });
+
+    expect(logger.infos).toEqual([`[pedidos-admin] pedido ${order.id}: generateLabel por admin 7`]);
+    expect(logger.allText()).not.toContain('Beatriz Lira');
+  });
+
+  it('sem admin, registra que foi automática', async () => {
+    const order = paidOrder();
+
+    await useCase.execute(order.id);
+
+    expect(logger.infos).toEqual([`[pedidos-admin] pedido ${order.id}: generateLabel automática`]);
+  });
+
+  it('não registra sucesso quando falha', async () => {
+    const order = paidOrder();
+    labels.failOn('purchase', 422);
+
+    await expect(useCase.execute(order.id, { id: 7, name: 'Beatriz Lira' })).rejects.toThrow(LabelFailedError);
+
+    expect(logger.infos).toEqual([]);
+  });
+});

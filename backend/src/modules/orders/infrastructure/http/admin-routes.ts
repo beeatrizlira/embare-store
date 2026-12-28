@@ -114,6 +114,13 @@ export function ordersAdminRouter(strapi: Core.Strapi): Core.Router {
         config: { policies: [CAN_READ] },
         info: {},
       },
+      {
+        method: 'POST',
+        path: '/orders/:id/label',
+        handler: handle(async (ctx) => ({ data: await orders.generateLabel.execute(orderIdOf(ctx), actorOf(ctx)) })),
+        config: { policies: [CAN_UPDATE] },
+        info: {},
+      },
       ...STATUS_ROUTES.map(([path, action]) => ({
         method: 'POST' as const,
         path: `/orders/:id/${path}`,
