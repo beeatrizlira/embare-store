@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Core } from '@strapi/strapi';
 import { startStrapi, stopStrapi } from './setup/strapi';
@@ -6,7 +7,9 @@ import { captureLogs, expectNoPersonalData, type CapturedLogs } from './support/
 import { seedAdminOrder } from './support/orders-admin';
 import { installResendStub } from './support/resend-stub';
 
-const { Stores } = createRequire(__filename)('koa2-ratelimit');
+const { accountAttempts } = createRequire(__filename)(
+  path.resolve(__dirname, '../../dist/src/modules/accounts/infrastructure/http/attempt-limit.js'),
+);
 
 const USER_UID = 'plugin::users-permissions.user';
 const CLIENTE_UID = 'api::cliente.cliente';
@@ -65,6 +68,12 @@ async function confirmedAccount(email = uniqueEmail(), password = PASSWORD) {
   return { email, password, jwt: login.body.jwt as string, userId: user.id as number };
 }
 
+async function sixTimes(attempt: (index: number) => Promise<{ status: number }>): Promise<number[]> {
+  const statuses: number[] = [];
+  for (let index = 0; index < 6; index += 1) statuses.push((await attempt(index)).status);
+  return statuses;
+}
+
 function expectCleanLogs() {
   const text = logs.allText();
   expectNoPersonalData(text);
@@ -84,7 +93,7 @@ afterAll(async () => {
 
 beforeEach(() => {
   resend.reset();
-  Stores.Memory.cleanAll();
+  accountAttempts.reset();
   secrets.length = 0;
   for (const [name, value] of Object.entries(EMAIL_ENV)) vi.stubEnv(name, value);
   logs = captureLogs(app);
@@ -216,6 +225,59 @@ describe('CONTA-16: limite de tentativas', () => {
     }
 
     expect(statuses).toEqual([401, 401, 401, 401, 401, 429]);
+  });
+
+  it('conta pelo e-mail sem diferenciar maiúsculas e espaços, e outro e-mail continua livre', async () => {
+    const email = uniqueEmail('limite');
+    const other = uniqueEmail('outra');
+    secrets.push(email, other);
+
+    const statuses = await sixTimes((attempt) =>
+      post('/conta/entrar', { email: attempt % 2 === 0 ? ` ${email.toUpperCase()} ` : email, password: 'senha-errada-1' }),
+    );
+
+    expect(statuses).toEqual([401, 401, 401, 401, 401, 429]);
+    expect((await post('/conta/entrar', { email: other, password: 'senha-errada-1' })).status).toBe(401);
+    expect((await post('/conta/esqueci-senha', { email })).status).toBe(200);
+  });
+
+  it('a confirmação conta por token: 6 tokens diferentes chegam à validação e o 6º uso do mesmo token responde 429', async () => {
+    const different = await sixTimes((attempt) => post('/conta/confirmar', { confirmation: `token-invalido-${attempt}` }));
+    const same = await sixTimes(() => post('/conta/confirmar', { confirmation: 'token-repetido' }));
+
+    expect(different).toEqual([400, 400, 400, 400, 400, 400]);
+    expect(same).toEqual([400, 400, 400, 400, 400, 429]);
+  });
+
+  it('a confirmação sem token não esgota o limite de ninguém', async () => {
+    const email = uniqueEmail();
+    await register(email);
+
+    const missing = await sixTimes(() => post('/conta/confirmar', {}));
+
+    expect(missing).toEqual([400, 400, 400, 400, 400, 400]);
+    expect(await post('/conta/confirmar', { confirmation: linkFrom(email, CONFIRMATION_LINK) })).toEqual({ status: 200, body: { ok: true } });
+  });
+
+  it('a nova senha conta por código: 6 códigos diferentes chegam à validação e o 6º uso do mesmo código responde 429', async () => {
+    const body = (code: string) => ({ code, password: 'senha-nova-456', passwordConfirmation: 'senha-nova-456' });
+
+    const different = await sixTimes((attempt) => post('/conta/nova-senha', body(`codigo-invalido-${attempt}`)));
+    const same = await sixTimes(() => post('/conta/nova-senha', body('codigo-repetido')));
+
+    expect(different).toEqual([400, 400, 400, 400, 400, 400]);
+    expect(same).toEqual([400, 400, 400, 400, 400, 429]);
+  });
+
+  it('a exclusão conta pela conta logada: a conta A no limite não bloqueia a conta B', async () => {
+    const first = await confirmedAccount();
+    const second = await confirmedAccount();
+    secrets.push(first.jwt, second.jwt);
+
+    const statuses = await sixTimes(() => post('/conta/excluir', { password: 'errada-123' }, first.jwt));
+
+    expect(statuses).toEqual([401, 401, 401, 401, 401, 429]);
+    expect(await post('/conta/excluir', { password: 'errada-123' }, second.jwt)).toEqual({ status: 401, body: { error: { code: 'wrong_password' } } });
   });
 });
 

@@ -1,20 +1,22 @@
-const RATE_LIMIT = { name: 'plugin::users-permissions.rateLimit', config: { interval: { min: 5 }, max: 5 } };
+import type { AttemptSubject } from '../../../modules/accounts/infrastructure/http/attempt-limit';
 
-const publicRoute = (path: string, handler: string) => ({
+const attemptLimit = (subject: AttemptSubject) => ({ name: 'api::conta.attempt-limit', config: { subject } });
+
+const publicRoute = (path: string, handler: string, subject: AttemptSubject) => ({
   method: 'POST',
   path,
   handler,
-  config: { auth: false, middlewares: [RATE_LIMIT] },
+  config: { auth: false, middlewares: [attemptLimit(subject)] },
 });
 
 export default {
   routes: [
-    publicRoute('/conta/cadastro', 'conta.register'),
-    publicRoute('/conta/confirmar', 'conta.confirm'),
-    publicRoute('/conta/reenviar-confirmacao', 'conta.resendConfirmation'),
-    publicRoute('/conta/entrar', 'conta.logIn'),
-    publicRoute('/conta/esqueci-senha', 'conta.forgotPassword'),
-    publicRoute('/conta/nova-senha', 'conta.resetPassword'),
+    publicRoute('/conta/cadastro', 'conta.register', 'email'),
+    publicRoute('/conta/confirmar', 'conta.confirm', 'confirmation'),
+    publicRoute('/conta/reenviar-confirmacao', 'conta.resendConfirmation', 'email'),
+    publicRoute('/conta/entrar', 'conta.logIn', 'email'),
+    publicRoute('/conta/esqueci-senha', 'conta.forgotPassword', 'email'),
+    publicRoute('/conta/nova-senha', 'conta.resetPassword', 'code'),
     {
       method: 'POST',
       path: '/conta/trocar-senha',
@@ -24,7 +26,7 @@ export default {
       method: 'POST',
       path: '/conta/excluir',
       handler: 'conta.deleteAccount',
-      config: { middlewares: [RATE_LIMIT] },
+      config: { middlewares: [attemptLimit('user')] },
     },
   ],
 };
