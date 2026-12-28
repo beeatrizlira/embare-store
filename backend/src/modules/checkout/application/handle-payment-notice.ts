@@ -5,6 +5,7 @@ import {
   type Inventory,
   type LabelScheduler,
   type Logger,
+  type OrderPaidNotifier,
   type OrderRepository,
   type OrderSnapshot,
   type PaymentNotice,
@@ -26,6 +27,7 @@ export interface HandlePaymentNoticeDeps {
   inventory: Inventory;
   couponUsage: CouponUsage;
   labels: LabelScheduler;
+  notifier: OrderPaidNotifier;
   logger: Logger;
 }
 
@@ -97,10 +99,12 @@ export class HandlePaymentNotice {
       const note = reviewNotes.join(' ');
       await orders.flagForReview(order.id, note);
       this.deps.logger.warn(`[pedido ${order.id}] precisa de revisao: ${note}`);
+      this.deps.notifier.orderPaid(order.id);
       return { handled: true, updated: true, orderId: order.id, needsReview: true };
     }
 
     this.deps.labels.schedule(order.id);
+    this.deps.notifier.orderPaid(order.id);
     return { handled: true, updated: true, orderId: order.id, needsReview: false };
   }
 

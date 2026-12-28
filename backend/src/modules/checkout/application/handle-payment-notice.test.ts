@@ -6,6 +6,7 @@ import {
   FakeInventory,
   FakeLabelScheduler,
   FakeLogger,
+  FakeOrderPaidNotifier,
   FakePaymentGateway,
   FakeTransactionRunner,
   InMemoryOrderRepository,
@@ -22,6 +23,7 @@ let inventory: FakeInventory;
 let couponUsage: FakeCouponUsage;
 let transactions: FakeTransactionRunner;
 let labels: FakeLabelScheduler;
+let notifier: FakeOrderPaidNotifier;
 let logger: FakeLogger;
 let useCase: HandlePaymentNotice;
 
@@ -32,8 +34,9 @@ beforeEach(() => {
   couponUsage = new FakeCouponUsage();
   transactions = new FakeTransactionRunner([orders, inventory, couponUsage]);
   labels = new FakeLabelScheduler();
+  notifier = new FakeOrderPaidNotifier(orders);
   logger = new FakeLogger();
-  useCase = new HandlePaymentNotice({ orders, payments, transactions, inventory, couponUsage, labels, logger });
+  useCase = new HandlePaymentNotice({ orders, payments, transactions, inventory, couponUsage, labels, notifier, logger });
   inventory.setStock(ITEM, 2);
   couponUsage.setCoupon(COUPON_ID, 5);
 });
@@ -194,6 +197,7 @@ describe('pagamento confirmado', () => {
       expect(inventory.stockOf(ITEM)).toBe(1);
       expect(couponUsage.usage.get(COUPON_ID)).toBe(1);
       expect(labels.scheduled).toEqual([order.id]);
+      expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: false }]);
     },
   );
 
@@ -206,6 +210,7 @@ describe('pagamento confirmado', () => {
     expect(inventory.stockOf(ITEM)).toBe(1);
     expect(couponUsage.usage.get(COUPON_ID)).toBe(1);
     expect(labels.scheduled).toEqual([order.id]);
+    expect(notifier.notified).toHaveLength(1);
   });
 
   it('ASA-18: valor pago diferente do total fica pago, em revisao com a nota, sem etiqueta', async () => {
@@ -219,6 +224,7 @@ describe('pagamento confirmado', () => {
     expect(saved).toMatchObject({ status: 'paid', paymentStatus: 'paid', needsReview: true });
     expect(saved.notes).toEqual(['Valor pago diferente do total do pedido.']);
     expect(labels.scheduled).toEqual([]);
+    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: true }]);
   });
 
   it('ASA-26: sem estoque fica pago, com stockApplied falso, em revisao e sem etiqueta', async () => {
@@ -235,6 +241,7 @@ describe('pagamento confirmado', () => {
     expect(inventory.stockOf(ITEM)).toBe(0);
     expect(couponUsage.usage.get(COUPON_ID)).toBe(1);
     expect(labels.scheduled).toEqual([]);
+    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: true }]);
   });
 
   it('ASA-25: cupom acima do limite coloca o pedido em revisao sem etiqueta', async () => {
@@ -250,6 +257,7 @@ describe('pagamento confirmado', () => {
     expect(saved.notes.join(' ')).toContain('Cupom usado acima do limite configurado.');
     expect(couponUsage.usage.get(COUPON_ID)).toBe(1);
     expect(labels.scheduled).toEqual([]);
+    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: true }]);
   });
 
   it('ASA-30: Pix pago depois de o pedido ser cancelado por expiracao fica pago e baixa o estoque', async () => {
@@ -263,6 +271,7 @@ describe('pagamento confirmado', () => {
     expect(result.updated).toBe(true);
     expect(orders.byId(order.id)).toMatchObject({ status: 'paid', paymentStatus: 'paid', stockApplied: true });
     expect(inventory.stockOf(ITEM)).toBe(1);
+    expect(notifier.notified).toEqual([{ orderId: order.id, status: 'paid', needsReview: false }]);
   });
 });
 
@@ -275,6 +284,7 @@ describe('expiracao e cancelamento', () => {
     expect(result).toEqual({ handled: true, updated: true, orderId: order.id });
     expect(orders.byId(order.id)).toMatchObject({ status: 'canceled', paymentStatus: 'unpaid' });
     expect(inventory.stockOf(ITEM)).toBe(2);
+    expect(notifier.notified).toEqual([]);
   });
 
   it('ASA-29: checkout fechado para pedido ja pago mantem o pedido pago', async () => {
@@ -285,6 +295,7 @@ describe('expiracao e cancelamento', () => {
     expect(result.updated).toBe(false);
     expect(orders.byId(order.id)).toMatchObject({ status: 'paid', paymentStatus: 'paid' });
     expect(inventory.stockOf(ITEM)).toBe(1);
+    expect(notifier.notified).toHaveLength(1);
   });
 });
 
@@ -299,6 +310,7 @@ describe('estorno', () => {
     expect(orders.byId(order.id)).toMatchObject({ status: 'refunded', paymentStatus: 'refunded', stockApplied: false });
     expect(inventory.stockOf(ITEM)).toBe(2);
     expect(couponUsage.usage.get(COUPON_ID)).toBe(0);
+    expect(notifier.notified).toHaveLength(1);
   });
 
   it('ASA-27: estorno total sem estoque aplicado nao mexe no estoque e libera o cupom', async () => {

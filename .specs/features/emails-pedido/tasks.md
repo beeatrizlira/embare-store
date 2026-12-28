@@ -193,14 +193,16 @@ T5 → T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Pagamento confirmado chama o notificador uma vez, depois da transação e, com revisão, depois de `flagForReview`
-- [ ] Aviso repetido de pedido já pago não chama o notificador
-- [ ] Reembolso, expiração e cancelamento não chamam o notificador
-- [ ] Estoque, revisão e etiqueta continuam iguais aos testes existentes
-- [ ] Gate check passes: Quick
+- [x] Pagamento confirmado chama o notificador uma vez, depois da transação e, com revisão, depois de `flagForReview`
+- [x] Aviso repetido de pedido já pago não chama o notificador
+- [x] Reembolso, expiração e cancelamento não chamam o notificador
+- [x] Estoque, revisão e etiqueta continuam iguais aos testes existentes
+- [x] Gate check passes: Quick
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
+**Commit**: `feat(checkout): avisa o pedido pago pela porta OrderPaidNotifier`
 
 ---
 

@@ -15,6 +15,7 @@ import {
   type CustomerRef,
   type Inventory,
   type LabelScheduler,
+  type OrderPaidNotifier,
   type Logger,
   type OrderDraft,
   type OrderItemSnapshot,
@@ -335,6 +336,17 @@ export class FakeLabelScheduler implements LabelScheduler {
 
   schedule(orderId: number): void {
     this.scheduled.push(orderId);
+  }
+}
+
+export class FakeOrderPaidNotifier implements OrderPaidNotifier {
+  notified: Array<{ orderId: number; status: string; needsReview: boolean }> = [];
+
+  constructor(private readonly orders: InMemoryOrderRepository) {}
+
+  orderPaid(orderId: number): void {
+    const order = this.orders.byId(orderId);
+    this.notified.push({ orderId, status: order.status, needsReview: order.needsReview });
   }
 }
 

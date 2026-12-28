@@ -210,6 +210,10 @@ export interface LabelScheduler {
   schedule(orderId: number): void;
 }
 
+export interface OrderPaidNotifier {
+  orderPaid(orderId: number): void;
+}
+
 export interface Logger {
   warn(message: string): void;
   error(message: string, error?: unknown): void;
