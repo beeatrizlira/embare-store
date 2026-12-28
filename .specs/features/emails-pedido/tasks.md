@@ -134,15 +134,17 @@ T5 → T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Assunto "Novo pedido {orderNumber} — R$ …" sem revisão e "Pedido {orderNumber} precisa de revisão" com revisão
-- [ ] Corpo tem número, nome e e-mail da cliente, total, forma de pagamento e itens com quantidade
-- [ ] Revisão mostra o motivo gravado ou "Motivo não informado."
-- [ ] Link "Abrir no admin" só quando `adminUrl` vem preenchida
-- [ ] Texto do pedido escapado
-- [ ] Gate check passes: Quick
+- [x] Assunto "Novo pedido {orderNumber} — R$ …" sem revisão e "Pedido {orderNumber} precisa de revisão" com revisão
+- [x] Corpo tem número, nome e e-mail da cliente, total, forma de pagamento e itens com quantidade
+- [x] Revisão mostra o motivo gravado ou "Motivo não informado."
+- [x] Link "Abrir no admin" só quando `adminUrl` vem preenchida
+- [x] Texto do pedido escapado
+- [x] Gate check passes: Quick
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
+**Commit**: `feat(emails): monta o aviso de pedido pago para a loja`
 
 ---
 
