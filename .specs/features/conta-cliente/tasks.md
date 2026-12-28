@@ -1075,12 +1075,14 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Com sessão: link `/minha-conta` com nome acessível "Minha conta"
-- [ ] Sem sessão ou erro na consulta: link `/entrar` com nome acessível "Entrar"
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Com sessão: link `/minha-conta` com nome acessível "Minha conta"
+- [x] Sem sessão ou erro na consulta: link `/entrar` com nome acessível "Entrar"
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): liga o ícone de conta do cabeçalho à sessão`
 
 ---
 

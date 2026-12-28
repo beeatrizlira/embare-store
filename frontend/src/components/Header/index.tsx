@@ -31,6 +31,7 @@ export default function Header() {
   const [isFixed, setIsFixed] = useState(false);
   const [menuCategories, setMenuCategories] = useState<HeaderCategory[]>([]);
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
+  const [loggedIn, setLoggedIn] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -63,6 +64,26 @@ export default function Header() {
     }
 
     loadCategories();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadSession() {
+      try {
+        const response = await fetch('/api/conta/sessao', { cache: 'no-store' });
+        const payload = (await response.json()) as { logado?: boolean };
+        if (isMounted) setLoggedIn(payload.logado === true);
+      } catch {
+        if (isMounted) setLoggedIn(false);
+      }
+    }
+
+    loadSession();
 
     return () => {
       isMounted = false;
@@ -110,9 +131,13 @@ export default function Header() {
                   <span className={styles.cartCount}>{totalItems}</span>
                 )}
               </button>
-              <div className={styles.user}>
+              <Link
+                href={loggedIn ? '/minha-conta' : '/entrar'}
+                className={styles.user}
+                aria-label={loggedIn ? 'Minha conta' : 'Entrar'}
+              >
                 <Icon icon="lucide:circle-user-round" width={24} height={24} />
-              </div>
+              </Link>
               <Sidebar />
             </div>
           </div>
