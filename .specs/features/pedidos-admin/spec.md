@@ -274,7 +274,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-33 | P1: Mudar o status | Execute | Implementing |
 | PED-34 | P1: Duas abas | Execute | Implementing |
 | PED-35 | P1: Duas abas | Execute | Implementing |
-| PED-36 | P1: Duas abas | Tasks | Pending |
+| PED-36 | P1: Duas abas | Execute | Implementing |
 | PED-37 | P1: Etiqueta | Execute | Implementing |
 | PED-38 | P1: Etiqueta | Execute | Implementing |
 | PED-39 | P1: Etiqueta | Execute | Implementing |
@@ -295,7 +295,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-54 | P1: Etiqueta | Tasks | Pending |
 | PED-55 | P1: Acesso | Execute | Implementing |
 | PED-56 | P1: Acesso | Execute | Implementing |
-| PED-57 | P1: Acesso | Tasks | Pending |
+| PED-57 | P1: Acesso | Execute | Implementing |
 | PED-58 | P1: Acesso | Tasks | Pending |
 | PED-59 | P1: Acesso | Execute | Implementing |
 | PED-60 | P1: Acesso | Execute | Implementing |

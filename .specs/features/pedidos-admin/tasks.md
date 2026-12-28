@@ -454,17 +454,18 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Cada transição permitida via HTTP grava o destino e responde 200 com o detalhe
-- [ ] Cada transição recusada responde 400/409 com a mensagem e o pedido fica igual no banco
-- [ ] Cancelar não mexe em estoque nem cupom
-- [ ] Revisão grava `reviewedAt` e `reviewedBy` da admin do token
-- [ ] Duas requisições simultâneas: um 200 e um 409, pedido no destino
-- [ ] Sem token 401; admin só com leitura 403 e pedido igual
-- [ ] Gate check passes: Full
-- [ ] Test count: ≥ 14 testes novos passam
+- [x] Cada transição permitida via HTTP grava o destino e responde 200 com o detalhe
+- [x] Cada transição recusada responde 400/409 com a mensagem e o pedido fica igual no banco
+- [x] Cancelar não mexe em estoque nem cupom
+- [x] Revisão grava `reviewedAt` e `reviewedBy` da admin do token
+- [x] Duas requisições simultâneas: um 200 e um 409, pedido no destino
+- [x] Sem token 401; admin só com leitura 403 e pedido igual
+- [x] Gate check passes: Full
+- [x] Test count: ≥ 14 testes novos passam
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): expõe ações de status nas rotas de admin`
 

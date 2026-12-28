@@ -9,6 +9,8 @@ import {
   OrderChangedError,
   OrderNotFoundError,
 } from '../../domain/errors';
+import { adminDisplayName, type StatusAction } from '../../application/change-order-status';
+import type { AdminActor } from '../../application/ports';
 import { buildOrdersModule } from '../container';
 
 const ORDER_UID = 'api::pedido.pedido';
@@ -19,6 +21,8 @@ interface HttpContext {
   params: Record<string, string>;
   query: Record<string, unknown>;
   body: unknown;
+  request: { body?: unknown };
+  state: { user?: { id: number; firstname?: string | null; lastname?: string | null; email?: string | null } };
   notFound(message: string): void;
   badRequest(message: string): void;
   conflict(message: string): void;
@@ -32,6 +36,25 @@ const permission = (action: string) => ({
 });
 
 const CAN_READ = permission('plugin::content-manager.explorer.read');
+const CAN_UPDATE = permission('plugin::content-manager.explorer.update');
+
+const STATUS_ROUTES: Array<[string, StatusAction]> = [
+  ['ship', 'ship'],
+  ['deliver', 'deliver'],
+  ['cancel', 'cancel'],
+  ['review', 'markReviewed'],
+];
+
+function actorOf(ctx: HttpContext): AdminActor {
+  const user = ctx.state.user;
+  if (!user) throw new Error('rota de admin sem usuário autenticado');
+  return { id: user.id, name: adminDisplayName(user) };
+}
+
+function trackingCodeOf(ctx: HttpContext): unknown {
+  const body = ctx.request.body;
+  return body && typeof body === 'object' ? (body as { trackingCode?: unknown }).trackingCode : undefined;
+}
 
 function orderIdOf(ctx: HttpContext): number {
   const raw = ctx.params.id ?? '';
@@ -91,6 +114,20 @@ export function ordersAdminRouter(strapi: Core.Strapi): Core.Router {
         config: { policies: [CAN_READ] },
         info: {},
       },
+      ...STATUS_ROUTES.map(([path, action]) => ({
+        method: 'POST' as const,
+        path: `/orders/:id/${path}`,
+        handler: handle(async (ctx) => ({
+          data: await orders.changeOrderStatus.execute({
+            orderId: orderIdOf(ctx),
+            action,
+            trackingCode: action === 'ship' ? trackingCodeOf(ctx) : undefined,
+            actor: actorOf(ctx),
+          }),
+        })),
+        config: { policies: [CAN_UPDATE] },
+        info: {},
+      })),
     ],
   };
 }
