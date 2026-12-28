@@ -667,17 +667,19 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Fluxo completo com o Resend falso: cadastro → link do e-mail → confirmar → entrar → JWT aceito em `/clientes/me`
-- [ ] Códigos e status HTTP de cada erro do design
-- [ ] Campo extra no cadastro (`role`, `confirmed`) não muda a conta criada
-- [ ] Sexta tentativa de login em 5 minutos → 429
-- [ ] Esqueci a senha → link → nova senha → entrar com a nova
-- [ ] Trocar senha e excluir exigem token
-- [ ] Logs sem dado pessoal (`expectNoPersonalData`)
-- [ ] Gate Full (backend) passa, sem testes removidos
+- [x] Fluxo completo com o Resend falso: cadastro → link do e-mail → confirmar → entrar → JWT aceito em `/clientes/me`
+- [x] Códigos e status HTTP de cada erro do design
+- [x] Campo extra no cadastro (`role`, `confirmed`) não muda a conta criada
+- [x] Sexta tentativa de login em 5 minutos → 429
+- [x] Esqueci a senha → link → nova senha → entrar com a nova
+- [x] Trocar senha e excluir exigem token
+- [x] Logs sem dado pessoal (`expectNoPersonalData`)
+- [x] Gate Full (backend) passa, sem testes removidos
 
 **Tests**: integration
 **Gate**: Full (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): expõe as rotas de conta em /api/conta`
 
 ---
 
