@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Core } from '@strapi/strapi';
-import { EmailTakenError } from '../../src/modules/accounts/application/errors';
+import { CpfTakenError, EmailTakenError } from '../../src/modules/accounts/application/errors';
+import { StrapiCustomerProfiles } from '../../src/modules/accounts/infrastructure/strapi/customer-profiles';
 import { StrapiUserAccounts } from '../../src/modules/accounts/infrastructure/strapi/user-accounts';
 import { startStrapi, stopStrapi } from './setup/strapi';
 import { seedAdminOrder } from './support/orders-admin';
@@ -11,6 +12,7 @@ const ORDER_UID = 'api::pedido.pedido';
 
 let app: Core.Strapi;
 let users: StrapiUserAccounts;
+let profiles: StrapiCustomerProfiles;
 let counter = 0;
 
 const uniqueEmail = (prefix = 'conta') => `${prefix}-${Date.now().toString(36)}${(counter += 1)}@cliente.test`;
@@ -18,6 +20,7 @@ const uniqueEmail = (prefix = 'conta') => `${prefix}-${Date.now().toString(36)}$
 beforeAll(async () => {
   app = await startStrapi();
   users = new StrapiUserAccounts(app);
+  profiles = new StrapiCustomerProfiles(app);
 });
 
 afterAll(async () => {
@@ -156,5 +159,77 @@ describe('StrapiUserAccounts.deleteWithProfile', () => {
     expect(await app.db.query(CLIENTE_UID).findOne({ where: { id: cliente.id } })).not.toBeNull();
     const kept = await app.db.query(ORDER_UID).findOne({ where: { id: order.id }, populate: ['cliente'] });
     expect(kept.cliente.id).toBe(cliente.id);
+  });
+});
+
+describe('StrapiCustomerProfiles', () => {
+  const PROFILE = {
+    fullName: 'Ana Souza',
+    phone: '11988887777',
+    cpf: '52998224725',
+    shippingAddress: {
+      zipcode: '01001000',
+      street: 'Praça da Sé',
+      number: '100',
+      complement: 'Apto 4',
+      neighborhood: 'Sé',
+      city: 'São Paulo',
+      state: 'SP',
+    },
+  };
+
+  const clientesOf = (userId: number) => app.db.query(CLIENTE_UID).findMany({ where: { user: { id: userId } } });
+
+  it('CONTA-01: cria a cliente com o nome, vinculada à usuária', async () => {
+    const { id } = await createUser();
+
+    await profiles.createForUser(id, 'Ana Souza');
+
+    const rows = await clientesOf(id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ fullName: 'Ana Souza', isActive: true });
+    await expect(profiles.get(id)).resolves.toEqual({ fullName: 'Ana Souza', phone: '', cpf: '', shippingAddress: null });
+  });
+
+  it('CONTA-39: grava nome, telefone, CPF e endereço no formato do design e lê de volta', async () => {
+    const { id } = await createUser();
+    await profiles.createForUser(id, 'Ana');
+
+    await profiles.save(id, PROFILE);
+
+    const [row] = await clientesOf(id);
+    expect(row).toMatchObject({ fullName: 'Ana Souza', phone: '11988887777', cpf: '52998224725' });
+    expect(row.defaultShippingAddress).toEqual(PROFILE.shippingAddress);
+    await expect(profiles.get(id)).resolves.toEqual(PROFILE);
+  });
+
+  it('CONTA-41: CPF de outra cliente → CpfTakenError sem gravar', async () => {
+    const owner = await createUser();
+    const other = await createUser();
+    await profiles.createForUser(owner.id, 'Dona do CPF');
+    await profiles.save(owner.id, { ...PROFILE, cpf: '11144477735' });
+    await profiles.createForUser(other.id, 'Bia');
+
+    await expect(profiles.save(other.id, { ...PROFILE, fullName: 'Bia Lima', cpf: '11144477735' })).rejects.toBeInstanceOf(CpfTakenError);
+
+    await expect(profiles.get(other.id)).resolves.toEqual({ fullName: 'Bia', phone: '', cpf: '', shippingAddress: null });
+  });
+
+  it('o próprio CPF salvo pode ser gravado de novo', async () => {
+    const { id } = await createUser();
+    await profiles.save(id, { ...PROFILE, cpf: '39053344705' });
+
+    await profiles.save(id, { ...PROFILE, cpf: '39053344705', phone: '1133334444' });
+
+    await expect(profiles.get(id)).resolves.toMatchObject({ cpf: '39053344705', phone: '1133334444' });
+  });
+
+  it('get cria a cliente vazia quando falta, uma vez só', async () => {
+    const { id } = await createUser();
+
+    await expect(profiles.get(id)).resolves.toEqual({ fullName: '', phone: '', cpf: '', shippingAddress: null });
+    await profiles.get(id);
+
+    expect(await clientesOf(id)).toHaveLength(1);
   });
 });

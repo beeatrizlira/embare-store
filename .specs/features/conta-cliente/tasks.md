@@ -557,14 +557,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Cria a cliente com o nome no cadastro
-- [ ] Lê e grava o endereço no formato do design
-- [ ] CPF de outra cliente → `CpfTakenError`
-- [ ] `get` cria a cliente vazia quando falta
-- [ ] Gate Full (backend) passa, sem testes removidos
+- [x] Cria a cliente com o nome no cadastro
+- [x] Lê e grava o endereço no formato do design
+- [x] CPF de outra cliente → `CpfTakenError`
+- [x] `get` cria a cliente vazia quando falta
+- [x] Gate Full (backend) passa, sem testes removidos
 
 **Tests**: integration
 **Gate**: Full (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): guarda os dados da cliente no cliente do strapi`
 
 ---
 
