@@ -51,6 +51,31 @@ describe('strapiServerFetch', () => {
     expect(headers.get('Authorization')).toBe('Bearer jwt-123');
   });
 
+  it('envia o IP da cliente com o segredo do Next quando os dois existem', async () => {
+    vi.stubEnv('STOREFRONT_PROXY_SECRET', 'segredo-do-next');
+    const fetchMock = mockFetch(200, {});
+
+    await strapiServerFetch('/checkout/session', { method: 'POST', body: {}, clientIp: '203.0.113.5' });
+
+    const { headers } = sentRequest(fetchMock);
+    expect(headers.get('x-storefront-secret')).toBe('segredo-do-next');
+    expect(headers.get('x-storefront-client-ip')).toBe('203.0.113.5');
+  });
+
+  it('sem o segredo ou sem o IP não envia nenhum dos dois cabeçalhos', async () => {
+    const fetchMock = mockFetch(200, {});
+    await strapiServerFetch('/checkout/session', { method: 'POST', body: {}, clientIp: '203.0.113.5' });
+
+    vi.stubEnv('STOREFRONT_PROXY_SECRET', 'segredo-do-next');
+    await strapiServerFetch('/checkout/session', { method: 'POST', body: {} });
+
+    for (const index of [0, 1]) {
+      const headers = new Headers((fetchMock.mock.calls[index] as [string, RequestInit])[1].headers);
+      expect(headers.has('x-storefront-secret')).toBe(false);
+      expect(headers.has('x-storefront-client-ip')).toBe(false);
+    }
+  });
+
   it('repassa o status e o JSON da resposta', async () => {
     const body = { error: { code: 'email_taken' } };
     mockFetch(409, body);

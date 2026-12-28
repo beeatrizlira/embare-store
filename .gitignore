@@ -13,6 +13,7 @@ frontend/out/
 frontend/build/
 frontend/coverage/
 frontend/.env*
+!frontend/.env.example
 
 # backend (Strapi)
 backend/.cache/

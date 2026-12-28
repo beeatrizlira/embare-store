@@ -2,6 +2,7 @@ export interface StrapiServerOptions {
   method?: 'GET' | 'POST' | 'PUT';
   body?: unknown;
   token?: string | null;
+  clientIp?: string | null;
 }
 
 export interface StrapiServerResult {
@@ -12,12 +13,17 @@ export interface StrapiServerResult {
 
 export async function strapiServerFetch(
   path: string,
-  { method = 'GET', body, token }: StrapiServerOptions = {},
+  { method = 'GET', body, token, clientIp }: StrapiServerOptions = {},
 ): Promise<StrapiServerResult> {
   const baseUrl = process.env.NEXT_PUBLIC_STRAPI_URL || 'http://localhost:1337';
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
+  const proxySecret = process.env.STOREFRONT_PROXY_SECRET;
+  if (proxySecret && clientIp) {
+    headers['x-storefront-secret'] = proxySecret;
+    headers['x-storefront-client-ip'] = clientIp;
+  }
 
   let response: Response;
   try {

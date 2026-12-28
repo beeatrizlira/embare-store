@@ -159,6 +159,26 @@ describe('POST /api/checkout', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('repassa ao Strapi o IP da cliente, preferindo x-real-ip e depois o primeiro do x-forwarded-for', async () => {
+    vi.stubEnv('STOREFRONT_PROXY_SECRET', 'segredo-do-next');
+    useJar();
+    fetchMock.mockResolvedValue(json(200, success));
+
+    const forwarded = checkoutRequest();
+    forwarded.headers.set('x-forwarded-for', '203.0.113.5, 10.0.0.1');
+    await POST(forwarded);
+
+    const real = checkoutRequest();
+    real.headers.set('x-real-ip', '198.51.100.9');
+    real.headers.set('x-forwarded-for', '203.0.113.5');
+    await POST(real);
+
+    const ipOf = (index: number) =>
+      new Headers((fetchMock.mock.calls[index] as [string, RequestInit])[1].headers).get('x-storefront-client-ip');
+    expect(ipOf(0)).toBe('203.0.113.5');
+    expect(ipOf(1)).toBe('198.51.100.9');
+  });
+
   it('Origin de outro site → 403 sem chamar o Strapi', async () => {
     useJar('embare_sessao=jwt-da-cliente');
 

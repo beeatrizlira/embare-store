@@ -20,6 +20,7 @@ export const testEnv: Record<string, string> = {
   ASAAS_WEBHOOK_TOKEN: 'token-do-webhook-de-teste-com-pelo-menos-32-caracteres',
   STORE_PUBLIC_URL: 'https://loja.test',
   STRAPI_PUBLIC_URL: 'http://127.0.0.1:1340',
+  STOREFRONT_PROXY_SECRET: 'segredo-do-next-de-teste-com-pelo-menos-32-caracteres',
   MELHOR_ENVIO_TOKEN: 'me-test-token',
   MELHOR_ENVIO_SANDBOX: 'true',
   MELHOR_ENVIO_FROM_ZIPCODE: '01001000',

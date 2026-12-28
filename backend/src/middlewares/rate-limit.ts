@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi';
+import { clientIp } from '../utils/client-ip';
 
 type RateLimitConfig = {
   max?: number;
@@ -26,7 +27,8 @@ export default (config: RateLimitConfig, _context: { strapi: Core.Strapi }) => {
 
   return async (ctx: any, next: () => Promise<unknown>) => {
     const now = Date.now();
-    const key = `${config?.scope ?? `${ctx.method}:${ctx.path}`}:${ctx.request.ip}`;
+    const ip = clientIp(ctx.request.headers, ctx.request.ip, process.env.STOREFRONT_PROXY_SECRET);
+    const key = `${config?.scope ?? `${ctx.method}:${ctx.path}`}:${ip}`;
     const bucket = buckets.get(key);
 
     if (!bucket || bucket.resetAt <= now) {

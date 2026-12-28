@@ -42,12 +42,23 @@ async function saveProfile(token: string, recipient: RecipientAddress | undefine
   }
 }
 
+function clientIpOf(request: Request): string | null {
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null;
+}
+
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return forbiddenResponse();
 
   const body = ((await request.json().catch(() => null)) ?? {}) as { recipient_address?: RecipientAddress };
   const token = await getSessionToken();
-  const result = await strapiServerFetch('/checkout/session', { method: 'POST', body, token });
+  const result = await strapiServerFetch('/checkout/session', {
+    method: 'POST',
+    body,
+    token,
+    clientIp: clientIpOf(request),
+  });
   if (result.error === 'unavailable') return NextResponse.json({ error: 'unavailable' }, { status: 503 });
 
   if (token && result.status >= 200 && result.status < 300) await saveProfile(token, body.recipient_address);
