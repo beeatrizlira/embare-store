@@ -519,14 +519,15 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Pagamento confirmado gera a etiqueta pelo fluxo novo (testes PAY-37 continuam verdes)
-- [ ] Com a trava ocupada, a etiqueta automática não chama o Melhor Envio
-- [ ] Automática que falhou na geração e manual em seguida: uma compra no total
-- [ ] Gate check passes: Build
-- [ ] Test count: ≥ 2 testes novos passam
+- [x] Pagamento confirmado gera a etiqueta pelo fluxo novo (testes PAY-37 continuam verdes)
+- [x] Com a trava ocupada, a etiqueta automática não chama o Melhor Envio
+- [x] Automática que falhou na geração e manual em seguida: uma compra no total
+- [x] Gate check passes: Build
+- [x] Test count: ≥ 2 testes novos passam
 
 **Tests**: integration
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `refactor(frete): gera a etiqueta automática pelo fluxo de pedidos`
 

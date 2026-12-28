@@ -147,6 +147,10 @@ describe('StrapiLabelScheduler', () => {
       recipient: { ...RECIPIENT, complement: '' },
     });
 
+    await app.db
+      .query('api::pedido.pedido')
+      .updateMany({ where: { id: order.id }, data: { status: 'paid', paymentStatus: 'paid' } });
+
     new StrapiLabelScheduler(app).schedule(order.id);
 
     const saved = await waitFor(
