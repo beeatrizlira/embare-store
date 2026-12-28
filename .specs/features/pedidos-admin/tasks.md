@@ -333,16 +333,17 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Lista ordenada por `createdAt` desc; filtros de status, revisão e busca (número, nome, e-mail, sem caixa) em Postgres real
-- [ ] `total` conta com os mesmos filtros
-- [ ] `updateIf` só altera quando a guarda bate e devolve `false` quando não bate
-- [ ] `claimLabel` pega trava vazia ou com 5 min ou mais, recusa trava recente, recusa pedido com link ou fora de pago/em preparação
-- [ ] `releaseLabel` limpa a trava
-- [ ] Gate check passes: Full
-- [ ] Test count: ≥ 10 testes novos passam
+- [x] Lista ordenada por `createdAt` desc; filtros de status, revisão e busca (número, nome, e-mail, sem caixa) em Postgres real
+- [x] `total` conta com os mesmos filtros
+- [x] `updateIf` só altera quando a guarda bate e devolve `false` quando não bate
+- [x] `claimLabel` pega trava vazia ou com 5 min ou mais, recusa trava recente, recusa pedido com link ou fora de pago/em preparação
+- [x] `releaseLabel` limpa a trava
+- [x] Gate check passes: Full
+- [x] Test count: ≥ 10 testes novos passam
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): adiciona repositório de pedidos do admin`
 
