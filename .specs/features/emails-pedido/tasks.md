@@ -79,14 +79,16 @@ T5 → T6 → T7 → T8
 
 **Done when**:
 
-- [ ] `escapeHtml` troca `& < > " '` pelas entidades
-- [ ] `formatMoney(1234.56)` devolve `R$ 1.234,56` com espaço comum
-- [ ] `itemLabel` devolve `Nome — Variante` e, sem variante, só `Nome`
-- [ ] `paymentMethodLabel` devolve "Pix" e "Cartão de crédito"
-- [ ] Gate check passes: Quick
+- [x] `escapeHtml` troca `& < > " '` pelas entidades
+- [x] `formatMoney(1234.56)` devolve `R$ 1.234,56` com espaço comum
+- [x] `itemLabel` devolve `Nome — Variante` e, sem variante, só `Nome`
+- [x] `paymentMethodLabel` devolve "Pix" e "Cartão de crédito"
+- [x] Gate check passes: Quick
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
+**Commit**: `feat(emails): adiciona a formatação dos e-mails do pedido`
 
 ---
 
