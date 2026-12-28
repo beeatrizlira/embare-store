@@ -12,6 +12,8 @@ import {
   PaymentConfigurationError,
   buildCheckoutModule,
 } from '../../../modules/checkout/infrastructure/container';
+import { buildAccountsModule } from '../../../modules/accounts/infrastructure/container';
+import { respondWithAccountError } from '../../../modules/accounts/infrastructure/http/account-error-response';
 import { resolveOptionalUser } from '../../../utils/optional-user';
 
 const CLIENT_ERROR_NAMES = new Set(['ApplicationError', 'ValidationError', 'YupValidationError']);
@@ -26,29 +28,7 @@ function publicMessageOf(error: unknown): string {
   return error instanceof CheckoutError ? error.publicMessage : (error as Error).message;
 }
 
-function parsePositiveInt(value: unknown, fallback: number) {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed < 1) return fallback;
-  return Math.floor(parsed);
-}
-
-async function getOrCreateClienteByUserId(strapi: any, user: any) {
-  const existing = await strapi.db.query('api::cliente.cliente').findOne({
-    where: { user: { id: user.id } },
-    select: ['id'],
-  });
-
-  if (existing) return existing;
-
-  return strapi.db.query('api::cliente.cliente').create({
-    data: {
-      user: user.id,
-      fullName: user.username ?? null,
-      isActive: true,
-    },
-    select: ['id'],
-  });
-}
+const identityOf = (ctx: any) => ({ userId: ctx.state.user.id, email: ctx.state.user.email });
 
 function getSingleHeaderValue(value: unknown): string {
   if (typeof value === 'string') return value;
@@ -62,6 +42,7 @@ export default factories.createCoreController(
   'api::pedido.pedido' as any,
   ({ strapi }) => {
     const checkout = buildCheckoutModule(strapi);
+    const accounts = buildAccountsModule(strapi);
 
     return {
       async createCheckoutSession(ctx) {
@@ -132,85 +113,19 @@ export default factories.createCoreController(
       },
 
       async me(ctx) {
-        const user = ctx.state.user;
-        if (!user) {
-          return ctx.unauthorized('Autenticacao obrigatoria.');
-        }
-
-        const cliente = await getOrCreateClienteByUserId(strapi, user);
-
-        const page = parsePositiveInt(ctx.query.page, 1);
-        const pageSize = Math.min(parsePositiveInt(ctx.query.pageSize, 10), 50);
-        const offset = (page - 1) * pageSize;
-
-        const where = { cliente: { id: cliente.id } };
-
-        const [data, total] = await Promise.all([
-          strapi.db.query('api::pedido.pedido').findMany({
-            where,
-            orderBy: { createdAt: 'desc' },
-            offset,
-            limit: pageSize,
-            select: [
-              'id',
-              'orderNumber',
-              'status',
-              'paymentStatus',
-              'currency',
-              'subtotal',
-              'discountTotal',
-              'shippingTotal',
-              'total',
-              'customerEmail',
-              'createdAt',
-              'updatedAt',
-            ],
-          }),
-          strapi.db.query('api::pedido.pedido').count({ where }),
-        ]);
-
-        ctx.body = {
-          data,
-          meta: {
-            pagination: {
-              page,
-              pageSize,
-              pageCount: Math.max(Math.ceil(total / pageSize), 1),
-              total,
-            },
-          },
-        };
+        const result = await accounts.listMyOrders.execute({ ...identityOf(ctx), page: ctx.query.page });
+        const { rows, ...pagination } = result;
+        ctx.body = { data: rows, meta: { pagination } };
       },
 
       async meOne(ctx) {
-        const user = ctx.state.user;
-        if (!user) {
-          return ctx.unauthorized('Autenticacao obrigatoria.');
+        try {
+          ctx.body = {
+            data: await accounts.getMyOrder.execute({ ...identityOf(ctx), orderNumber: ctx.params.orderNumber }),
+          };
+        } catch (error) {
+          respondWithAccountError(ctx, error);
         }
-
-        const id = Number(ctx.params.id);
-        if (!Number.isFinite(id)) {
-          return ctx.badRequest('ID do pedido invalido.');
-        }
-
-        const cliente = await getOrCreateClienteByUserId(strapi, user);
-
-        const pedido = await strapi.db.query('api::pedido.pedido').findOne({
-          where: {
-            id,
-            cliente: { id: cliente.id },
-          },
-          populate: {
-            coupon: { select: ['id', 'code'] },
-            items: true,
-          },
-        });
-
-        if (!pedido) {
-          return ctx.notFound('Pedido nao encontrado.');
-        }
-
-        ctx.body = { data: pedido };
       },
   };
   },

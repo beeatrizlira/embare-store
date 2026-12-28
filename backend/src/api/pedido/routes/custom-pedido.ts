@@ -32,21 +32,11 @@ export default {
       method: 'GET',
       path: '/me/pedidos',
       handler: 'pedido.me',
-      config: {
-        auth: {
-          scope: [],
-        },
-      },
     },
     {
       method: 'GET',
-      path: '/me/pedidos/:id',
+      path: '/me/pedidos/:orderNumber',
       handler: 'pedido.meOne',
-      config: {
-        auth: {
-          scope: [],
-        },
-      },
     },
   ],
 };

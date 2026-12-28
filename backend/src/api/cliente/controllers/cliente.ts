@@ -3,82 +3,25 @@
  */
 
 import { factories } from '@strapi/strapi';
+import { buildAccountsModule } from '../../../modules/accounts/infrastructure/container';
+import { respondWithAccountError } from '../../../modules/accounts/infrastructure/http/account-error-response';
 
-async function getOrCreateClienteByUserId(strapi: any, user: any) {
-  const existing = await strapi.db.query('api::cliente.cliente').findOne({
-    where: { user: { id: user.id } },
-    select: [
-      'id',
-      'fullName',
-      'phone',
-      'cpf',
-      'birthDate',
-      'defaultShippingAddress',
-      'defaultBillingAddress',
-      'isActive',
-      'createdAt',
-      'updatedAt',
-    ],
-    populate: { user: { select: ['id', 'email', 'username'] } },
-  });
+const identityOf = (ctx: any) => ({ userId: ctx.state.user.id, email: ctx.state.user.email });
 
-  if (existing) return existing;
+export default factories.createCoreController('api::cliente.cliente', ({ strapi }) => {
+  const accounts = buildAccountsModule(strapi);
 
-  return strapi.db.query('api::cliente.cliente').create({
-    data: {
-      user: user.id,
-      fullName: user.username ?? null,
-      isActive: true,
-    },
-    populate: { user: { select: ['id', 'email', 'username'] } },
-  });
-}
-
-export default factories.createCoreController(
-  'api::cliente.cliente',
-  ({ strapi }) => ({
+  return {
     async me(ctx) {
-      const user = ctx.state.user;
-      if (!user) {
-        return ctx.unauthorized('Autenticacao obrigatoria.');
-      }
-
-      const cliente = await getOrCreateClienteByUserId(strapi, user);
-      ctx.body = { data: cliente };
+      ctx.body = { data: await accounts.getProfile.execute(identityOf(ctx)) };
     },
 
     async updateMe(ctx) {
-      const user = ctx.state.user;
-      if (!user) {
-        return ctx.unauthorized('Autenticacao obrigatoria.');
+      try {
+        ctx.body = { data: await accounts.updateProfile.execute({ ...identityOf(ctx), data: ctx.request.body }) };
+      } catch (error) {
+        respondWithAccountError(ctx, error);
       }
-
-      const cliente = await getOrCreateClienteByUserId(strapi, user);
-      const allowedFields = [
-        'fullName',
-        'phone',
-        'cpf',
-        'birthDate',
-        'defaultShippingAddress',
-        'defaultBillingAddress',
-      ];
-
-      const payload = ctx.request.body ?? {};
-      const data: Record<string, unknown> = {};
-
-      for (const field of allowedFields) {
-        if (payload[field] !== undefined) {
-          data[field] = payload[field];
-        }
-      }
-
-      const updated = await strapi.db.query('api::cliente.cliente').update({
-        where: { id: cliente.id },
-        data,
-        populate: { user: { select: ['id', 'email', 'username'] } },
-      });
-
-      ctx.body = { data: updated };
     },
-  }),
-);
+  };
+});

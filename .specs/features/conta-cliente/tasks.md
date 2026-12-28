@@ -698,15 +698,17 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Resposta do detalhe tem exatamente as chaves permitidas (sem `publicToken`)
-- [ ] Pedido de outra conta → 404 igual ao inexistente
-- [ ] Sem token → 401 ou 403
-- [ ] `PUT /clientes/me` com endereço inválido → 400 sem gravar
-- [ ] Permissões vêm do bootstrap, sem inserção manual no teste
-- [ ] Gate Build (backend) passa, sem testes removidos
+- [x] Resposta do detalhe tem exatamente as chaves permitidas (sem `publicToken`)
+- [x] Pedido de outra conta → 404 igual ao inexistente
+- [x] Sem token → 401 ou 403
+- [x] `PUT /clientes/me` com endereço inválido → 400 sem gravar
+- [x] Permissões vêm do bootstrap, sem inserção manual no teste
+- [x] Gate Build (backend) passa, sem testes removidos
 
 **Tests**: integration
 **Gate**: Build (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): serve /clientes/me e /me/pedidos pelo módulo de contas`
 
 ---
 

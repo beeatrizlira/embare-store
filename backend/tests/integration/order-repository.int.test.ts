@@ -227,9 +227,6 @@ describe('StrapiOrderRepository: checkout e token público', () => {
     const role = await app.db
       .query('plugin::users-permissions.role')
       .findOne({ where: { type: 'authenticated' } });
-    await app.db
-      .query('plugin::users-permissions.permission')
-      .create({ data: { action: 'api::pedido.pedido.me', role: role.id } });
     const suffix = Math.random().toString(36).slice(2, 8);
     const user = await app.plugin('users-permissions').service('user').add({
       username: `cliente-${suffix}`,
