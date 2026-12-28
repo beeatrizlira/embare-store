@@ -885,12 +885,14 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Cada rota repassa só os campos dela para a rota certa do Strapi
-- [ ] Erros de campo chegam como `{ error: 'validation', fields }`
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Cada rota repassa só os campos dela para a rota certa do Strapi
+- [x] Erros de campo chegam como `{ error: 'validation', fields }`
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria os route handlers públicos da conta`
 
 ---
 
