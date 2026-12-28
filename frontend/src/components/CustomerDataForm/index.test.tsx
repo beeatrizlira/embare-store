@@ -52,3 +52,36 @@ describe('CustomerDataForm', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe('CustomerDataForm com erros', () => {
+  it('ao enviar vazio marca os campos inválidos, liga cada um à sua mensagem e foca o primeiro', async () => {
+    render(<CustomerDataForm onSubmit={vi.fn()} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar para endereco' }));
+
+    const name = screen.getByLabelText('Nome completo');
+    await vi.waitFor(() => expect(name).toHaveFocus());
+    expect(name).toHaveAttribute('aria-invalid', 'true');
+    expect(name).toHaveAccessibleDescription('Informe seu nome completo.');
+    expect(screen.getByLabelText('CPF')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('CPF')).toHaveAccessibleDescription('Informe um CPF valido.');
+    expect(screen.getByLabelText('Telefone')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Telefone')).toHaveAccessibleDescription('Informe um telefone valido com DDD.');
+  });
+
+  it('com o nome certo e o CPF errado foca o CPF', async () => {
+    render(<CustomerDataForm onSubmit={vi.fn()} />);
+
+    await userEvent.type(screen.getByLabelText('Nome completo'), 'Maria Silva');
+    await userEvent.type(screen.getByLabelText('CPF'), '111.111.111-11');
+    await userEvent.type(screen.getByLabelText('Telefone'), '11999999999');
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar para endereco' }));
+
+    const cpf = screen.getByLabelText('CPF');
+    await vi.waitFor(() => expect(cpf).toHaveFocus());
+    expect(cpf).toHaveAttribute('aria-invalid', 'true');
+    expect(cpf).toHaveAccessibleDescription('Informe um CPF valido.');
+    expect(screen.getByLabelText('Nome completo')).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByLabelText('Nome completo')).not.toHaveAttribute('aria-describedby');
+  });
+});

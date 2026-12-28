@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,6 +8,8 @@ import styles from './styles.module.scss';
 import { useCpfValidation } from '@/hooks/useCpfValidation';
 import { formatCpf, formatPhone, onlyDigits } from '@/utils/checkoutMasks';
 import type { CheckoutCustomerData } from '@/components/CheckoutFlow/types';
+import { useFocusFirstError } from '@/components/AccountForm/useFocusFirstError';
+import { errorMessageId, fieldErrorAttributes } from '@/utils/fieldErrorAttributes';
 
 interface CustomerDataFormProps {
   initialValue?: CheckoutCustomerData | null;
@@ -25,6 +27,11 @@ export default function CustomerDataForm({
   onSubmit,
 }: CustomerDataFormProps) {
   const validateCpf = useCpfValidation();
+  const idPrefix = useId();
+  const nameId = `${idPrefix}-name`;
+  const cpfId = `${idPrefix}-cpf`;
+  const phoneId = `${idPrefix}-phone`;
+  const { formRef, focusFirstError } = useFocusFirstError();
   const schema = z.object({
     name: z
       .string()
@@ -79,58 +86,68 @@ export default function CustomerDataForm({
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit(submit)}>
+    <form
+      ref={formRef}
+      className={styles.form}
+      onSubmit={handleSubmit(submit, focusFirstError)}
+    >
       <div className={styles.grid}>
-        <label className={styles.field}>
-          <span>Nome completo</span>
+        <div className={styles.field}>
+          <label htmlFor={nameId}>Nome completo</label>
           <input
+            id={nameId}
             type="text"
             placeholder="Nome e sobrenome"
             autoComplete="name"
+            {...fieldErrorAttributes(nameId, errors.name?.message)}
             {...register('name')}
           />
-          {errors.name ? <small>{errors.name.message}</small> : null}
-        </label>
+          {errors.name ? <small id={errorMessageId(nameId)}>{errors.name.message}</small> : null}
+        </div>
 
-        <label className={styles.field}>
-          <span>CPF</span>
+        <div className={styles.field}>
+          <label htmlFor={cpfId}>CPF</label>
           <Controller
             name="cpf"
             control={control}
             render={({ field }) => (
               <input
+                id={cpfId}
                 type="text"
                 placeholder="000.000.000-00"
                 autoComplete="off"
                 inputMode="numeric"
+                {...fieldErrorAttributes(cpfId, errors.cpf?.message)}
                 value={field.value}
                 onBlur={field.onBlur}
                 onChange={(event) => field.onChange(formatCpf(event.target.value))}
               />
             )}
           />
-          {errors.cpf ? <small>{errors.cpf.message}</small> : null}
-        </label>
+          {errors.cpf ? <small id={errorMessageId(cpfId)}>{errors.cpf.message}</small> : null}
+        </div>
 
-        <label className={styles.field}>
-          <span>Telefone</span>
+        <div className={styles.field}>
+          <label htmlFor={phoneId}>Telefone</label>
           <Controller
             name="phone"
             control={control}
             render={({ field }) => (
               <input
+                id={phoneId}
                 type="tel"
                 placeholder="(11) 99999-9999"
                 autoComplete="tel"
                 inputMode="tel"
+                {...fieldErrorAttributes(phoneId, errors.phone?.message)}
                 value={field.value}
                 onBlur={field.onBlur}
                 onChange={(event) => field.onChange(formatPhone(event.target.value))}
               />
             )}
           />
-          {errors.phone ? <small>{errors.phone.message}</small> : null}
-        </label>
+          {errors.phone ? <small id={errorMessageId(phoneId)}>{errors.phone.message}</small> : null}
+        </div>
       </div>
 
       <button type="submit" className={styles.submit} disabled={isSubmitting}>
