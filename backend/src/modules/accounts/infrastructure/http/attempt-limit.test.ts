@@ -70,4 +70,28 @@ describe('createAttemptLimiter', () => {
 
     expect(limiter.allow('a')).toBe(true);
   });
+
+  it('no teto de chaves vencidas sai primeiro a vencida', () => {
+    let now = 0;
+    const limiter = createAttemptLimiter({ max: 1, windowMs: 1000, maxKeys: 2, now: () => now });
+    limiter.allow('velha');
+    now = 600;
+    limiter.allow('ativa');
+    now = 1100;
+    limiter.allow('nova');
+
+    expect(limiter.size()).toBe(2);
+    expect(limiter.allow('ativa')).toBe(false);
+  });
+
+  it('no teto sem nenhuma vencida descarta a mais antiga e não passa do teto', () => {
+    const limiter = createAttemptLimiter({ max: 1, windowMs: 1000, maxKeys: 2, now: () => 0 });
+    limiter.allow('a');
+    limiter.allow('b');
+    limiter.allow('c');
+
+    expect(limiter.size()).toBe(2);
+    expect(limiter.allow('b')).toBe(false);
+    expect(limiter.allow('c')).toBe(false);
+  });
 });

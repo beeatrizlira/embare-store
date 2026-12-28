@@ -10,11 +10,13 @@ export interface AttemptRequest {
 export interface AttemptLimiter {
   allow(key: string): boolean;
   reset(): void;
+  size(): number;
 }
 
 interface LimiterOptions {
   max: number;
   windowMs: number;
+  maxKeys?: number;
   now?: () => number;
 }
 
@@ -40,7 +42,7 @@ export function attemptKey(route: string, subject: AttemptSubject, request: Atte
   return value === null ? null : `${route}|${subject}|${sha256(value)}`;
 }
 
-export function createAttemptLimiter({ max, windowMs, now = Date.now }: LimiterOptions): AttemptLimiter {
+export function createAttemptLimiter({ max, windowMs, maxKeys = MAX_TRACKED_KEYS, now = Date.now }: LimiterOptions): AttemptLimiter {
   const buckets = new Map<string, { count: number; resetAt: number }>();
 
   const removeExpired = (at: number) => {
@@ -49,12 +51,22 @@ export function createAttemptLimiter({ max, windowMs, now = Date.now }: LimiterO
     }
   };
 
+  const makeRoom = (at: number) => {
+    if (buckets.size < maxKeys) return;
+    removeExpired(at);
+    for (const key of buckets.keys()) {
+      if (buckets.size < maxKeys) break;
+      buckets.delete(key);
+    }
+  };
+
   return {
     allow(key) {
       const at = now();
       const bucket = buckets.get(key);
       if (!bucket || bucket.resetAt <= at) {
-        if (buckets.size >= MAX_TRACKED_KEYS) removeExpired(at);
+        buckets.delete(key);
+        makeRoom(at);
         buckets.set(key, { count: 1, resetAt: at + windowMs });
         return true;
       }
@@ -64,6 +76,9 @@ export function createAttemptLimiter({ max, windowMs, now = Date.now }: LimiterO
     },
     reset() {
       buckets.clear();
+    },
+    size() {
+      return buckets.size;
     },
   };
 }
