@@ -5,12 +5,15 @@ import Header from '@/components/Header';
 import Hero, { HeroProps } from '@/components/Hero';
 
 import styles from './styles.module.scss';
-import { getColecaoBySlug } from '@/services/Strapi/Collection';
+import { getPublishedCollections } from '@/services/Strapi/Collection';
 import ProductCollectionGrid from '@/components/ProductCollectionGrid';
 import InstagramTaggbox from '@/components/InstagramTagbox';
 import BenefitsSection from '@/components/Benefits';
 import Footer from '@/components/Footer';
 import { toCategorySlug } from '@/utils/categorySlug';
+
+const HOME_COLLECTION_SLOTS = 2;
+
 export default async function Home() {
   const heroData: HeroProps['items'] = [
     {
@@ -76,7 +79,8 @@ export default async function Home() {
     },
   ];
 
-  const collection = await getColecaoBySlug('teste');
+  const [firstCollection, secondCollection] =
+    await getPublishedCollections(HOME_COLLECTION_SLOTS);
   return (
     <div>
       <Header />
@@ -84,13 +88,17 @@ export default async function Home() {
         <Hero items={heroData} />
         <CategoriesGrid categories={CategoriesGridData} />
 
-        <div className={styles.ProductCollectionGrid}>
-          <ProductCollectionGrid collection={collection} />
-        </div>
+        {firstCollection && (
+          <div className={styles.ProductCollectionGrid}>
+            <ProductCollectionGrid collection={firstCollection} />
+          </div>
+        )}
         <BenefitsSection />
-        <div className={styles.ProductCollectionGrid}>
-          <ProductCollectionGrid collection={collection} />
-        </div>
+        {secondCollection && (
+          <div className={styles.ProductCollectionGrid}>
+            <ProductCollectionGrid collection={secondCollection} />
+          </div>
+        )}
 
         <InstagramTaggbox />
         <Footer />
