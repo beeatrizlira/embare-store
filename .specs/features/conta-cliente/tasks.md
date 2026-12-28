@@ -1156,13 +1156,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Cada linha com número, data dd/mm/aaaa, rótulo do status, total em R$ e link
-- [ ] Sem pedidos: "Você ainda não tem pedidos." com link "Ver produtos"
-- [ ] `?pagina=2` pede a página 2
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Cada linha com número, data dd/mm/aaaa, rótulo do status, total em R$ e link
+- [x] Sem pedidos: "Você ainda não tem pedidos." com link "Ver produtos"
+- [x] `?pagina=2` pede a página 2
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria a lista paginada de pedidos em minha conta`
 
 ---
 

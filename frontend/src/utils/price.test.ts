@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveDisplayPrice } from './price';
+import { formatCurrency, resolveDisplayPrice } from './price';
 
 describe('resolveDisplayPrice', () => {
   it('destaca o preço cheio e não risca nada quando não há promoção', () => {
@@ -46,5 +46,12 @@ describe('resolveDisplayPrice', () => {
 
   it('devolve preço nulo quando não há preço válido', () => {
     expect(resolveDisplayPrice({ price: null, salePrice: null })).toEqual({ current: null, original: null });
+  });
+});
+
+describe('formatCurrency', () => {
+  it('formata em reais', () => {
+    expect(formatCurrency(1234.5)).toBe('R$\u00a01.234,50');
+    expect(formatCurrency(0)).toBe('R$\u00a00,00');
   });
 });

@@ -43,3 +43,9 @@ export function resolveDisplayPrice(
     original: current !== null && full !== null && full > current ? full : null,
   };
 }
+
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+export function formatCurrency(value: number): string {
+  return currency.format(value);
+}

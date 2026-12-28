@@ -6,6 +6,8 @@ import styles from './styles.module.scss';
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
+  paramName?: string;
+  label?: string;
 }
 
 function getVisiblePages(currentPage: number, totalPages: number): number[] {
@@ -17,7 +19,12 @@ function getVisiblePages(currentPage: number, totalPages: number): number[] {
   return [...pages].sort((a, b) => a - b);
 }
 
-export default function Pagination({ currentPage, totalPages }: PaginationProps) {
+export default function Pagination({
+  currentPage,
+  totalPages,
+  paramName = 'page',
+  label = 'Paginacao de produtos',
+}: PaginationProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -30,9 +37,9 @@ export default function Pagination({ currentPage, totalPages }: PaginationProps)
     const params = new URLSearchParams(searchParams.toString());
 
     if (page <= 1) {
-      params.delete('page');
+      params.delete(paramName);
     } else {
-      params.set('page', String(page));
+      params.set(paramName, String(page));
     }
 
     const query = params.toString();
@@ -40,7 +47,7 @@ export default function Pagination({ currentPage, totalPages }: PaginationProps)
   }
 
   return (
-    <nav className={styles.pagination} aria-label="Paginacao de produtos">
+    <nav className={styles.pagination} aria-label={label}>
       <button
         type="button"
         className={styles.navButton}

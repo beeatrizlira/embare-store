@@ -1,0 +1,82 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.empty,
+.list,
+.detail {
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  line-height: 1.6;
+  color: map.get($colors, gray-medium);
+
+  a {
+    color: #342618;
+    text-decoration: underline;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.order {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px map.get($spacing, xs);
+  padding: map.get($spacing, xs) 0;
+  border-bottom: 1px solid #efe8dc;
+
+  @include apply-breakpoint(md) {
+    grid-template-columns: 2fr 1fr 1.5fr 1fr;
+    align-items: center;
+  }
+
+  strong {
+    color: #2b2219;
+  }
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, s);
+
+  h2 {
+    font-family: var(--font-montserrat);
+    font-size: map.get($font-size, 12);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b5e4d;
+    margin-bottom: map.get($spacing, xxs);
+  }
+
+  ul {
+    list-style: none;
+  }
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px map.get($spacing, xs);
+
+  dt {
+    color: #6b5e4d;
+  }
+
+  dd {
+    text-align: right;
+    color: #2b2219;
+  }
+}
+
+.items li {
+  display: flex;
+  justify-content: space-between;
+  gap: map.get($spacing, xs);
+  padding: map.get($spacing, xxs) 0;
+  border-bottom: 1px solid #efe8dc;
+}
