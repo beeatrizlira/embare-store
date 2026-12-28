@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  EMPTY_LIST_MESSAGE,
   FALLBACK_ERROR,
+  REVIEW_BADGE,
+  customerNameOf,
+  refundHintFor,
+  reviewReasonOf,
   errorMessageOf,
   formatCurrency,
   formatDateTime,
@@ -118,5 +123,39 @@ describe('PED-64: mensagem de erro', () => {
   ])('%s → mensagem padrão', (_name, error) => {
     expect(errorMessageOf(error)).toBe(FALLBACK_ERROR);
     expect(FALLBACK_ERROR).toBe('Algo deu errado. Tente de novo.');
+  });
+});
+
+describe('textos da lista', () => {
+  it('PED-66: lista vazia', () => {
+    expect(EMPTY_LIST_MESSAGE).toBe('Nenhum pedido encontrado.');
+  });
+
+  it('PED-11: selo de revisão', () => {
+    expect(REVIEW_BADGE).toBe('Precisa de revisão');
+  });
+
+  it('PED-67: sem nome da cliente nem do destinatário mostra um traço', () => {
+    expect(customerNameOf('Joana Prado')).toBe('Joana Prado');
+    expect(customerNameOf(null)).toBe('—');
+    expect(customerNameOf('   ')).toBe('—');
+  });
+});
+
+describe('textos do detalhe', () => {
+  it('PED-16: aviso de revisão mostra a nota, ou "Motivo não informado." sem nota', () => {
+    expect(reviewReasonOf('Valor pago diferente do total.')).toBe('Valor pago diferente do total.');
+    expect(reviewReasonOf(null)).toBe('Motivo não informado.');
+    expect(reviewReasonOf('  ')).toBe('Motivo não informado.');
+  });
+
+  it.each(['paid', 'processing', 'shipped', 'delivered'] as const)('PED-30: pedido %s mostra o texto do reembolso no Asaas', (status) => {
+    expect(refundHintFor(status)).toBe(
+      'Para cancelar um pedido pago, faça o reembolso no painel do Asaas. O pedido muda para Reembolsado sozinho.',
+    );
+  });
+
+  it.each(['pending_payment', 'canceled', 'payment_failed', 'refunded'] as const)('PED-30: pedido %s não mostra o texto do reembolso', (status) => {
+    expect(refundHintFor(status)).toBeNull();
   });
 });

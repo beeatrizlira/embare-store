@@ -20,7 +20,10 @@ import {
   Typography,
 } from '@strapi/design-system';
 import {
+  EMPTY_LIST_MESSAGE,
+  REVIEW_BADGE,
   STATUS_OPTIONS,
+  customerNameOf,
   errorMessageOf,
   formatCurrency,
   formatDateTime,
@@ -129,7 +132,7 @@ const OrderListPage = () => {
           {state.kind === 'ready' && state.response.data.length === 0 && (
             <Box background="neutral0" hasRadius shadow="tableShadow" padding={8}>
               <Typography textAlign="center" tag="p">
-                Nenhum pedido encontrado.
+                {EMPTY_LIST_MESSAGE}
               </Typography>
             </Box>
           )}
@@ -158,7 +161,7 @@ const OrderListPage = () => {
                       </Td>
                       <Td>
                         <Flex direction="column" alignItems="flex-start">
-                          <Typography>{order.customerName ?? '—'}</Typography>
+                          <Typography>{customerNameOf(order.customerName)}</Typography>
                           <Typography variant="pi" textColor="neutral600">
                             {order.customerEmail}
                           </Typography>
@@ -174,7 +177,7 @@ const OrderListPage = () => {
                         <Typography>{statusLabel(order.status)}</Typography>
                       </Td>
                       <Td>
-                        {order.needsReview ? <Badge variant="warning">Precisa de revisão</Badge> : null}
+                        {order.needsReview ? <Badge variant="warning">{REVIEW_BADGE}</Badge> : null}
                       </Td>
                     </Tr>
                   ))}

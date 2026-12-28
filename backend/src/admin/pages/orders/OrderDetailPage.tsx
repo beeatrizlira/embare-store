@@ -28,11 +28,14 @@ import {
 } from '@strapi/design-system';
 import { CANCEL_CONFIRMATION, actionButtons, type ActionButton } from './actions';
 import {
+  REVIEW_BADGE,
+  customerNameOf,
   errorMessageOf,
   formatCurrency,
   formatDateTime,
   formatDeadline,
-  isPaidStatus,
+  refundHintFor,
+  reviewReasonOf,
   paymentMethodLabel,
   paymentStatusLabel,
   statusLabel,
@@ -40,8 +43,6 @@ import {
 import { UPDATE_ORDERS } from './permissions';
 import type { OrderDetail, OrderDetailResponse } from './types';
 
-const PAID_CANCEL_HINT =
-  'Para cancelar um pedido pago, faça o reembolso no painel do Asaas. O pedido muda para Reembolsado sozinho.';
 const ITEM_COLUMNS = ['Produto', 'Quantidade', 'Preço', 'Total'];
 
 type DetailState = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; order: OrderDetail };
@@ -213,6 +214,7 @@ const OrderDetailPage = () => {
 
   const { order } = state;
   const buttons = canUpdate ? actionButtons(order.actions) : [];
+  const refundHint = refundHintFor(order.status);
 
   return (
     <Page.Main>
@@ -225,8 +227,8 @@ const OrderDetailPage = () => {
       <Layouts.Content>
         <Flex direction="column" alignItems="stretch" gap={4}>
           {order.review.needed && (
-            <Notice tone="warning" title="Precisa de revisão">
-              {order.review.reason ?? 'Motivo não informado.'}
+            <Notice tone="warning" title={REVIEW_BADGE}>
+              {reviewReasonOf(order.review.reason)}
             </Notice>
           )}
           {!order.review.needed && order.review.reviewedAt && (
@@ -305,16 +307,16 @@ const OrderDetailPage = () => {
               </Flex>
             </Box>
           )}
-          {isPaidStatus(order.status) && (
+          {refundHint && (
             <Typography textColor="neutral600" tag="p">
-              {PAID_CANCEL_HINT}
+              {refundHint}
             </Typography>
           )}
 
           <Grid.Root gap={4}>
             <Grid.Item col={6} s={12} direction="column" alignItems="stretch">
               <Section title="Cliente">
-                <Row label="Nome">{order.customer.name ?? '—'}</Row>
+                <Row label="Nome">{customerNameOf(order.customer.name)}</Row>
                 <Row label="E-mail">{order.customer.email}</Row>
               </Section>
             </Grid.Item>

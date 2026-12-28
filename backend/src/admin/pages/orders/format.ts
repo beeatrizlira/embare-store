@@ -1,6 +1,12 @@
 import type { OrderStatus, PaymentMethod, PaymentStatus } from './types';
 
 export const FALLBACK_ERROR = 'Algo deu errado. Tente de novo.';
+export const EMPTY_LIST_MESSAGE = 'Nenhum pedido encontrado.';
+export const REVIEW_BADGE = 'Precisa de revisão';
+export const MISSING_REVIEW_REASON = 'Motivo não informado.';
+export const PAID_CANCEL_HINT =
+  'Para cancelar um pedido pago, faça o reembolso no painel do Asaas. O pedido muda para Reembolsado sozinho.';
+const EMPTY_VALUE = '—';
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
   pending_payment: 'Aguardando pagamento',
@@ -37,6 +43,18 @@ export function isPaidStatus(status: OrderStatus): boolean {
   return PAID_STATUSES.includes(status);
 }
 
+export function refundHintFor(status: OrderStatus): string | null {
+  return isPaidStatus(status) ? PAID_CANCEL_HINT : null;
+}
+
+export function customerNameOf(name: string | null): string {
+  return name?.trim() || EMPTY_VALUE;
+}
+
+export function reviewReasonOf(reason: string | null): string {
+  return reason?.trim() || MISSING_REVIEW_REASON;
+}
+
 export function statusLabel(status: string): string {
   return STATUS_LABELS[status as OrderStatus] ?? status;
 }
@@ -46,7 +64,7 @@ export function paymentStatusLabel(status: string): string {
 }
 
 export function paymentMethodLabel(method: string | null): string {
-  if (!method) return '—';
+  if (!method) return EMPTY_VALUE;
   return PAYMENT_METHOD_LABELS[method as PaymentMethod] ?? method;
 }
 
@@ -67,16 +85,16 @@ const dateTime = new Intl.DateTimeFormat('pt-BR', {
 });
 
 export function formatDateTime(iso: string | null): string {
-  if (!iso) return '—';
+  if (!iso) return EMPTY_VALUE;
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '—';
+  if (Number.isNaN(date.getTime())) return EMPTY_VALUE;
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     dateTime.formatToParts(date).find((candidate) => candidate.type === type)?.value ?? '';
   return `${part('day')}/${part('month')}/${part('year')} ${part('hour')}:${part('minute')}`;
 }
 
 export function formatDeadline(days: number | null): string {
-  if (!days) return '—';
+  if (!days) return EMPTY_VALUE;
   return days === 1 ? '1 dia útil' : `${days} dias úteis`;
 }
 
