@@ -53,7 +53,7 @@ export default factories.createCoreController(
           const data = await checkout.createCheckout.execute({
             items: payload.items,
             recipient: payload.recipient_address,
-            customerEmail: payload.customerEmail ?? user?.email,
+            customerEmail: user?.email ?? payload.customerEmail,
             couponCode: payload.couponCode,
             shippingServiceId: payload.shipping_service_id,
             paymentMethod: payload.paymentMethod,
