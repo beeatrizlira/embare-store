@@ -164,8 +164,9 @@ export class InMemoryAdminOrderRepository implements AdminOrderRepository {
     this.byId(id).labelUrl = url;
   }
 
-  async releaseLabel(id: number): Promise<void> {
-    this.byId(id).labelLockAt = null;
+  async releaseLabel(id: number, lockedAt: Date): Promise<void> {
+    const order = this.byId(id);
+    if (order.labelLockAt?.getTime() === lockedAt.getTime()) order.labelLockAt = null;
   }
 }
 

@@ -181,7 +181,7 @@ export class StrapiAdminOrderRepository implements AdminOrderRepository {
     await this.orders.updateMany({ where: { id }, data: { melhor_envio_label_url: url } });
   }
 
-  async releaseLabel(id: number): Promise<void> {
-    await this.orders.updateMany({ where: { id }, data: { melhor_envio_lock_at: null } });
+  async releaseLabel(id: number, lockedAt: Date): Promise<void> {
+    await this.orders.updateMany({ where: { id, melhor_envio_lock_at: lockedAt }, data: { melhor_envio_lock_at: null } });
   }
 }

@@ -244,6 +244,20 @@ describe('trava', () => {
     expect(orders.byId(order.id).labelLockAt).toBeNull();
   });
 
+  it('PED-46/PED-47: não solta a trava que outra geração assumiu depois que a desta venceu', async () => {
+    const order = paidOrder();
+    const takenOver = new Date('2026-12-28T12:06:00.000Z');
+    const purchase = labels.purchase.bind(labels);
+    labels.purchase = async (cartId: string) => {
+      orders.byId(order.id).labelLockAt = takenOver;
+      return purchase(cartId);
+    };
+
+    await useCase.execute(order.id);
+
+    expect(orders.byId(order.id).labelLockAt?.toISOString()).toBe(takenOver.toISOString());
+  });
+
   it.each<LabelStage>(['createCart', 'purchase', 'generate', 'print'])('PED-47: libera a trava depois de falhar em %s', async (stage) => {
     const order = paidOrder();
     labels.failOn(stage);

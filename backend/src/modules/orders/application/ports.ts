@@ -82,7 +82,7 @@ export interface AdminOrderRepository {
   claimLabel(id: number, now: Date, staleBefore: Date): Promise<boolean>;
   saveLabelCart(id: number, cartId: string): Promise<void>;
   saveLabelUrl(id: number, url: string): Promise<void>;
-  releaseLabel(id: number): Promise<void>;
+  releaseLabel(id: number, lockedAt: Date): Promise<void>;
 }
 
 export interface LabelOrder {

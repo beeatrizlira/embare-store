@@ -225,13 +225,24 @@ describe('trava da etiqueta', () => {
     expect((await orderRow(app, filled.id)).status).toBe('paid');
   });
 
+  it('PED-46/PED-47: liberar com outra data não solta a trava que outra geração assumiu', async () => {
+    const order = await seedAdminOrder(app, { melhor_envio_lock_at: new Date('2026-12-28T11:50:00.000Z') });
+    expect(await repository.claimLabel(order.id, now, staleBefore)).toBe(true);
+
+    await repository.releaseLabel(order.id, new Date('2026-12-28T11:50:00.000Z'));
+    expect(new Date((await orderRow(app, order.id)).melhor_envio_lock_at).toISOString()).toBe(now.toISOString());
+
+    await repository.releaseLabel(order.id, now);
+    expect((await orderRow(app, order.id)).melhor_envio_lock_at).toBeNull();
+  });
+
   it('PED-47: grava carrinho e link e libera a trava', async () => {
     const order = await seedAdminOrder(app);
     await repository.claimLabel(order.id, now, staleBefore);
 
     await repository.saveLabelCart(order.id, 'cart-uuid');
     await repository.saveLabelUrl(order.id, 'https://melhorenvio.test/etiqueta.pdf');
-    await repository.releaseLabel(order.id);
+    await repository.releaseLabel(order.id, now);
 
     expect(await orderRow(app, order.id)).toMatchObject({
       melhor_envio_cart_id: 'cart-uuid',

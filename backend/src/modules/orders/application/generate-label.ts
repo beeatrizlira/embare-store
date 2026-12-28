@@ -70,7 +70,7 @@ export class GenerateLabel {
     try {
       await this.generate(await this.load(record.id));
     } finally {
-      await orders.releaseLabel(record.id);
+      await orders.releaseLabel(record.id, now);
     }
 
     logger.info(
