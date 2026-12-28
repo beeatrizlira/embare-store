@@ -1,0 +1,53 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(232, 228, 217, 0.45), transparent 45%),
+    linear-gradient(180deg, #ffffff 0%, #f9f8f5 100%);
+}
+
+.main {
+  padding-top: map.get($spacing, xxs);
+  padding-bottom: map.get($spacing, xxl);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, s);
+  max-width: 760px;
+  margin-top: map.get($spacing, s);
+  padding-inline: map.get($spacing, xs);
+  font-family: var(--font-montserrat);
+  font-size: map.get($font-size, 14);
+  line-height: 1.6;
+  color: map.get($colors, gray-medium);
+
+  @include apply-breakpoint(lg) {
+    margin-top: map.get($spacing, l);
+    padding-inline: map.get($spacing, s);
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: map.get($spacing, xxs);
+  }
+
+  h2 {
+    font-family: var(--font-comorant);
+    font-size: map.get($font-size, 28);
+    color: map.get($colors, gray-dark);
+  }
+}
+
+.title {
+  font-family: var(--font-comorant);
+  font-size: clamp(32px, 6vw, 56px);
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: map.get($colors, gray-dark);
+}
