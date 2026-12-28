@@ -306,12 +306,13 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Três campos novos no schema, sem mudar os existentes
-- [ ] Strapi sobe e a suíte de integração existente continua verde
-- [ ] Gate check passes: Full
+- [x] Três campos novos no schema, sem mudar os existentes
+- [x] Strapi sobe e a suíte de integração existente continua verde
+- [x] Gate check passes: Full
 
 **Tests**: none
 **Gate**: build
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): adiciona campos de revisão e trava da etiqueta`
 

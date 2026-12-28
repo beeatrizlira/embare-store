@@ -163,6 +163,17 @@
     },
     "recipient_address": {
       "type": "json"
+    },
+    "reviewedAt": {
+      "type": "datetime"
+    },
+    "reviewedBy": {
+      "type": "string",
+      "private": true
+    },
+    "melhor_envio_lock_at": {
+      "type": "datetime",
+      "private": true
     }
   }
 }
