@@ -67,25 +67,60 @@ function requireEnv(name: string): string {
   return value;
 }
 
+function requestHeaders(): Record<string, string> {
+  return {
+    Accept: 'application/json',
+    Authorization: `Bearer ${requireEnv('MELHOR_ENVIO_TOKEN')}`,
+    'User-Agent': `Embare Store (${requireEnv('MELHOR_ENVIO_FROM_EMAIL')})`,
+  };
+}
+
+async function failure(response: Response, path: string): Promise<Error> {
+  const detail = await response.text().catch(() => '');
+  return new Error(`Melhor Envio [${response.status}] ${path}: ${detail.slice(0, 500)}`);
+}
+
 async function melhorEnvioFetch<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(`${getBaseUrl()}${path}`, {
     method: 'POST',
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: `Bearer ${requireEnv('MELHOR_ENVIO_TOKEN')}`,
-      'User-Agent': `Embare Store (${requireEnv('MELHOR_ENVIO_FROM_EMAIL')})`,
-    },
+    headers: { ...requestHeaders(), 'Content-Type': 'application/json' },
   });
 
-  if (!response.ok) {
-    const detail = await response.text().catch(() => '');
-    throw new Error(`Melhor Envio [${response.status}] ${path}: ${detail.slice(0, 500)}`);
-  }
+  if (!response.ok) throw await failure(response, path);
 
   return response.json() as Promise<T>;
+}
+
+export interface ShipmentOrderState {
+  status: string | null;
+  paid_at: string | null;
+  generated_at: string | null;
+  canceled_at: string | null;
+  expired_at: string | null;
+}
+
+export async function findShipmentOrder(orderId: string): Promise<ShipmentOrderState | null> {
+  const path = `/api/v2/me/orders/${encodeURIComponent(orderId)}`;
+  const response = await fetch(`${getBaseUrl()}${path}`, {
+    method: 'GET',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    headers: requestHeaders(),
+  });
+
+  if (response.status === 404) return null;
+  if (!response.ok) throw await failure(response, path);
+
+  const data = (await response.json()) as Record<string, unknown>;
+  const field = (key: string) => (typeof data[key] === 'string' && data[key] ? (data[key] as string) : null);
+  return {
+    status: field('status'),
+    paid_at: field('paid_at'),
+    generated_at: field('generated_at'),
+    canceled_at: field('canceled_at'),
+    expired_at: field('expired_at'),
+  };
 }
 
 export async function calculateShipping(params: {

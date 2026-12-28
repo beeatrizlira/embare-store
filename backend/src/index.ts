@@ -1,4 +1,5 @@
-// import type { Core } from '@strapi/strapi';
+import type { Core } from '@strapi/strapi';
+import { ordersAdminRouter } from './modules/orders/infrastructure/http/admin-routes';
 
 const LEGACY_ORDER_ITEMS_TABLE = 'pedidos_itens';
 const LEGACY_MIGRATION_KEY = 'pedido-items-to-component-v1';
@@ -246,7 +247,9 @@ export default {
    *
    * This gives you an opportunity to extend code.
    */
-  register(/* { strapi }: { strapi: Core.Strapi } */) {},
+  register({ strapi }: { strapi: Core.Strapi }) {
+    strapi.server.routes(ordersAdminRouter(strapi));
+  },
 
   /**
    * An asynchronous bootstrap function that runs before

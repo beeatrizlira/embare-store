@@ -1,21 +1,11 @@
 import type { Core } from '@strapi/strapi';
 import { errors } from '@strapi/utils';
 import { normalizeCartItems } from '../../../utils/cart';
-import {
-  addToCart,
-  calculateShipping,
-  generateLabel,
-  printLabel,
-  purchaseLabel,
-  type RecipientAddress,
-  type ShippingOption,
-  type ShippingProduct,
-} from '../../../services/melhorEnvio';
+import { calculateShipping, type ShippingOption, type ShippingProduct } from '../../../services/melhorEnvio';
+import { ActionNotAllowedError, LabelInProgressError } from '../../../modules/orders/domain/errors';
+import { buildOrdersModule } from '../../../modules/orders/infrastructure/container';
 
 const { ApplicationError } = errors;
-
-const ORDER_UID = 'api::pedido.pedido';
-const LABEL_IN_PROGRESS = 'gerando';
 
 type PackageItem = {
   productId: number;
@@ -90,6 +80,10 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
   }
 
   return {
+    async productsForLabel(items: PackageItem[]): Promise<ShippingProduct[]> {
+      return buildShippingProducts(items);
+    },
+
     async calculate(params: { zipcode: unknown; orderItems: unknown }) {
       return { data: await quote(params) };
     },
@@ -115,62 +109,10 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
     },
 
     async createLabelForOrder(orderId: number) {
-      const { count } = await strapi.db.query(ORDER_UID).updateMany({
-        where: { id: orderId, melhor_envio_cart_id: { $null: true } },
-        data: { melhor_envio_cart_id: LABEL_IN_PROGRESS },
-      });
-      if (!count) return;
-
-      let cartId: string | null = null;
-
       try {
-        const order = await strapi.db.query(ORDER_UID).findOne({
-          where: { id: orderId },
-          select: ['id', 'orderNumber', 'shipping_service_id', 'recipient_address'],
-          populate: { items: true },
-        });
-
-        const serviceId = Number(order?.shipping_service_id);
-        const recipient = order?.recipient_address as RecipientAddress | null;
-        if (!serviceId || !recipient || !order?.items?.length) {
-          throw new Error(`Pedido ${orderId} sem servico de frete, destinatario ou itens.`);
-        }
-
-        const products = await buildShippingProducts(
-          order.items.map((item: any) => ({
-            productId: Number(item.productId),
-            quantity: Number(item.quantity),
-            unitPrice: toNumber(item.unitPrice),
-          })),
-        );
-
-        cartId = await addToCart({
-          orderId: order.orderNumber ?? orderId,
-          serviceId,
-          toAddress: recipient,
-          products,
-        });
-
-        await strapi.db.query(ORDER_UID).update({
-          where: { id: orderId },
-          data: { melhor_envio_cart_id: cartId },
-        });
-
-        await purchaseLabel(cartId);
-        await generateLabel(cartId);
-        const labelUrl = await printLabel(cartId);
-
-        await strapi.db.query(ORDER_UID).update({
-          where: { id: orderId },
-          data: { melhor_envio_label_url: labelUrl },
-        });
+        await buildOrdersModule(strapi).generateLabel.execute(orderId);
       } catch (error) {
-        if (!cartId) {
-          await strapi.db.query(ORDER_UID).update({
-            where: { id: orderId },
-            data: { melhor_envio_cart_id: null },
-          });
-        }
+        if (error instanceof LabelInProgressError || error instanceof ActionNotAllowedError) return;
         throw error;
       }
     },
