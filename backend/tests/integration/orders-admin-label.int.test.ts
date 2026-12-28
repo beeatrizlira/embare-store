@@ -152,6 +152,20 @@ describe('POST /orders/:id/label', () => {
     expect(melhorEnvio.calls).toEqual([]);
   });
 
+  it('PED-19: link de etiqueta vazio no banco conta como sem etiqueta e a etiqueta é gerada', async () => {
+    const order = await labelableOrder({ melhor_envio_label_url: '' });
+
+    const before = await adminRequest('GET', `/orders/${order.id}`, editor.token);
+    expect(before.body.data.shipping.labelUrl).toBeNull();
+    expect(before.body.data.actions).toContain('generateLabel');
+
+    const response = await generate(order.id);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.shipping.labelUrl).toBe(LABEL_URL);
+    expect(melhorEnvio.purchases()).toBe(1);
+  });
+
   it.each(['pending_payment', 'shipped', 'canceled', 'refunded'])('PED-44: pedido %s responde 409 sem chamar o Melhor Envio', async (status) => {
     const order = await labelableOrder({ status });
 

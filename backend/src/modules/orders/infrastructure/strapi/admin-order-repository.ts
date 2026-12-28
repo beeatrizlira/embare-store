@@ -45,13 +45,19 @@ function optionalInteger(value: unknown): number | null {
   return Number.isInteger(parsed) ? parsed : null;
 }
 
-function guardWhere(id: number, guard: OrderGuard): Row {
-  const where: Row = { id };
-  if (guard.statuses) where.status = { $in: guard.statuses };
-  if (guard.paymentStatuses) where.paymentStatus = { $in: guard.paymentStatuses };
-  if (guard.needsReview) where.needsReview = true;
-  if (guard.withoutLabel) where.melhor_envio_label_url = { $null: true };
-  return where;
+function nonEmpty(value: unknown): string | null {
+  return typeof value === 'string' && value !== '' ? value : null;
+}
+
+const WITHOUT_LABEL: Row = { $or: [{ melhor_envio_label_url: { $null: true } }, { melhor_envio_label_url: '' }] };
+
+function guardWhere(id: number, guard: OrderGuard, extra: Row[] = []): Row {
+  const conditions: Row[] = [{ id }];
+  if (guard.statuses) conditions.push({ status: { $in: guard.statuses } });
+  if (guard.paymentStatuses) conditions.push({ paymentStatus: { $in: guard.paymentStatuses } });
+  if (guard.needsReview) conditions.push({ needsReview: true });
+  if (guard.withoutLabel) conditions.push(WITHOUT_LABEL);
+  return { $and: [...conditions, ...extra] };
 }
 
 function toRecord(row: Row): OrderRecord {
@@ -86,7 +92,7 @@ function toRecord(row: Row): OrderRecord {
     shippingCarrier: text(row.shipping_carrier),
     shippingDeadline: optionalInteger(row.shipping_deadline),
     trackingCode: text(row.shipping_tracking_code),
-    labelUrl: text(row.melhor_envio_label_url),
+    labelUrl: nonEmpty(row.melhor_envio_label_url),
     cartId: text(row.melhor_envio_cart_id),
     recipient: row.recipient_address ?? null,
     needsReview: Boolean(row.needsReview),
@@ -160,8 +166,9 @@ export class StrapiAdminOrderRepository implements AdminOrderRepository {
   }
 
   async claimLabel(id: number, now: Date, staleBefore: Date): Promise<boolean> {
-    const where = guardWhere(id, guardFor('generateLabel'));
-    where.$or = [{ melhor_envio_lock_at: { $null: true } }, { melhor_envio_lock_at: { $lte: staleBefore } }];
+    const where = guardWhere(id, guardFor('generateLabel'), [
+      { $or: [{ melhor_envio_lock_at: { $null: true } }, { melhor_envio_lock_at: { $lte: staleBefore } }] },
+    ]);
     const { count } = await this.orders.updateMany({ where, data: { melhor_envio_lock_at: now } });
     return count > 0;
   }

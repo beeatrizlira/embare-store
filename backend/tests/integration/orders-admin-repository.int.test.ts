@@ -209,6 +209,22 @@ describe('trava da etiqueta', () => {
     expect(await repository.claimLabel(processing.id, now, staleBefore)).toBe(true);
   });
 
+  it('PED-19/PED-43: link de etiqueta vazio conta como sem etiqueta na leitura e na trava', async () => {
+    const order = await seedAdminOrder(app, { melhor_envio_label_url: '' });
+
+    expect((await repository.findById(order.id))?.labelUrl).toBeNull();
+    expect(await repository.claimLabel(order.id, now, staleBefore)).toBe(true);
+  });
+
+  it('PED-19: guarda da etiqueta aceita link vazio e recusa link preenchido', async () => {
+    const empty = await seedAdminOrder(app, { melhor_envio_label_url: '' });
+    const filled = await seedAdminOrder(app, { melhor_envio_label_url: 'https://melhorenvio.test/etiqueta.pdf' });
+
+    expect(await repository.updateIf(empty.id, guardFor('generateLabel'), { status: 'processing' })).toBe(true);
+    expect(await repository.updateIf(filled.id, guardFor('generateLabel'), { status: 'processing' })).toBe(false);
+    expect((await orderRow(app, filled.id)).status).toBe('paid');
+  });
+
   it('PED-47: grava carrinho e link e libera a trava', async () => {
     const order = await seedAdminOrder(app);
     await repository.claimLabel(order.id, now, staleBefore);
