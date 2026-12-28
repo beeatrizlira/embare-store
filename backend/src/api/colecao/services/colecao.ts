@@ -1,30 +1,31 @@
+export const MAX_PUBLISHED_COLLECTIONS = 10;
+
 export default ({ strapi }: { strapi: any }) => ({
-  /**
-   * Retorna uma coleção por slug com produtos populados
-   */
   async findBySlug(slug: string) {
-    const colecoes = await strapi.entityService.findMany(
-      'api::colecao.colecao',
-      {
-        filters: { slug },
-        populate: {
-          cover: true,
-          products: {
-            populate: [
-              'images',
-              'categoria',
-              'subcategoria',
-              'produto_variantes',
-            ],
-          },
+    return strapi.documents('api::colecao.colecao').findFirst({
+      filters: { slug },
+      status: 'published',
+      populate: {
+        cover: true,
+        products: {
+          populate: ['images', 'categoria', 'subcategoria', 'produto_variantes'],
         },
       },
-    );
+    });
+  },
 
-    if (!colecoes || !colecoes.length) {
-      throw new Error('Coleção não encontrada');
-    }
-
-    return colecoes[0];
+  async listPublished(limit: number) {
+    return strapi.documents('api::colecao.colecao').findMany({
+      status: 'published',
+      sort: { publishedAt: 'desc' },
+      limit,
+      fields: ['title', 'slug'],
+      populate: {
+        products: {
+          fields: ['name', 'slug', 'price', 'salePrice'],
+          populate: { images: { fields: ['url', 'alternativeText', 'width', 'height'] } },
+        },
+      },
+    });
   },
 });
