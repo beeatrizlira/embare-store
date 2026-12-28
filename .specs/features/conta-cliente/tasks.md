@@ -858,13 +858,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] `Origin` de outro site → 403 sem chamar o Strapi
-- [ ] 429 do Strapi → `{ error: 'rate_limited' }`
-- [ ] Resposta nunca contém o JWT
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] `Origin` de outro site → 403 sem chamar o Strapi
+- [x] 429 do Strapi → `{ error: 'rate_limited' }`
+- [x] Resposta nunca contém o JWT
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): encaminha os pedidos dos route handlers ao strapi`
 
 ---
 
