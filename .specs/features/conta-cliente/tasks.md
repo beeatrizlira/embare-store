@@ -939,14 +939,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Envio válido mostra "Enviamos um link de confirmação para {e-mail}…"
-- [ ] Validação no navegador com as mensagens da spec antes de enviar
-- [ ] `email_taken` mostra a mensagem com links para entrar e recuperar a senha
-- [ ] Texto de consentimento com os dois links
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Envio válido mostra "Enviamos um link de confirmação para {e-mail}…"
+- [x] Validação no navegador com as mensagens da spec antes de enviar
+- [x] `email_taken` mostra a mensagem com links para entrar e recuperar a senha
+- [x] Texto de consentimento com os dois links
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria a página de cadastro com validação e consentimento`
 
 ---
 

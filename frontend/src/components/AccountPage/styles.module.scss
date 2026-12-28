@@ -1,0 +1,44 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+@use 'sass:map';
+
+.page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(232, 228, 217, 0.45), transparent 45%),
+    linear-gradient(180deg, #ffffff 0%, #f9f8f5 100%);
+}
+
+.main {
+  display: flex;
+  justify-content: center;
+  padding: map.get($spacing, s) map.get($spacing, xs) map.get($spacing, xxl);
+
+  @include apply-breakpoint(lg) {
+    padding-top: map.get($spacing, l);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: map.get($spacing, xs);
+  width: 100%;
+  max-width: 460px;
+  border: 1px solid #e6dfd2;
+  border-radius: 14px;
+  background: #fff;
+  padding: map.get($spacing, s);
+
+  @include apply-breakpoint(lg) {
+    padding: map.get($spacing, m);
+  }
+}
+
+.title {
+  font-family: var(--font-comorant);
+  font-size: clamp(30px, 5vw, 40px);
+  line-height: 1;
+  text-transform: uppercase;
+  color: map.get($colors, gray-dark);
+}
