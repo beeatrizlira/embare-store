@@ -19,6 +19,8 @@ const AUTHENTICATED_EXPECTED = [
 ];
 
 let app: Core.Strapi;
+let advancedAfterBoot: any;
+let publicAuthAfterBoot: string[];
 
 async function actionsOf(type: string): Promise<string[]> {
   const role = await app.db.query(ROLE_UID).findOne({ where: { type } });
@@ -30,6 +32,8 @@ const advancedSettings = () => app.store({ type: 'plugin', name: 'users-permissi
 
 beforeAll(async () => {
   app = await startStrapi();
+  advancedAfterBoot = await advancedSettings();
+  publicAuthAfterBoot = (await actionsOf('public')).filter((action) => action.startsWith('plugin::users-permissions.auth.'));
   const publicRole = await app.db.query(ROLE_UID).findOne({ where: { type: 'public' } });
   await app.db.query(PERMISSION_UID).create({ data: { action: CATALOG_ACTION, role: publicRole.id } });
   await configureAccounts(app);
@@ -54,6 +58,11 @@ describe('CONTA-53: configuração do users-permissions', () => {
 
   it('o papel Authenticated tem exatamente as permissões do design', async () => {
     expect(await actionsOf('authenticated')).toEqual(AUTHENTICATED_EXPECTED);
+  });
+
+  it('a inicialização já desliga o cadastro do Strapi, liga a confirmação de e-mail e fecha /api/auth, sem passo manual', () => {
+    expect(advancedAfterBoot).toMatchObject({ allow_register: false, email_confirmation: true });
+    expect(publicAuthAfterBoot).toEqual([]);
   });
 
   it('desliga o cadastro do Strapi e liga a confirmação de e-mail e o e-mail único, mantendo as outras chaves', async () => {
