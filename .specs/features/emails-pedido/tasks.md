@@ -248,12 +248,14 @@ T5 → T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Pedido real no Postgres vira `OrderEmailData` com itens, valores, frete, endereço sem CPF e telefone, motivo da revisão e `publicToken`
-- [ ] Id inexistente devolve null
-- [ ] Gate check passes: Full
+- [x] Pedido real no Postgres vira `OrderEmailData` com itens, valores, frete, endereço sem CPF e telefone, motivo da revisão e `publicToken`
+- [x] Id inexistente devolve null
+- [x] Gate check passes: Full
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
+**Commit**: `feat(emails): lê os dados do e-mail a partir do pedido gravado`
 
 ---
 
