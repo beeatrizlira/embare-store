@@ -68,6 +68,22 @@ describe('CONTA-34: pedido de cliente logada', () => {
   });
 });
 
+describe('CONTA-35: pedido vinculado à conta', () => {
+  it('com o JWT de uma conta confirmada grava o pedido no cliente da conta e o lista em /me/pedidos', async () => {
+    const { clienteId, jwt } = await account();
+
+    const response = await checkout(jwt);
+
+    expect(response.status).toBe(200);
+    const order = await savedOrder(response.body.data.orderId);
+    expect(order.cliente?.id).toBe(clienteId);
+    const list = await fetch(`http://127.0.0.1:${process.env.PORT}/api/me/pedidos`, { headers: { Authorization: `Bearer ${jwt}` } });
+    expect(list.status).toBe(200);
+    const body = (await list.json()) as { data: Array<{ orderNumber: string }> };
+    expect(body.data.map((row) => row.orderNumber)).toEqual([order.orderNumber]);
+  });
+});
+
 describe('CONTA-38: sessão vencida no checkout', () => {
   it('com Bearer inválido cria o pedido como convidada, com o e-mail enviado', async () => {
     const response = await checkout('token-invalido');
