@@ -2,12 +2,12 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect } from 'react';
 import { Icon } from '@iconify/react';
 import styles from './styles.module.scss';
 import { getStrapiMediaUrl } from '@/utils/strapiMedia';
 import { useCartStore, useCartTotals } from '@/store/cart';
 import { formatVariantLabel } from '@/utils/variantLabel';
+import { useModalDialog } from '@/hooks/useModalDialog';
 
 function toCurrency(value: number): string {
   return new Intl.NumberFormat('pt-BR', {
@@ -26,25 +26,7 @@ export default function CartDrawer() {
   const decreaseItemQuantity = useCartStore((state) => state.decreaseItemQuantity);
   const { subtotal } = useCartTotals();
 
-  useEffect(() => {
-    if (!drawerOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    function onEsc(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        closeDrawer();
-      }
-    }
-
-    window.addEventListener('keydown', onEsc);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onEsc);
-    };
-  }, [closeDrawer, drawerOpen]);
+  const dialogRef = useModalDialog<HTMLElement>(drawerOpen, closeDrawer);
 
   if (!drawerOpen) return null;
 
@@ -57,7 +39,13 @@ export default function CartDrawer() {
         onClick={closeDrawer}
       />
 
-      <aside className={styles.drawer} aria-label="Sacola">
+      <aside
+        ref={dialogRef}
+        className={styles.drawer}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-drawer-title"
+      >
         <header className={styles.header}>
           <button
             type="button"
@@ -68,7 +56,7 @@ export default function CartDrawer() {
             <Icon icon="lucide:x" width={26} height={26} />
           </button>
 
-          <h2>Sacola</h2>
+          <h2 id="cart-drawer-title">Sacola</h2>
         </header>
 
         <div className={styles.content}>

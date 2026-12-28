@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import styles from './styles.module.scss';
+import { useModalDialog } from '@/hooks/useModalDialog';
 
 export interface CatalogFilterOption {
   value: string;
@@ -51,6 +52,7 @@ export default function CatalogFilters({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isOpen, setIsOpen] = useState(false);
+  const drawerTitleId = useId();
 
   const currentSelections = useMemo(
     () => getSelectionsFromSearchParams(sections, new URLSearchParams(searchParams.toString())),
@@ -71,24 +73,7 @@ export default function CatalogFilters({
     setDraftSelections(currentSelections);
   }, [currentSelections]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [isOpen]);
+  const dialogRef = useModalDialog<HTMLDivElement>(isOpen, () => setIsOpen(false));
 
   function applySelections(nextSelections: FilterSelections) {
     const params = new URLSearchParams(searchParams.toString());
@@ -205,9 +190,15 @@ export default function CatalogFilters({
 
       {isOpen && (
         <div className={styles.drawerRoot}>
-          <div className={styles.drawerPanel}>
+          <div
+            ref={dialogRef}
+            className={styles.drawerPanel}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={drawerTitleId}
+          >
             <header className={styles.drawerHeader}>
-              <h2>{drawerTitle}</h2>
+              <h2 id={drawerTitleId}>{drawerTitle}</h2>
               <button
                 type="button"
                 className={styles.closeButton}

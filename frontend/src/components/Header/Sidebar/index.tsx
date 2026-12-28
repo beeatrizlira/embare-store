@@ -7,6 +7,7 @@ import Logo from '@/components/Logo';
 import Search from '@/components/Search';
 import Link from 'next/link';
 import { headerData } from '../data';
+import { useModalDialog } from '@/hooks/useModalDialog';
 
 export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,6 +17,7 @@ export default function Sidebar() {
   function closeSidebar() {
     setIsOpen(false);
   }
+  const dialogRef = useModalDialog<HTMLDivElement>(isOpen, closeSidebar);
   return (
     <section className={styles.sidebar}>
       <button
@@ -27,7 +29,13 @@ export default function Sidebar() {
       </button>
 
       {isOpen && (
-        <div className={styles.sidebarContent}>
+        <div
+          ref={dialogRef}
+          className={styles.sidebarContent}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu de navegação"
+        >
           <header className={styles.sidebarHeader}>
             <Logo />
             <button
