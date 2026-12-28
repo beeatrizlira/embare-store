@@ -30,7 +30,7 @@ export const headerData = {
     },
     {
       name: 'Coleções',
-      href: '/coleções',
+      href: '/colecoes',
     },
     ...categories,
   ],
