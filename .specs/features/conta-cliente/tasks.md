@@ -911,14 +911,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Login certo grava o cookie e devolve `{ ok: true }` sem JWT
-- [ ] Login errado não grava cookie
-- [ ] `GET /api/conta/sair?voltar=/minha-conta/dados` apaga o cookie e redireciona para `/entrar?voltar=/minha-conta/dados` (validado)
-- [ ] `POST /api/conta/sair` apaga o cookie e redireciona para `/`
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Login certo grava o cookie e devolve `{ ok: true }` sem JWT
+- [x] Login errado não grava cookie
+- [x] `GET /api/conta/sair?voltar=/minha-conta/dados` apaga o cookie e redireciona para `/entrar?voltar=/minha-conta/dados` (validado)
+- [x] `POST /api/conta/sair` apaga o cookie e redireciona para `/`
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria entrar, sair e sessão nos route handlers`
 
 ---
 
