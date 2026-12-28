@@ -269,7 +269,7 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-28 | P1: Mudar o status | Execute | Implementing |
 | PED-29 | P1: Mudar o status | Execute | Implementing |
 | PED-30 | P1: Mudar o status | Tasks | Pending |
-| PED-31 | P1: Mudar o status | Tasks | Pending |
+| PED-31 | P1: Mudar o status | Execute | Implementing |
 | PED-32 | P1: Mudar o status | Execute | Implementing |
 | PED-33 | P1: Mudar o status | Execute | Implementing |
 | PED-34 | P1: Duas abas | Execute | Implementing |

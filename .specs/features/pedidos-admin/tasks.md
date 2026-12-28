@@ -577,14 +577,15 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Só gera botões para as ações recebidas, na ordem recebida
-- [ ] Rótulos: "Gerar etiqueta", "Marcar como enviado", "Marcar como entregue", "Marcar como revisado", "Cancelar pedido"
-- [ ] Só "Cancelar pedido" pede confirmação; só "Marcar como enviado" pede código
-- [ ] Gate check passes: Quick
-- [ ] Test count: ≥ 4 testes novos passam
+- [x] Só gera botões para as ações recebidas, na ordem recebida
+- [x] Rótulos: "Gerar etiqueta", "Marcar como enviado", "Marcar como entregue", "Marcar como revisado", "Cancelar pedido"
+- [x] Só "Cancelar pedido" pede confirmação; só "Marcar como enviado" pede código
+- [x] Gate check passes: Quick
+- [x] Test count: ≥ 4 testes novos passam
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): define os botões de ação da página de pedidos`
 
