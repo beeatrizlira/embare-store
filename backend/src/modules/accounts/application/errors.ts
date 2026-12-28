@@ -24,3 +24,15 @@ export class InvalidLinkError extends AccountError {
     super('invalid_link');
   }
 }
+
+export class InvalidCredentialsError extends AccountError {
+  constructor() {
+    super('invalid_credentials');
+  }
+}
+
+export class NotConfirmedError extends AccountError {
+  constructor() {
+    super('not_confirmed');
+  }
+}

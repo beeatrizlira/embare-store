@@ -335,14 +335,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Conta confirmada com senha certa → JWT
-- [ ] E-mail desconhecido, senha errada e conta bloqueada → `InvalidCredentials`
-- [ ] Conta não confirmada com senha certa → `NotConfirmed`
-- [ ] Conta não confirmada com senha errada → `InvalidCredentials`
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Conta confirmada com senha certa → JWT
+- [x] E-mail desconhecido, senha errada e conta bloqueada → `InvalidCredentials`
+- [x] Conta não confirmada com senha certa → `NotConfirmed`
+- [x] Conta não confirmada com senha errada → `InvalidCredentials`
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): entra com e-mail e senha e emite o jwt`
 
 ---
 
