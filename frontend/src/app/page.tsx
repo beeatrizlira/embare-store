@@ -15,6 +15,9 @@ import { logStrapiFailure } from '@/utils/serverLog';
 import { Collection } from '@/types/Strapi';
 
 const HOME_COLLECTION_SLOTS = 2;
+const BANNER_EARRINGS_ALT = 'Coleção Exclusive Pearls: brincos de argola em ouro e prata. Comprar agora.';
+const BANNER_BRACELETS_ALT =
+  'Elegância em cada detalhe: pulseira dourada no braço de uma modelo. Descubra a coleção.';
 
 async function loadHomeCollections(): Promise<Collection[]> {
   try {
@@ -30,15 +33,15 @@ export default async function Home() {
     {
       id: '1',
 
-      desktopImage: { src: '/banner-1-desktop.jpeg', alt: 'Hero 1' },
-      mobileImage: { src: '/banner-1-mobile.png', alt: 'Hero 1' },
-      link: '/hero-1',
+      desktopImage: { src: '/banner-1-desktop.jpeg', alt: BANNER_EARRINGS_ALT },
+      mobileImage: { src: '/banner-1-mobile.png', alt: BANNER_EARRINGS_ALT },
+      link: `/categorias/${toCategorySlug('Brincos')}`,
     },
     {
       id: '2',
-      desktopImage: { src: '/banner-2-desktop.png', alt: 'Hero 1' },
-      mobileImage: { src: '/banner-2-mobile.png', alt: 'Hero 1' },
-      link: '/hero-2',
+      desktopImage: { src: '/banner-2-desktop.png', alt: BANNER_BRACELETS_ALT },
+      mobileImage: { src: '/banner-2-mobile.png', alt: BANNER_BRACELETS_ALT },
+      link: `/categorias/${toCategorySlug('Pulseiras')}`,
     },
   ];
 

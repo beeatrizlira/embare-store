@@ -6,7 +6,13 @@ import Home from './page';
 
 vi.mock('@/services/Strapi/Collection', () => ({ getPublishedCollections: vi.fn() }));
 vi.mock('@/components/Header', () => ({ default: () => null }));
-vi.mock('@/components/Hero', () => ({ default: () => null }));
+const heroItems = vi.hoisted(() => ({ current: [] as Array<{ link: string; desktopImage: { alt: string }; mobileImage: { alt: string } }> }));
+vi.mock('@/components/Hero', () => ({
+  default: ({ items }: { items: typeof heroItems.current }) => {
+    heroItems.current = items;
+    return null;
+  },
+}));
 vi.mock('@/components/CategoriesGrid', () => ({ default: () => null }));
 vi.mock('@/components/InstagramTagbox', () => ({ default: () => null }));
 vi.mock('@/components/Benefits', () => ({ default: () => <p>benefícios</p> }));
@@ -34,6 +40,21 @@ afterEach(() => {
 });
 
 describe('Home', () => {
+  it('banners levam às categorias do que mostram, com texto alternativo descritivo', async () => {
+    getPublishedCollectionsMock.mockResolvedValue([]);
+
+    await renderHome();
+
+    expect(heroItems.current.map((item) => item.link)).toEqual(['/categorias/brincos', '/categorias/pulseiras']);
+    expect(heroItems.current[0].desktopImage.alt).toBe(
+      'Coleção Exclusive Pearls: brincos de argola em ouro e prata. Comprar agora.',
+    );
+    expect(heroItems.current[1].desktopImage.alt).toBe(
+      'Elegância em cada detalhe: pulseira dourada no braço de uma modelo. Descubra a coleção.',
+    );
+    for (const item of heroItems.current) expect(item.mobileImage.alt).toBe(item.desktopImage.alt);
+  });
+
   it('pede até 2 coleções publicadas e mostra cada uma uma vez, na ordem recebida', async () => {
     getPublishedCollectionsMock.mockResolvedValue([
       collection('nova', 'Nova'),
