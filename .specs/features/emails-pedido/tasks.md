@@ -274,17 +274,19 @@ T5 → T6 → T7 → T8
 
 **Done when**:
 
-- [ ] Webhook de pagamento confirmado gera um e-mail para a cliente e um para a loja no Resend falso
-- [ ] Pedido sem estoque gera "Pedido … precisa de revisão" com o motivo
-- [ ] Resend respondendo 500: pedido pago, estoque baixado, etiqueta agendada e uma linha de erro por e-mail
-- [ ] Webhook repetido não gera e-mail novo
-- [ ] Sem `RESEND_API_KEY` nada é enviado; avisos de inicialização com os textos de MAIL-18 e MAIL-19
-- [ ] Link do admin com `STRAPI_PUBLIC_URL`; sem ela, sem link
-- [ ] Logs sem dado pessoal e sem a chave
-- [ ] Gate check passes: Build
+- [x] Webhook de pagamento confirmado gera um e-mail para a cliente e um para a loja no Resend falso
+- [x] Pedido sem estoque gera "Pedido … precisa de revisão" com o motivo
+- [x] Resend respondendo 500: pedido pago, estoque baixado, etiqueta agendada e uma linha de erro por e-mail
+- [x] Webhook repetido não gera e-mail novo
+- [x] Sem `RESEND_API_KEY` nada é enviado; avisos de inicialização com os textos de MAIL-18 e MAIL-19
+- [x] Link do admin com `STRAPI_PUBLIC_URL`; sem ela, sem link
+- [x] Logs sem dado pessoal e sem a chave
+- [x] Gate check passes: Build
 
 **Tests**: integration
 **Gate**: build
+**Status**: ✅ Done
+**Commit**: `feat(emails): envia os e-mails quando o webhook confirma o pagamento`
 
 ---
 

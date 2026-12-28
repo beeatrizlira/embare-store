@@ -2,11 +2,12 @@ import type { Core } from '@strapi/strapi';
 import { CreateCheckout } from '../application/create-checkout';
 import { GetCheckoutStatus } from '../application/get-checkout-status';
 import { HandlePaymentNotice } from '../application/handle-payment-notice';
-import type { OrderPaidNotifier, PaymentGateway, PaymentSnapshotReader } from '../application/ports';
+import type { PaymentGateway, PaymentSnapshotReader } from '../application/ports';
 import { StrapiCatalog, resolvePublicAssetBaseUrl } from './strapi/catalog';
 import { StrapiCouponValidator } from './strapi/coupon-validator';
 import { StrapiCouponUsage, StrapiInventory } from './strapi/inventory';
 import { StrapiLabelScheduler } from './strapi/label-scheduler';
+import { StrapiOrderPaidNotifier } from './strapi/order-paid-notifier';
 import { StrapiOrderRepository } from './strapi/order-repository';
 import { StrapiShippingQuoter } from './strapi/shipping-quoter';
 import { StrapiTransactionRunner } from './strapi/transaction-runner';
@@ -56,7 +57,7 @@ export function buildCheckoutModule(strapi: Core.Strapi, env: Env = process.env)
   const inventory = new StrapiInventory(strapi);
   const couponUsage = new StrapiCouponUsage(strapi);
   const labels = new StrapiLabelScheduler(strapi);
-  const notifier: OrderPaidNotifier = { orderPaid: () => undefined };
+  const notifier = new StrapiOrderPaidNotifier(strapi);
   const paymentGateway = () => new AsaasPaymentGateway(readAsaasConfig(env));
 
   return {

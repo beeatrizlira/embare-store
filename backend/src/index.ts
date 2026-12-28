@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi';
+import { emailConfigWarnings } from './modules/order-emails/infrastructure/container';
 import { ordersAdminRouter } from './modules/orders/infrastructure/http/admin-routes';
 
 const LEGACY_ORDER_ITEMS_TABLE = 'pedidos_itens';
@@ -260,5 +261,6 @@ export default {
    */
   async bootstrap({ strapi }: { strapi: any }) {
     await migrateLegacyOrderItems(strapi);
+    for (const warning of emailConfigWarnings(process.env)) strapi.log.warn(warning);
   },
 };
