@@ -1,8 +1,9 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Core } from '@strapi/strapi';
 import { melhorEnvio } from './setup/melhor-envio';
 import { startStrapi, stopStrapi } from './setup/strapi';
 import { RECIPIENT, createProduct } from './support/fixtures';
+import { captureLogs, expectNoPersonalData } from './support/logs';
 import { LABEL_URL, PURCHASE_PATH } from './support/melhor-envio-stub';
 import { READ_ORDERS, adminRequest, createAdmin, orderRow, seedAdminOrder, type TestAdmin } from './support/orders-admin';
 
@@ -215,27 +216,27 @@ describe('POST /orders/:id/label', () => {
     expect(melhorEnvio.calls).toEqual([]);
   });
 
-  it('PED-60/PED-59: logs da falha e do sucesso sem dados da cliente', async () => {
-    const error = vi.spyOn(app.log, 'error');
-    const info = vi.spyOn(app.log, 'info');
+  it('PED-60/PED-59: logs da falha e do sucesso sem dados da cliente em nenhuma chamada de log', async () => {
+    const logs = captureLogs(app);
     try {
       const order = await labelableOrder();
-      melhorEnvio.failOn('/api/v2/me/cart', 422, { message: `CPF ${RECIPIENT.cpf} de ${RECIPIENT.name} inválido` });
-      await generate(order.id);
-      melhorEnvio.clearFailures();
+      const body = { message: `CPF ${RECIPIENT.cpf} de ${RECIPIENT.name}, ${RECIPIENT.street} ${RECIPIENT.zipcode}, ${RECIPIENT.phone}` };
+      for (const path of ['/api/v2/me/cart', PURCHASE_PATH]) {
+        melhorEnvio.failOn(path, 422, body);
+        await generate(order.id);
+        melhorEnvio.clearFailures();
+      }
       await generate(order.id);
 
-      const errors = error.mock.calls.map((call) => String(call[0])).filter((line) => line.includes('[pedidos-admin]'));
-      const infos = info.mock.calls.map((call) => String(call[0])).filter((line) => line.includes('[pedidos-admin]'));
-      expect(errors).toEqual([`[pedidos-admin] etiqueta do pedido ${order.id} falhou na etapa createCart (Melhor Envio HTTP 422)`]);
-      expect(infos).toEqual([`[pedidos-admin] pedido ${order.id}: generateLabel por admin ${editor.id}`]);
-      const text = [...errors, ...infos].join('\n');
-      for (const personal of [RECIPIENT.name, RECIPIENT.cpf, RECIPIENT.phone, RECIPIENT.street, RECIPIENT.zipcode, 'cliente@teste.local']) {
-        expect(text).not.toContain(personal);
-      }
+      const own = (level: 'error' | 'info') => logs.lines(level).filter((line) => line.includes('[pedidos-admin]'));
+      expect(own('error')).toEqual([
+        `[pedidos-admin] etiqueta do pedido ${order.id} falhou na etapa createCart (Melhor Envio HTTP 422)`,
+        `[pedidos-admin] etiqueta do pedido ${order.id} falhou na etapa purchase (Melhor Envio HTTP 422)`,
+      ]);
+      expect(own('info')).toEqual([`[pedidos-admin] pedido ${order.id}: generateLabel por admin ${editor.id}`]);
+      expectNoPersonalData(logs.allText());
     } finally {
-      error.mockRestore();
-      info.mockRestore();
+      logs.restore();
     }
   });
 });

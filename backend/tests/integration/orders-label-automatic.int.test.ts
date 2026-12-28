@@ -2,9 +2,13 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import type { Core } from '@strapi/strapi';
 import { melhorEnvio } from './setup/melhor-envio';
 import { startStrapi, stopStrapi } from './setup/strapi';
-import { createProduct } from './support/fixtures';
+import { StrapiLabelScheduler } from '../../src/modules/checkout/infrastructure/strapi/label-scheduler';
+import { RECIPIENT, createProduct } from './support/fixtures';
+import { captureLogs, expectNoPersonalData } from './support/logs';
 import { LABEL_URL } from './support/melhor-envio-stub';
 import { adminRequest, createAdmin, orderRow, seedAdminOrder, type TestAdmin } from './support/orders-admin';
+
+const PERSONAL_BODY = { message: `CPF ${RECIPIENT.cpf} de ${RECIPIENT.name}, ${RECIPIENT.street}, ${RECIPIENT.phone}` };
 
 let app: Core.Strapi;
 let editor: TestAdmin;
@@ -65,9 +69,15 @@ describe('PED-53: etiqueta automática pelo mesmo fluxo', () => {
 
   it('automática que falhou depois da compra e manual em seguida: uma compra no total', async () => {
     const order = await paidOrder();
-    melhorEnvio.failOn('/api/v2/me/shipment/print', 500);
+    melhorEnvio.failOn('/api/v2/me/shipment/print', 500, PERSONAL_BODY);
 
-    await expect(shipping().createLabelForOrder(order.id)).rejects.toMatchObject({ name: 'LabelFailedError', stage: 'print' });
+    const logs = captureLogs(app);
+    try {
+      await expect(shipping().createLabelForOrder(order.id)).rejects.toMatchObject({ name: 'LabelFailedError', stage: 'print' });
+      expectNoPersonalData(logs.allText());
+    } finally {
+      logs.restore();
+    }
     expect(await orderRow(app, order.id)).toMatchObject({ melhor_envio_label_url: null, melhor_envio_lock_at: null });
 
     melhorEnvio.clearFailures();
@@ -76,5 +86,26 @@ describe('PED-53: etiqueta automática pelo mesmo fluxo', () => {
     expect(response.status).toBe(200);
     expect(response.body.data.shipping.labelUrl).toBe(LABEL_URL);
     expect(melhorEnvio.purchases()).toBe(1);
+  });
+
+  it('PED-60: falha da automática pelo agendador do pagamento não leva dado da cliente a nenhum log', async () => {
+    const order = await paidOrder();
+    melhorEnvio.failOn('/api/v2/me/cart', 422, PERSONAL_BODY);
+    const logs = captureLogs(app);
+    try {
+      new StrapiLabelScheduler(app).schedule(order.id);
+      const deadline = Date.now() + 10_000;
+      while (!logs.lines('error').some((line) => line.includes('[melhorenvio]')) && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+
+      expect(logs.lines('error')).toEqual([
+        `[pedidos-admin] etiqueta do pedido ${order.id} falhou na etapa createCart (Melhor Envio HTTP 422)`,
+        `[melhorenvio] falha ao gerar etiqueta do pedido ${order.id}`,
+      ]);
+      expectNoPersonalData(logs.allText());
+    } finally {
+      logs.restore();
+    }
   });
 });
