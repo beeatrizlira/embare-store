@@ -1209,14 +1209,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Formulário preenchido com o perfil
-- [ ] Salvar mostra "Dados salvos."
-- [ ] Erros com as mesmas mensagens do carrinho; `cpf_taken` → "Este CPF já está em outra conta."
-- [ ] E-mail sem campo editável
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Formulário preenchido com o perfil
+- [x] Salvar mostra "Dados salvos."
+- [x] Erros com as mesmas mensagens do carrinho; `cpf_taken` → "Este CPF já está em outra conta."
+- [x] E-mail sem campo editável
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria a página meus dados com e-mail só leitura`
 
 ---
 

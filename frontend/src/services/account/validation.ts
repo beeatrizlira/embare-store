@@ -49,3 +49,35 @@ export function validateNewPassword(password: string, passwordConfirmation: stri
 export function hasErrors(errors: FormErrors): boolean {
   return Object.keys(errors).length > 0;
 }
+
+export interface ProfileFormValues {
+  fullName: string;
+  cpf: string;
+  phone: string;
+  zipcode: string;
+  street: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+}
+
+function minLengthCode(value: string, min: number): string | null {
+  return value.trim().length >= min ? null : 'required';
+}
+
+export function validateProfile(values: ProfileFormValues, isValidCpf: (cpf: string) => boolean): FormErrors {
+  const phoneDigits = values.phone.replace(/\D/g, '').length;
+  return toFieldMessages({
+    fullName: minLengthCode(values.fullName, 3),
+    cpf: isValidCpf(values.cpf) ? null : 'invalid_cpf',
+    phone: phoneDigits === 10 || phoneDigits === 11 ? null : 'invalid_phone',
+    zipcode: values.zipcode.replace(/\D/g, '').length === 8 ? null : 'invalid_zipcode',
+    street: minLengthCode(values.street, 2),
+    number: minLengthCode(values.number, 1),
+    neighborhood: minLengthCode(values.neighborhood, 2),
+    city: minLengthCode(values.city, 2),
+    state: /^[A-Z]{2}$/i.test(values.state.trim()) ? null : 'invalid_state',
+  });
+}
