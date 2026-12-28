@@ -967,13 +967,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Token válido → redirect para `/entrar?confirmado=1`
-- [ ] Token inválido → "Link de confirmação inválido ou já usado." e formulário de reenvio
-- [ ] Sem token → mesma mensagem de inválido
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] Token válido → redirect para `/entrar?confirmado=1`
+- [x] Token inválido → "Link de confirmação inválido ou já usado." e formulário de reenvio
+- [x] Sem token → mesma mensagem de inválido
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): cria a página de confirmação do e-mail com reenvio`
 
 ---
 
