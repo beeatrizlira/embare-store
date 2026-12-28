@@ -185,6 +185,13 @@ function buildSingleVolume(products: ShippingProduct[]) {
   );
 }
 
+function senderDocument(): { document: string } | { company_document: string } {
+  const digits = requireEnv('MELHOR_ENVIO_FROM_DOCUMENT').replace(/\D/g, '');
+  if (digits.length === 14) return { company_document: digits };
+  if (digits.length === 11) return { document: digits };
+  throw new Error('MELHOR_ENVIO_FROM_DOCUMENT deve ser um CPF ou CNPJ.');
+}
+
 export async function addToCart(params: {
   orderId: string | number;
   serviceId: number;
@@ -197,7 +204,7 @@ export async function addToCart(params: {
     service: serviceId,
     from: {
       name: requireEnv('MELHOR_ENVIO_FROM_NAME'),
-      document: requireEnv('MELHOR_ENVIO_FROM_DOCUMENT'),
+      ...senderDocument(),
       email: requireEnv('MELHOR_ENVIO_FROM_EMAIL'),
       phone: requireEnv('MELHOR_ENVIO_FROM_PHONE'),
       postal_code: requireEnv('MELHOR_ENVIO_FROM_ZIPCODE'),
