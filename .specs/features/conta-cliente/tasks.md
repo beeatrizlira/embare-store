@@ -223,13 +223,15 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Assuntos exatos da spec
-- [ ] HTML e texto contêm o link inteiro e o rodapé "Embare Pearls"
-- [ ] Link com caracteres especiais sai escapado no HTML
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Assuntos exatos da spec
+- [x] HTML e texto contêm o link inteiro e o rodapé "Embare Pearls"
+- [x] Link com caracteres especiais sai escapado no HTML
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): monta os e-mails de confirmação e de nova senha`
 
 ---
 
