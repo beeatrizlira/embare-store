@@ -19,13 +19,23 @@ export async function getPublishedCollections(
   return Array.isArray(payload.data) ? payload.data : [];
 }
 
-export async function getColecaoBySlug(slug: string): Promise<Collection> {
-  const response = await fetch(`${STRAPI_URL}/api/colecoes/${slug}`, {
-    method: 'GET',
-  });
+export async function getColecaoBySlug(
+  slug: string,
+): Promise<Collection | null> {
+  const response = await fetch(
+    `${STRAPI_URL}/api/colecoes/${encodeURIComponent(slug)}`,
+    {
+      method: 'GET',
+      next: { revalidate: 60 },
+    },
+  );
+
+  if (response.status === 404) {
+    return null;
+  }
 
   if (!response.ok) {
-    throw new Error('Erro ao buscar coleção');
+    throw new Error(`Erro ao buscar coleção (HTTP ${response.status})`);
   }
 
   return response.json();

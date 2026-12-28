@@ -29,12 +29,27 @@
   border: 1px solid #4a3828;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
 
   &:hover {
     opacity: 1;
     transform: translateY(-1px);
     box-shadow: 0 10px 20px rgba(58, 43, 31, 0.24);
   }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .title {

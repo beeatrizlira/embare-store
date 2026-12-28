@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import useEmblaCarousel from 'embla-carousel-react';
 import { EmblaCarouselType } from 'embla-carousel';
 import { Collection } from '@/types/Strapi';
@@ -130,7 +131,13 @@ export default function ProductCollectionGrid({
                 )}
               </div>
             </div>
-            <button className={styles.seeCollectionBtn}>Ver Coleção</button>
+            <Link
+              href={`/colecoes/${collection.slug}`}
+              className={styles.seeCollectionBtn}
+            >
+              Ver Coleção{' '}
+              <span className={styles.srOnly}>{collection.title}</span>
+            </Link>
           </div>
         </div>
       </div>

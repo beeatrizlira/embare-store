@@ -36,4 +36,11 @@ describe('ProductCollectionGrid', () => {
     const names = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
     expect(names).toEqual(['Anel Sol', 'Brinco Mar', 'Colar Areia']);
   });
+
+  it('leva à página da coleção por um link que nomeia a coleção', () => {
+    render(<ProductCollectionGrid collection={collection} />);
+
+    const link = screen.getByRole('link', { name: 'Ver Coleção Verão' });
+    expect(link).toHaveAttribute('href', '/colecoes/verao');
+  });
 });
