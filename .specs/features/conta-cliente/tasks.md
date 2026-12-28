@@ -807,11 +807,13 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] `/carrinho` aceito; `//site.com`, `https://site.com`, `/\site.com`, vazio e nulo → `/minha-conta`
-- [ ] Gate Quick (frontend) passa, sem testes removidos
+- [x] `/carrinho` aceito; `//site.com`, `https://site.com`, `/\site.com`, vazio e nulo → `/minha-conta`
+- [x] Gate Quick (frontend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (frontend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): aceita no voltar só caminhos do próprio site`
 
 ---
 
