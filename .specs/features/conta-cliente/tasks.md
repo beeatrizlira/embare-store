@@ -1,0 +1,1242 @@
+# Conta da cliente — Tasks
+
+## Execution Protocol (MANDATORY -- do not skip)
+
+Implement these tasks with the `tlc-spec-driven` skill: **activate it by name and follow its Execute flow and Critical Rules.** Do not search for skill files by filesystem path. The skill is the source of truth for the full flow (per-task cycle, sub-agent delegation, adequacy review, Verifier, discrimination sensor).
+
+**If the skill cannot be activated, STOP and tell the user - do not proceed without it.**
+
+---
+
+**Design**: `.specs/features/conta-cliente/design.md`
+**Status**: Approved
+**Branch**: `feat/conta-cliente` (local; push só com autorização)
+
+---
+
+## Test Coverage Matrix
+
+> Generated from codebase, project guidelines, and spec - confirm before Execute. Guidelines found: `.specs/STATE.md` AD-005 (Vitest; unitários com fakes; integração em Postgres real; frontend com Vitest + Testing Library), AD-006 (TypeScript estrito em `src/modules`), `backend/vitest.config.ts`, `backend/vitest.integration.config.ts`, `frontend/vitest.config.ts`. Amostras: `backend/src/modules/order-emails/**/*.test.ts`, `backend/tests/integration/order-emails-flow.int.test.ts`, `frontend/src/app/api/search/products/route.test.ts`, `frontend/src/app/colecoes/[slug]/page.test.tsx`, `frontend/src/components/CustomerDataForm/index.test.tsx`.
+
+| Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
+| ---------- | ------------------ | -------------------- | ---------------- | ----------- |
+| Domínio (`modules/accounts/domain`) | unit | Todos os ramos; 1:1 com os ACs; limites exatos (7/8/72/73, 1 h, 7 dias) | `backend/src/modules/accounts/domain/*.test.ts` | `npm run test:unit` |
+| Aplicação (`modules/accounts/application`) | unit | Todos os ramos com fakes; 1:1 com os ACs; logs exatos e sem dado pessoal | `backend/src/modules/accounts/application/*.test.ts` | `npm run test:unit` |
+| Container | unit | Avisos e escolha do envio | `backend/src/modules/accounts/infrastructure/*.test.ts` | `npm run test:unit` |
+| Adaptadores Strapi, bootstrap e rotas | integration | Consultas em Postgres real; todas as rotas: sucesso, cada erro do design, limitador, permissões, chaves exatas da resposta | `backend/tests/integration/accounts-*.int.test.ts` | `flock <lock> npm run test:integration` |
+| Frontend: lib, serviços, route handlers | unit | Cada ramo; cookie, Origin, 401/429/503, JWT nunca na resposta | `frontend/src/**/*.test.ts` | `npm test` |
+| Frontend: páginas e componentes | unit (Testing Library) | Textos exatos da spec, navegação, estados vazio e de erro, `aria-*` e foco | `frontend/src/**/*.test.tsx` | `npm test` |
+
+## Gate Check Commands
+
+> Generated from codebase - confirm before Execute. Backend roda em `backend/`, frontend em `frontend/`. `<lock>` = `/tmp/claude-1000/s/752083685494/scratchpad/integration.lock`.
+
+| Gate Level | When to Use | Command |
+| ---------- | ----------- | ------- |
+| Quick (backend) | Tarefas de backend só com unitários | `npm run typecheck && npm run test:unit` |
+| Full (backend) | Tarefas de backend com integração | `npm run typecheck && npm run test:unit && flock <lock> npm run test:integration` |
+| Build (backend) | Última tarefa do backend | Full (backend) + `npm run build` |
+| Quick (frontend) | Tarefas de frontend | `npm run typecheck && npm run lint && npm test` |
+| Build (frontend) | Última tarefa | Quick (frontend) + `npm run build` |
+
+---
+
+## Execution Plan
+
+Fases em sequência; tarefas em ordem dentro de cada fase.
+
+### Phase 1: Domínio do backend
+
+```
+T1 → T2 → T3 → T4 → T5
+```
+
+### Phase 2: Casos de uso de acesso
+
+```
+T5 → T6 → T7 → T8 → T9 → T10 → T11
+```
+
+### Phase 3: Casos de uso da conta logada
+
+```
+T11 → T12 → T13 → T14 → T15
+```
+
+### Phase 4: Infraestrutura do backend
+
+```
+T15 → T16 → T17 → T18 → T19 → T20 → T21 → T22
+```
+
+### Phase 5: Base do frontend
+
+```
+T22 → T23 → T24 → T25 → T26 → T27 → T28 → T29 → T30
+```
+
+### Phase 6: Páginas públicas
+
+```
+T30 → T31 → T32 → T33 → T34 → T35 → T36
+```
+
+### Phase 7: Minha conta
+
+```
+T36 → T37 → T38 → T39 → T40 → T41 → T42 → T43
+```
+
+### Phase 8: Checkout com conta
+
+```
+T43 → T44 → T45
+```
+
+---
+
+## Task Breakdown
+
+### T1: Regras de nome, e-mail e senha
+
+**What**: `normalizeEmail`, `validateRegistration` e `validateNewPassword` com códigos de erro por campo.
+**Where**: `backend/src/modules/accounts/domain/credentials.ts`
+**Depends on**: None
+**Reuses**: `modules/checkout/domain` (estilo de funções puras)
+**Requirement**: CONTA-04, CONTA-05, CONTA-06, CONTA-07, CONTA-25
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Senha com 7 caracteres → `password_too_short`; com 8 → válida; com 72 → válida; com 73 → `password_too_long`
+- [ ] Senha com 72 caracteres mas mais de 72 bytes em UTF-8 → `password_too_long`
+- [ ] E-mail com espaços e maiúsculas normalizado; formato inválido → `invalid_email`
+- [ ] Nome vazio ou só espaços → `required`
+- [ ] Confirmação diferente → `passwords_differ`
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T2: Token dos links com validade e hash
+
+**What**: `createLinkToken`, `parseLinkToken` e `hashLinkToken`.
+**Where**: `backend/src/modules/accounts/domain/link-token.ts`
+**Depends on**: T1
+**Reuses**: -
+**Requirement**: CONTA-09, CONTA-24
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Token dentro do prazo aceito; um segundo depois do prazo recusado
+- [ ] Formato errado, data futura e data não numérica recusados
+- [ ] Hash muda quando a data do token é alterada
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T3: Validação dos dados da cliente
+
+**What**: `validateProfile` com nome, telefone, CPF com dígitos verificadores e endereço com CEP, campos obrigatórios e UF.
+**Where**: `backend/src/modules/accounts/domain/profile.ts`
+**Depends on**: T2
+**Reuses**: Regras de `frontend/src/hooks/useCpfValidation.ts`
+**Requirement**: CONTA-40, CONTA-42
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] CPF válido aceito; dígito verificador errado e CPF de dígitos repetidos recusados
+- [ ] Telefone com 9 e 12 dígitos recusado; 10 e 11 aceitos
+- [ ] CEP sem 8 dígitos, UF fora das 27 siglas e campo obrigatório vazio recusados
+- [ ] Complemento vazio aceito; saída normalizada só com dígitos em CPF, telefone e CEP
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T4: Visão dos pedidos da cliente
+
+**What**: Tipos `CustomerOrderSummary` e `CustomerOrderDetail` e `toOrderDetail`, que monta o detalhe só com os campos permitidos.
+**Where**: `backend/src/modules/accounts/domain/customer-order-view.ts`
+**Depends on**: T3
+**Reuses**: `formatAddressLines` de `modules/orders/domain/shipping-address.ts`
+**Requirement**: CONTA-28, CONTA-30, CONTA-32
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Detalhe tem exatamente as chaves do design
+- [ ] Linha com `publicToken`, `paymentCheckoutId`, `notes`, `metadata`, CPF e telefone no endereço não vaza nenhum deles
+- [ ] Código de rastreio nulo quando o pedido não foi enviado
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T5: E-mails de conta
+
+**What**: `buildConfirmationEmail` e `buildPasswordResetEmail` com assunto, HTML e texto.
+**Where**: `backend/src/modules/accounts/domain/account-emails.ts`
+**Depends on**: T4
+**Reuses**: `renderEmail` e `escapeHtml` de `modules/order-emails/domain`
+**Requirement**: CONTA-02, CONTA-22, CONTA-56
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Assuntos exatos da spec
+- [ ] HTML e texto contêm o link inteiro e o rodapé "Embare Pearls"
+- [ ] Link com caracteres especiais sai escapado no HTML
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T6: Cadastro
+
+**What**: Portas do módulo, fakes em memória e `RegisterAccount`.
+**Where**: `backend/src/modules/accounts/application/register-account.ts`
+**Depends on**: T5
+**Reuses**: Fakes no estilo de `modules/order-emails/application/testing/fakes.ts`
+**Requirement**: CONTA-01, CONTA-02, CONTA-03, CONTA-10, CONTA-51, CONTA-54
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Cria a conta não confirmada, cria a cliente com o nome e envia o e-mail com `{storePublicUrl}/confirmar-email?confirmation=…`
+- [ ] Banco guarda só o hash do token
+- [ ] E-mail já usado → `EmailTaken` sem enviar nada
+- [ ] Dados inválidos → `ValidationFailed` com os campos, sem criar nada
+- [ ] Falha no envio → sucesso com o log `[email] conta {id}: falha ao enviar confirmação (…)`
+- [ ] Nenhum log contém e-mail, senha ou token
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T7: Confirmação do e-mail
+
+**What**: `ConfirmEmail`: aceita token de até 7 dias, confirma e apaga o hash.
+**Where**: `backend/src/modules/accounts/application/confirm-email.ts`
+**Depends on**: T6
+**Reuses**: Portas da T6
+**Requirement**: CONTA-08, CONTA-09
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Token válido confirma a conta e apaga o hash
+- [ ] Segundo uso → `InvalidLink`
+- [ ] Token com mais de 7 dias → `InvalidLink` sem confirmar
+- [ ] Token desconhecido → `InvalidLink`
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T8: Reenvio da confirmação
+
+**What**: `ResendConfirmation`: troca o hash e reenvia só para conta não confirmada e não bloqueada.
+**Where**: `backend/src/modules/accounts/application/resend-confirmation.ts`
+**Depends on**: T7
+**Reuses**: Portas da T6
+**Requirement**: CONTA-15
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Conta pendente recebe novo e-mail e o link antigo deixa de valer
+- [ ] Conta inexistente, confirmada ou bloqueada → sucesso sem e-mail
+- [ ] Falha no envio vira log e sucesso
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T9: Login
+
+**What**: `LogIn`: confere a senha, a confirmação e o bloqueio e emite o JWT.
+**Where**: `backend/src/modules/accounts/application/log-in.ts`
+**Depends on**: T8
+**Reuses**: Portas da T6
+**Requirement**: CONTA-12, CONTA-13, CONTA-14
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Conta confirmada com senha certa → JWT
+- [ ] E-mail desconhecido, senha errada e conta bloqueada → `InvalidCredentials`
+- [ ] Conta não confirmada com senha certa → `NotConfirmed`
+- [ ] Conta não confirmada com senha errada → `InvalidCredentials`
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T10: Pedido de nova senha
+
+**What**: `RequestPasswordReset`: grava o hash e envia o e-mail com `{storePublicUrl}/redefinir-senha?code=…`.
+**Where**: `backend/src/modules/accounts/application/request-password-reset.ts`
+**Depends on**: T9
+**Reuses**: Portas da T6
+**Requirement**: CONTA-21, CONTA-22, CONTA-51
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Conta existente recebe o e-mail com o link
+- [ ] Conta inexistente ou bloqueada → sucesso sem e-mail e sem gravar nada
+- [ ] Falha no envio vira log `[email] conta {id}: falha ao enviar nova senha (…)` e sucesso
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T11: Nova senha pelo link
+
+**What**: `ResetPassword`: aceita código de até 1 hora, troca a senha e apaga o hash.
+**Where**: `backend/src/modules/accounts/application/reset-password.ts`
+**Depends on**: T10
+**Reuses**: Portas da T6
+**Requirement**: CONTA-23, CONTA-24, CONTA-25
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Código válido troca a senha e apaga o hash
+- [ ] Segundo uso, código vencido ou desconhecido → `InvalidLink` sem trocar a senha
+- [ ] Senhas diferentes ou fora de 8–72 → `ValidationFailed` sem consumir o código
+- [ ] Não confirma a conta
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T12: Trocar a senha
+
+**What**: `ChangePassword`: confere a senha atual, recusa senha igual e emite JWT novo.
+**Where**: `backend/src/modules/accounts/application/change-password.ts`
+**Depends on**: T11
+**Reuses**: Portas da T6
+**Requirement**: CONTA-44, CONTA-45, CONTA-46
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Senha atual certa e nova válida → senha trocada e JWT novo
+- [ ] Senha atual errada → `WrongPassword`
+- [ ] Nova igual à atual → `SamePassword`
+- [ ] Nova inválida → `ValidationFailed`
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T13: Excluir a conta
+
+**What**: `DeleteAccount`: confere a senha e apaga conta e cliente.
+**Where**: `backend/src/modules/accounts/application/delete-account.ts`
+**Depends on**: T12
+**Reuses**: Portas da T6
+**Requirement**: CONTA-47, CONTA-48, CONTA-49, CONTA-57
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Senha certa → conta e cliente apagados e log `[conta] conta {id} excluída`
+- [ ] Senha errada → `WrongPassword` sem apagar nada
+- [ ] Pedidos do fake continuam existindo sem vínculo
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T14: Perfil da cliente
+
+**What**: `GetProfile` e `UpdateProfile`.
+**Where**: `backend/src/modules/accounts/application/manage-profile.ts`
+**Depends on**: T13
+**Reuses**: `validateProfile` da T3
+**Requirement**: CONTA-34, CONTA-39, CONTA-40, CONTA-41, CONTA-43
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Perfil devolvido com o e-mail da conta
+- [ ] Atualização válida grava nome, telefone, CPF e endereço normalizados
+- [ ] Dado inválido → `ValidationFailed` sem gravar
+- [ ] CPF de outra conta → `CpfTaken`
+- [ ] Campos fora da lista (data de nascimento, endereço de cobrança) ignorados
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T15: Pedidos da cliente
+
+**What**: `ListMyOrders` e `GetMyOrder`.
+**Where**: `backend/src/modules/accounts/application/my-orders.ts`
+**Depends on**: T14
+**Reuses**: `customer-order-view` da T4
+**Requirement**: CONTA-27, CONTA-29, CONTA-30, CONTA-31
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Lista paginada com 10 por página, página inválida vira 1
+- [ ] Detalhe de pedido de outra pessoa ou inexistente → `NotFound`
+- [ ] Repassa ao repositório o id e o e-mail da conta
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T16: Usuárias no Strapi
+
+**What**: `StrapiUserAccounts` sobre o users-permissions.
+**Where**: `backend/src/modules/accounts/infrastructure/strapi/user-accounts.ts`
+**Depends on**: T15
+**Reuses**: Serviço `user` do users-permissions
+**Requirement**: CONTA-01, CONTA-03, CONTA-08, CONTA-48
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Cria usuária local, papel Authenticated, `username = email`, senha em hash
+- [ ] E-mail repetido → `EmailTakenError`, inclusive em dois cadastros simultâneos
+- [ ] Busca por hash de confirmação e de nova senha
+- [ ] `deleteWithProfile` apaga cliente e usuária na mesma transação e mantém o pedido com `cliente` nulo
+- [ ] Gate Full (backend) passa, sem testes removidos
+
+**Tests**: integration
+**Gate**: Full (backend)
+
+---
+
+### T17: Perfis no Strapi
+
+**What**: `StrapiCustomerProfiles` sobre `api::cliente.cliente`.
+**Where**: `backend/src/modules/accounts/infrastructure/strapi/customer-profiles.ts`
+**Depends on**: T16
+**Reuses**: Lifecycles de `src/api/cliente`
+**Requirement**: CONTA-01, CONTA-39, CONTA-41
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Cria a cliente com o nome no cadastro
+- [ ] Lê e grava o endereço no formato do design
+- [ ] CPF de outra cliente → `CpfTakenError`
+- [ ] `get` cria a cliente vazia quando falta
+- [ ] Gate Full (backend) passa, sem testes removidos
+
+**Tests**: integration
+**Gate**: Full (backend)
+
+---
+
+### T18: Pedidos da cliente no Strapi
+
+**What**: `StrapiCustomerOrders` com o filtro por cliente ou por e-mail sem cliente.
+**Where**: `backend/src/modules/accounts/infrastructure/strapi/customer-orders.ts`
+**Depends on**: T17
+**Reuses**: `StrapiAdminOrderRepository` (campos e `formatAddressLines`)
+**Requirement**: CONTA-27, CONTA-30, CONTA-32
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Lista pedido vinculado e pedido de convidada com o mesmo e-mail em outra caixa
+- [ ] Não lista pedido de convidada de outro e-mail nem pedido vinculado a outra cliente com o mesmo e-mail
+- [ ] Ordena do mais recente ao mais antigo e pagina
+- [ ] Detalhe por número com só as chaves permitidas
+- [ ] Gate Full (backend) passa, sem testes removidos
+
+**Tests**: integration
+**Gate**: Full (backend)
+
+---
+
+### T19: Configuração do Strapi no bootstrap
+
+**What**: `configureAccounts`: configurações avançadas, papel Public sem `auth.*`, papel Authenticated com as permissões da spec.
+**Where**: `backend/src/modules/accounts/infrastructure/strapi/configure-accounts.ts`
+**Depends on**: T18
+**Reuses**: -
+**Requirement**: CONTA-53
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Depois de rodar: `POST /api/auth/local/register`, `/api/auth/local` e `/api/auth/forgot-password` respondem 403
+- [ ] Papel Authenticated tem exatamente as permissões do design
+- [ ] Rodar duas vezes não duplica permissões
+- [ ] Gate Full (backend) passa, sem testes removidos
+
+**Tests**: integration
+**Gate**: Full (backend)
+
+---
+
+### T20: Composição do módulo
+
+**What**: `buildAccountsModule`, `accountEmailWarnings`, segredos com `crypto` e JWT do Strapi; bootstrap chama `configureAccounts` e registra os avisos.
+**Where**: `backend/src/modules/accounts/infrastructure/container.ts`
+**Depends on**: T19
+**Reuses**: `readEmailConfig` de `modules/order-emails/infrastructure/container.ts`
+**Requirement**: CONTA-52, CONTA-53
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Sem `RESEND_API_KEY` ou `EMAIL_FROM` → aviso `[email] e-mails de conta desligados: falta {VAR}` e envio desligado
+- [ ] Com a configuração → envio pelo `ResendEmailSender`
+- [ ] `src/index.ts` roda `configureAccounts` e os avisos
+- [ ] Gate Quick (backend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (backend)
+
+---
+
+### T21: Rotas `/api/conta`
+
+**What**: Rotas e controller de cadastro, confirmação, reenvio, login, esqueci a senha, nova senha, trocar senha e excluir, com o limitador nas rotas públicas.
+**Where**: `backend/src/api/conta/controllers/conta.ts`
+**Depends on**: T20
+**Reuses**: Padrão de `src/api/pedido` (controller fino); middleware `plugin::users-permissions.rateLimit`
+**Requirement**: CONTA-01, CONTA-03, CONTA-08, CONTA-09, CONTA-10, CONTA-12, CONTA-13, CONTA-14, CONTA-15, CONTA-16, CONTA-21, CONTA-23, CONTA-24, CONTA-44, CONTA-47, CONTA-49, CONTA-51, CONTA-54
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Fluxo completo com o Resend falso: cadastro → link do e-mail → confirmar → entrar → JWT aceito em `/clientes/me`
+- [ ] Códigos e status HTTP de cada erro do design
+- [ ] Campo extra no cadastro (`role`, `confirmed`) não muda a conta criada
+- [ ] Sexta tentativa de login em 5 minutos → 429
+- [ ] Esqueci a senha → link → nova senha → entrar com a nova
+- [ ] Trocar senha e excluir exigem token
+- [ ] Logs sem dado pessoal (`expectNoPersonalData`)
+- [ ] Gate Full (backend) passa, sem testes removidos
+
+**Tests**: integration
+**Gate**: Full (backend)
+
+---
+
+### T22: `/clientes/me` e `/me/pedidos` pelo módulo
+
+**What**: Controllers de `cliente` e `pedido` passam a delegar a `GetProfile`, `UpdateProfile`, `ListMyOrders` e `GetMyOrder`; `/me/pedidos/:orderNumber`; saem as cópias de `getOrCreateClienteByUserId` dos controllers.
+**Where**: `backend/src/api/pedido/controllers/pedido.ts`
+**Depends on**: T21
+**Reuses**: Casos de uso das T14 e T15
+**Requirement**: CONTA-27, CONTA-31, CONTA-32, CONTA-33, CONTA-39, CONTA-41, CONTA-42
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Resposta do detalhe tem exatamente as chaves permitidas (sem `publicToken`)
+- [ ] Pedido de outra conta → 404 igual ao inexistente
+- [ ] Sem token → 401 ou 403
+- [ ] `PUT /clientes/me` com endereço inválido → 400 sem gravar
+- [ ] Permissões vêm do bootstrap, sem inserção manual no teste
+- [ ] Gate Build (backend) passa, sem testes removidos
+
+**Tests**: integration
+**Gate**: Build (backend)
+
+---
+
+### T23: Cookie da sessão
+
+**What**: `getSessionToken`, `setSessionToken` e `clearSession` com as opções do design.
+**Where**: `frontend/src/lib/session.ts`
+**Depends on**: T22
+**Reuses**: -
+**Requirement**: CONTA-18, CONTA-19
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Cookie `embare_sessao` com `httpOnly`, `sameSite=lax`, `path=/`, 30 dias
+- [ ] `secure` só em produção
+- [ ] `clearSession` apaga o cookie
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T24: Chamadas ao Strapi pelo servidor
+
+**What**: `strapiServerFetch` com Bearer opcional, `cache: 'no-store'` e erro `unavailable` quando o Strapi não responde.
+**Where**: `frontend/src/lib/strapi-server.ts`
+**Depends on**: T23
+**Reuses**: Base URL de `src/services/Strapi/*`
+**Requirement**: CONTA-33
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Envia `Authorization: Bearer` só com token
+- [ ] Repassa status e JSON
+- [ ] Falha de rede → `{ status: 503, error: 'unavailable' }`
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T25: Mensagens da conta
+
+**What**: Mapa código → texto da spec e `fieldMessage`.
+**Where**: `frontend/src/services/account/messages.ts`
+**Depends on**: T24
+**Reuses**: -
+**Requirement**: CONTA-03, CONTA-04, CONTA-05, CONTA-06, CONTA-07, CONTA-13, CONTA-14, CONTA-16, CONTA-25, CONTA-41, CONTA-45, CONTA-46, CONTA-49
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Cada código do design tem o texto exato da spec
+- [ ] Código desconhecido → mensagem genérica
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T26: Caminho de volta seguro
+
+**What**: `safeReturnPath(raw)` aceita só caminhos internos.
+**Where**: `frontend/src/services/account/return-path.ts`
+**Depends on**: T25
+**Reuses**: -
+**Requirement**: CONTA-17
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] `/carrinho` aceito; `//site.com`, `https://site.com`, `/\site.com`, vazio e nulo → `/minha-conta`
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T27: Campo de formulário acessível
+
+**What**: `Field` com rótulo, `aria-invalid` e `aria-describedby`, e `useFocusFirstError`.
+**Where**: `frontend/src/components/AccountForm/Field.tsx`
+**Depends on**: T26
+**Reuses**: Estilo de `CustomerDataForm`
+**Requirement**: CONTA-55
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Campo com erro tem `aria-invalid=true` e `aria-describedby` apontando para a mensagem
+- [ ] Depois do envio com erro o foco vai para o primeiro campo inválido
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T28: Encaminhamento dos route handlers
+
+**What**: `forwardToStrapi`: confere `Origin`, repassa o corpo permitido, traduz a resposta em `{ ok }` ou `{ error, fields }` e trata 429 e 503.
+**Where**: `frontend/src/app/api/conta/forward.ts`
+**Depends on**: T27
+**Reuses**: `strapiServerFetch` da T24
+**Requirement**: CONTA-16, CONTA-18
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] `Origin` de outro site → 403 sem chamar o Strapi
+- [ ] 429 do Strapi → `{ error: 'rate_limited' }`
+- [ ] Resposta nunca contém o JWT
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T29: Route handlers públicos
+
+**What**: `/api/conta/cadastro`, `confirmar`, `reenviar-confirmacao`, `esqueci-senha` e `nova-senha` sobre `forwardToStrapi`.
+**Where**: `frontend/src/app/api/conta/cadastro/route.ts`
+**Depends on**: T28
+**Reuses**: `forwardToStrapi` da T28
+**Requirement**: CONTA-01, CONTA-08, CONTA-15, CONTA-21, CONTA-23
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Cada rota repassa só os campos dela para a rota certa do Strapi
+- [ ] Erros de campo chegam como `{ error: 'validation', fields }`
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T30: Entrar e sair
+
+**What**: `/api/conta/entrar` grava o cookie; `/api/conta/sair` apaga e redireciona; `/api/conta/sessao` diz se há cookie.
+**Where**: `frontend/src/app/api/conta/entrar/route.ts`
+**Depends on**: T29
+**Reuses**: `session.ts` da T23
+**Requirement**: CONTA-12, CONTA-18, CONTA-19, CONTA-26
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Login certo grava o cookie e devolve `{ ok: true }` sem JWT
+- [ ] Login errado não grava cookie
+- [ ] `GET /api/conta/sair?voltar=/minha-conta/dados` apaga o cookie e redireciona para `/entrar?voltar=/minha-conta/dados` (validado)
+- [ ] `POST /api/conta/sair` apaga o cookie e redireciona para `/`
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T31: Página de cadastro
+
+**What**: `/cadastro` com nome, e-mail, senha, texto de consentimento e estado de sucesso.
+**Where**: `frontend/src/app/cadastro/page.tsx`
+**Depends on**: T30
+**Reuses**: `Field` da T27, mensagens da T25
+**Requirement**: CONTA-01, CONTA-03, CONTA-04, CONTA-05, CONTA-06, CONTA-07, CONTA-11, CONTA-55
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Envio válido mostra "Enviamos um link de confirmação para {e-mail}…"
+- [ ] Validação no navegador com as mensagens da spec antes de enviar
+- [ ] `email_taken` mostra a mensagem com links para entrar e recuperar a senha
+- [ ] Texto de consentimento com os dois links
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T32: Página de confirmação
+
+**What**: `/confirmar-email` confirma no servidor e redireciona, ou mostra o erro com o botão de reenviar.
+**Where**: `frontend/src/app/confirmar-email/page.tsx`
+**Depends on**: T31
+**Reuses**: `strapiServerFetch` da T24
+**Requirement**: CONTA-08, CONTA-09, CONTA-15
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Token válido → redirect para `/entrar?confirmado=1`
+- [ ] Token inválido → "Link de confirmação inválido ou já usado." e formulário de reenvio
+- [ ] Sem token → mesma mensagem de inválido
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T33: Página de login
+
+**What**: `/entrar` com mensagens de `?confirmado`, `?senha`, `?excluida`, reenvio para conta não confirmada e `voltar`.
+**Where**: `frontend/src/app/entrar/page.tsx`
+**Depends on**: T32
+**Reuses**: `Field`, mensagens, `safeReturnPath`
+**Requirement**: CONTA-12, CONTA-13, CONTA-14, CONTA-15, CONTA-16, CONTA-17, CONTA-55
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Login certo navega para `voltar` validado ou `/minha-conta`
+- [ ] Mensagens exatas de credenciais erradas, conta não confirmada e excesso de tentativas
+- [ ] Botão de reenviar mostra a mensagem neutra
+- [ ] Links para cadastro e esqueci a senha
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T34: Página de esqueci a senha
+
+**What**: `/esqueci-senha` com a mensagem neutra depois do envio.
+**Where**: `frontend/src/app/esqueci-senha/page.tsx`
+**Depends on**: T33
+**Reuses**: `Field`, mensagens
+**Requirement**: CONTA-21, CONTA-16
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Qualquer e-mail válido mostra "Se houver uma conta com este e-mail…"
+- [ ] E-mail inválido mostra o erro do campo sem enviar
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T35: Página de nova senha
+
+**What**: `/redefinir-senha` com senha e confirmação.
+**Where**: `frontend/src/app/redefinir-senha/page.tsx`
+**Depends on**: T34
+**Reuses**: `Field`, mensagens
+**Requirement**: CONTA-23, CONTA-24, CONTA-25
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Sucesso navega para `/entrar?senha=1`
+- [ ] `invalid_link` mostra a mensagem com link para `/esqueci-senha`
+- [ ] Senhas diferentes mostram "As senhas não são iguais." sem enviar
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T36: Ícone de conta no cabeçalho
+
+**What**: `Header` consulta `/api/conta/sessao` e liga o ícone a `/minha-conta` ou `/entrar`.
+**Where**: `frontend/src/components/Header/index.tsx`
+**Depends on**: T35
+**Reuses**: -
+**Requirement**: CONTA-20
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Com sessão: link `/minha-conta` com nome acessível "Minha conta"
+- [ ] Sem sessão ou erro na consulta: link `/entrar` com nome acessível "Entrar"
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T37: Route handlers da conta logada
+
+**What**: `/api/conta/perfil` (GET/PUT), `trocar-senha` (grava o JWT novo) e `excluir` (apaga o cookie).
+**Where**: `frontend/src/app/api/conta/perfil/route.ts`
+**Depends on**: T36
+**Reuses**: `forwardToStrapi`, `session.ts`
+**Requirement**: CONTA-39, CONTA-44, CONTA-47
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Sem cookie → 401 sem chamar o Strapi
+- [ ] Trocar senha com sucesso troca o cookie
+- [ ] Excluir com sucesso apaga o cookie
+- [ ] Erros de campo repassados
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T38: Layout de Minha conta
+
+**What**: `/minha-conta/layout.tsx` confere a sessão no Strapi, monta o menu e manda para o login quando a sessão falta ou vence.
+**Where**: `frontend/src/app/minha-conta/layout.tsx`
+**Depends on**: T37
+**Reuses**: `strapiServerFetch`, `session.ts`
+**Requirement**: CONTA-26
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Sem cookie → redirect para `/entrar?voltar={caminho}`
+- [ ] 401 do Strapi → redirect para `/api/conta/sair?voltar={caminho}`
+- [ ] Com sessão: menu Pedidos, Meus dados, Senha, Excluir conta e botão Sair
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T39: Lista de pedidos
+
+**What**: `/minha-conta` com a lista paginada e o estado vazio.
+**Where**: `frontend/src/app/minha-conta/page.tsx`
+**Depends on**: T38
+**Reuses**: `Pagination`, rótulos de status copiados do admin
+**Requirement**: CONTA-27, CONTA-28, CONTA-29
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Cada linha com número, data dd/mm/aaaa, rótulo do status, total em R$ e link
+- [ ] Sem pedidos: "Você ainda não tem pedidos." com link "Ver produtos"
+- [ ] `?pagina=2` pede a página 2
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T40: Detalhe do pedido
+
+**What**: `/minha-conta/pedidos/[numero]` com todos os campos de CONTA-30 e `notFound()`.
+**Where**: `frontend/src/app/minha-conta/pedidos/[numero]/page.tsx`
+**Depends on**: T39
+**Reuses**: Formatação de preço de `src/utils/price.ts`
+**Requirement**: CONTA-30, CONTA-31
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Mostra itens, valores, descontos só quando houver, endereço, serviço com prazo e rastreio quando houver
+- [ ] 404 do backend → "Pedido não encontrado." com status 404
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T41: Meus dados
+
+**What**: `/minha-conta/dados` com nome, telefone, CPF e endereço, e-mail só leitura.
+**Where**: `frontend/src/app/minha-conta/dados/page.tsx`
+**Depends on**: T40
+**Reuses**: `CustomerDataForm`, `AddressForm`, `useCpfValidation`
+**Requirement**: CONTA-39, CONTA-40, CONTA-41, CONTA-43, CONTA-55
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Formulário preenchido com o perfil
+- [ ] Salvar mostra "Dados salvos."
+- [ ] Erros com as mesmas mensagens do carrinho; `cpf_taken` → "Este CPF já está em outra conta."
+- [ ] E-mail sem campo editável
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T42: Trocar senha
+
+**What**: `/minha-conta/senha` com senha atual, nova e confirmação.
+**Where**: `frontend/src/app/minha-conta/senha/page.tsx`
+**Depends on**: T41
+**Reuses**: `Field`, mensagens
+**Requirement**: CONTA-44, CONTA-45, CONTA-46, CONTA-55
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Sucesso mostra "Senha alterada." e mantém a página
+- [ ] Mensagens exatas de senha atual incorreta e senha igual
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T43: Excluir conta
+
+**What**: `/minha-conta/excluir` com o aviso e a senha.
+**Where**: `frontend/src/app/minha-conta/excluir/page.tsx`
+**Depends on**: T42
+**Reuses**: `Field`, mensagens
+**Requirement**: CONTA-47, CONTA-49, CONTA-50
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Aviso de que não pode ser desfeito e de que os pedidos ficam guardados
+- [ ] Sucesso navega para `/entrar?excluida=1` com "Sua conta foi excluída."
+- [ ] Senha errada → "Senha incorreta."
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T44: Checkout pelo servidor do Next
+
+**What**: `POST /api/checkout` repassa ao Strapi com Bearer quando há sessão e grava o perfil depois do sucesso.
+**Where**: `frontend/src/app/api/checkout/route.ts`
+**Depends on**: T43
+**Reuses**: `forwardToStrapi`, `session.ts`
+**Requirement**: CONTA-35, CONTA-36, CONTA-38
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Com cookie, envia Bearer; sem cookie, envia sem
+- [ ] Sucesso com sessão → `PUT /clientes/me` com nome, telefone, CPF e endereço do pedido
+- [ ] Falha ao gravar o perfil não muda a resposta do checkout
+- [ ] Erro do checkout repassado sem gravar perfil
+- [ ] Gate Quick (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Quick (frontend)
+
+---
+
+### T45: Carrinho com a conta
+
+**What**: `CheckoutFlow` preenche pelo perfil, trava o e-mail, mostra "Já tem conta? Entrar" sem sessão e chama `/api/checkout`; sai `updateCurrentCustomerProfile`.
+**Where**: `frontend/src/components/CheckoutFlow/index.tsx`
+**Depends on**: T44
+**Reuses**: `CustomerDataForm`, `AddressForm`, `services/Strapi/Checkout.ts`
+**Requirement**: CONTA-34, CONTA-37
+
+**Tools**:
+
+- MCP: NONE
+- Skill: NONE
+
+**Done when**:
+
+- [ ] Com perfil: campos preenchidos e e-mail sem edição
+- [ ] Sem sessão: link `/entrar?voltar=/carrinho` e fluxo atual intacto
+- [ ] `createCheckoutSession` chama `/api/checkout`
+- [ ] Testes atuais do checkout continuam passando
+- [ ] Gate Build (frontend) passa, sem testes removidos
+
+**Tests**: unit
+**Gate**: Build (frontend)
+
+---

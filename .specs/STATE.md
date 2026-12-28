@@ -82,6 +82,14 @@
 - **Date**: 2026-12-28
 - **Status**: active
 
+### AD-011
+- **Decision**: Contas de cliente usam rotas próprias no módulo `accounts` (cadastro, confirmação, login, senha, exclusão) sobre os serviços do users-permissions (hash de senha, JWT, limitador); as rotas `/api/auth/*` do Strapi ficam fechadas ao público e as permissões são definidas por código no bootstrap. No site, o JWT fica só num cookie `httpOnly` gravado pelos route handlers do Next, que chamam o Strapi com `Authorization: Bearer`; a API devolve códigos de erro e o frontend escolhe o texto.
+- **Reason**: As rotas do Strapi não aceitam o nome no cadastro, tratam falha de e-mail como erro, não expiram links, guardam tokens em texto puro e respondem em inglês; o token em `localStorage` ficaria exposto a script injetado.
+- **Trade-off**: Mais código de autenticação nosso para manter; toda chamada autenticada do site passa pelo servidor do Next.
+- **Scope**: Backend (`modules/accounts`, `src/api/conta`, bootstrap) e frontend (`src/app/api/*`, `/minha-conta`).
+- **Date**: 2026-12-28
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: `.specs/features/emails-pedido`
