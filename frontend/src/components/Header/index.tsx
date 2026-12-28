@@ -152,34 +152,67 @@ export default function Header() {
                 Todos os produtos
               </Link>
 
-              {desktopCategories.map((category) => (
-                <div
-                  key={category.id}
-                  className={`${styles.categoryItem} ${
-                    activeCategoryId === category.id ? styles.categoryItemActive : ''
-                  }`}
-                  onMouseEnter={() => setActiveCategoryId(category.id)}
-                >
-                  <Link href={category.href} className={styles.categoryLink}>
-                    {category.name}
-                  </Link>
+              {desktopCategories.map((category) => {
+                const hasSubmenu = category.subcategories.length > 0;
+                const isActive = activeCategoryId === category.id;
+                const submenuId = `header-submenu-${category.id}`;
 
-                  {activeCategoryId === category.id &&
-                    category.subcategories.length > 0 && (
-                      <div className={styles.dropdown}>
-                        <div className={styles.dropdownContent}>
-                          <div className={styles.dropdownLinks}>
-                            {category.subcategories.map((subcategory) => (
-                              <Link key={subcategory.id} href={subcategory.href}>
-                                {subcategory.name}
-                              </Link>
-                            ))}
+                return (
+                  <div
+                    key={category.id}
+                    className={`${styles.categoryItem} ${
+                      isActive ? styles.categoryItemActive : ''
+                    }`}
+                    onMouseEnter={() => setActiveCategoryId(category.id)}
+                    onKeyDown={(event) => {
+                      if (event.key !== 'Escape' || !isActive) return;
+                      setActiveCategoryId(null);
+                      event.currentTarget
+                        .querySelector<HTMLButtonElement>('[aria-controls]')
+                        ?.focus();
+                    }}
+                    onBlur={(event) => {
+                      if (event.currentTarget.contains(event.relatedTarget)) return;
+                      setActiveCategoryId((current) =>
+                        current === category.id ? null : current,
+                      );
+                    }}
+                  >
+                    <Link href={category.href} className={styles.categoryLink}>
+                      {category.name}
+                    </Link>
+
+                    {hasSubmenu && (
+                      <>
+                        <button
+                          type="button"
+                          className={styles.submenuToggle}
+                          aria-label={`Subcategorias de ${category.name}`}
+                          aria-expanded={isActive}
+                          aria-controls={submenuId}
+                          onClick={() =>
+                            setActiveCategoryId(isActive ? null : category.id)
+                          }
+                        >
+                          <Icon icon="lucide:chevron-down" width={14} height={14} />
+                        </button>
+
+                        <div id={submenuId} className={styles.dropdown} hidden={!isActive}>
+                          <div className={styles.dropdownContent}>
+                            <div className={styles.dropdownLinks}>
+                              {category.subcategories.map((subcategory) => (
+                                <Link key={subcategory.id} href={subcategory.href}>
+                                  {subcategory.name}
+                                </Link>
+                              ))}
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      </>
                     )}
-                </div>
-              ))}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

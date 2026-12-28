@@ -162,6 +162,9 @@
 
   .categoryItem {
     position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
 
     &::after {
       content: '';
@@ -196,6 +199,21 @@
 
     &:hover {
       color: #7d6640;
+    }
+  }
+
+  .submenuToggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    color: map.get(tokens.$colors, gray-dark);
+
+    svg {
+      transition: transform 0.2s ease;
+    }
+
+    &[aria-expanded='true'] svg {
+      transform: rotate(180deg);
     }
   }
 
