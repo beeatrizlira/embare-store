@@ -293,8 +293,8 @@ A dona da loja vai operar os pedidos sozinha e não é técnica. Hoje ela só te
 | PED-52 | P1: Etiqueta | Execute | Implementing |
 | PED-53 | P1: Etiqueta | Tasks | Pending |
 | PED-54 | P1: Etiqueta | Tasks | Pending |
-| PED-55 | P1: Acesso | Tasks | Pending |
-| PED-56 | P1: Acesso | Tasks | Pending |
+| PED-55 | P1: Acesso | Execute | Implementing |
+| PED-56 | P1: Acesso | Execute | Implementing |
 | PED-57 | P1: Acesso | Tasks | Pending |
 | PED-58 | P1: Acesso | Tasks | Pending |
 | PED-59 | P1: Acesso | Execute | Implementing |

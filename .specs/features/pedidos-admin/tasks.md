@@ -424,15 +424,16 @@ T15 → T16 → T17 → T18 → T19
 
 **Done when**:
 
-- [ ] Sem token: 401 nas duas rotas; admin sem leitura de Pedido: 403
-- [ ] Lista via HTTP com filtros, busca, paginação e ordem; status inválido 400 com a mensagem
-- [ ] Detalhe via HTTP com os campos de PED-12; inexistente e id não numérico 404
-- [ ] Respostas sem `publicToken`, CPF, telefone, `paymentCheckoutId` e id do carrinho
-- [ ] Gate check passes: Full
-- [ ] Test count: ≥ 10 testes novos passam
+- [x] Sem token: 401 nas duas rotas; admin sem leitura de Pedido: 403
+- [x] Lista via HTTP com filtros, busca, paginação e ordem; status inválido 400 com a mensagem
+- [x] Detalhe via HTTP com os campos de PED-12; inexistente e id não numérico 404
+- [x] Respostas sem `publicToken`, CPF, telefone, `paymentCheckoutId` e id do carrinho
+- [x] Gate check passes: Full
+- [x] Test count: ≥ 10 testes novos passam
 
 **Tests**: integration
 **Gate**: full
+**Status**: ✅ Done
 
 **Commit**: `feat(pedidos): expõe lista e detalhe de pedidos nas rotas de admin`
 

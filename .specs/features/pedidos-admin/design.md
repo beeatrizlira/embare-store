@@ -65,7 +65,7 @@ graph TD
 | `POST /orders/:id/review` | edição | `ChangeOrderStatus('markReviewed')` | `{ data: OrderDetail }` |
 | `POST /orders/:id/label` | edição | `GenerateLabel` | `{ data: OrderDetail }` |
 
-Leitura = `['plugin::content-manager.explore.read', 'api::pedido.pedido']`; edição = `['plugin::content-manager.explore.update', 'api::pedido.pedido']`. Sem token, a estratégia `admin` do Strapi responde 401; sem permissão, a política responde 403.
+Leitura = `['plugin::content-manager.explorer.read', 'api::pedido.pedido']`; edição = `['plugin::content-manager.explorer.update', 'api::pedido.pedido']`. Sem token, a estratégia `admin` do Strapi responde 401; sem permissão, a política responde 403.
 
 ### Ação de status (ship, deliver, cancel, markReviewed)
 

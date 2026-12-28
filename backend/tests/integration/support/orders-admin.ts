@@ -79,8 +79,8 @@ export interface AdminPermission {
   subject?: string;
 }
 
-export const READ_ORDERS: AdminPermission = { action: 'plugin::content-manager.explore.read', subject: ORDER_UID };
-export const UPDATE_ORDERS: AdminPermission = { action: 'plugin::content-manager.explore.update', subject: ORDER_UID };
+export const READ_ORDERS: AdminPermission = { action: 'plugin::content-manager.explorer.read', subject: ORDER_UID };
+export const UPDATE_ORDERS: AdminPermission = { action: 'plugin::content-manager.explorer.update', subject: ORDER_UID };
 
 export interface TestAdmin {
   id: number;
