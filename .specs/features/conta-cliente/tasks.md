@@ -390,14 +390,16 @@ T43 → T44 → T45
 
 **Done when**:
 
-- [ ] Código válido troca a senha e apaga o hash
-- [ ] Segundo uso, código vencido ou desconhecido → `InvalidLink` sem trocar a senha
-- [ ] Senhas diferentes ou fora de 8–72 → `ValidationFailed` sem consumir o código
-- [ ] Não confirma a conta
-- [ ] Gate Quick (backend) passa, sem testes removidos
+- [x] Código válido troca a senha e apaga o hash
+- [x] Segundo uso, código vencido ou desconhecido → `InvalidLink` sem trocar a senha
+- [x] Senhas diferentes ou fora de 8–72 → `ValidationFailed` sem consumir o código
+- [x] Não confirma a conta
+- [x] Gate Quick (backend) passa, sem testes removidos
 
 **Tests**: unit
 **Gate**: Quick (backend)
+**Status**: ✅ Done
+**Commit**: `feat(conta): troca a senha pelo link de 1 hora`
 
 ---
 
