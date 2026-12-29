@@ -1,3 +1,4 @@
+import { corsOrigins } from '../src/utils/cors-origins';
 import { mediaSources } from '../src/utils/r2-upload';
 
 export default () => [
@@ -15,15 +16,16 @@ export default () => [
       },
     },
   },
-  'strapi::cors',
-  'strapi::poweredBy',
-  'strapi::query',
   {
-    name: 'strapi::body',
+    name: 'strapi::cors',
     config: {
-      includeUnparsed: true,
+      origin: corsOrigins(process.env),
+      credentials: false,
     },
   },
+  'strapi::poweredBy',
+  'strapi::query',
+  'strapi::body',
   'strapi::session',
   'strapi::favicon',
   'strapi::public',

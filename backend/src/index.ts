@@ -251,6 +251,7 @@ export default {
    * This gives you an opportunity to extend code.
    */
   register({ strapi }: { strapi: Core.Strapi }) {
+    if (strapi.config.get('server.proxy.koa')) strapi.server.app.maxIpsCount = 1;
     strapi.server.routes(ordersAdminRouter(strapi));
   },
 
