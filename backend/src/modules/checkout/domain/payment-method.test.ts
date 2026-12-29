@@ -32,7 +32,7 @@ describe('erros do checkout', () => {
     [new NonPositiveTotalError(), 'Total do pedido deve ser maior que zero.'],
     [new PaymentUnavailableError(), 'Não foi possível iniciar o pagamento. Tente novamente.'],
     [new CheckoutNotFoundError(), 'Não encontramos este pedido.'],
-    [new InvalidCheckoutInputError('Cupom invalido.'), 'Cupom invalido.'],
+    [new InvalidCheckoutInputError('Cupom inválido.'), 'Cupom inválido.'],
   ])('%s expoe a mensagem publica e herda de CheckoutError', (error, message) => {
     expect(error).toBeInstanceOf(CheckoutError);
     expect(error.publicMessage).toBe(message);

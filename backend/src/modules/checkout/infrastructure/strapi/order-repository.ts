@@ -36,7 +36,7 @@ export async function generateUniqueOrderNumber(strapi: Core.Strapi): Promise<st
       .findOne({ where: { orderNumber: candidate }, select: ['id'] });
     if (!existing) return candidate;
   }
-  throw new errors.ApplicationError('Nao foi possivel gerar numero de pedido unico.');
+  throw new errors.ApplicationError('Não foi possível gerar número de pedido único.');
 }
 
 export async function getOrCreateClienteByUserId(

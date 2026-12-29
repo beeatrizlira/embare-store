@@ -100,7 +100,7 @@ describe('página /minha-conta', () => {
     expect(router.push).toHaveBeenCalledWith('/minha-conta?pagina=3', { scroll: true });
   });
 
-  it.each(['0', 'abc', '-1'])('?pagina=%s inválida pede a página 1', async (pagina) => {
+  it.each(['0', 'abc', '-1'])('?página=%s inválida pede a página 1', async (pagina) => {
     strapiReturns(orders);
 
     await renderPage({ pagina });

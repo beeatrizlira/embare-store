@@ -17,7 +17,7 @@ function normalizeText(value: unknown): string {
 
 function getDefaultPage() {
   return {
-    title: 'Termos e Condicoes',
+    title: 'Termos e Condições',
     subtitle: 'Regras para uso do site e realizacao de compras.',
     content: '',
   };

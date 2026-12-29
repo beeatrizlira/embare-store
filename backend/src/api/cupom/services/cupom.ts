@@ -60,7 +60,7 @@ function validateCouponBusinessRules(coupon: CouponEntity, subtotal: number) {
 
   const now = new Date();
   if (coupon.startsAt && new Date(coupon.startsAt) > now) {
-    return 'Cupom ainda nao comecou.';
+    return 'Cupom ainda não começou.';
   }
 
   if (coupon.expiresAt && new Date(coupon.expiresAt) < now) {
@@ -76,7 +76,7 @@ function validateCouponBusinessRules(coupon: CouponEntity, subtotal: number) {
 
   const minSubtotal = toNumber(coupon.minSubtotal ?? 0);
   if (subtotal < minSubtotal) {
-    return `Subtotal minimo para este cupom: R$ ${minSubtotal.toFixed(2)}.`;
+    return `Subtotal mínimo para este cupom: R$ ${minSubtotal.toFixed(2)}.`;
   }
 
   return null;
@@ -156,11 +156,11 @@ export default factories.createCoreService(
       const userId = normalizeId(userIdInput);
 
       if (!code) {
-        return buildInvalid('Informe o codigo do cupom.');
+        return buildInvalid('Informe o código do cupom.');
       }
 
       if (subtotal <= 0) {
-        return buildInvalid('Subtotal invalido.');
+        return buildInvalid('Subtotal inválido.');
       }
 
       const coupon = (await strapi.db.query('api::cupom.cupom').findOne({
@@ -182,7 +182,7 @@ export default factories.createCoreService(
       })) as CouponEntity | null;
 
       if (!coupon) {
-        return buildInvalid('Cupom nao encontrado.');
+        return buildInvalid('Cupom não encontrado.');
       }
 
       const validationError = validateCouponBusinessRules(coupon, subtotal);
@@ -193,7 +193,7 @@ export default factories.createCoreService(
       if (coupon.firstOrderOnly) {
         if (!customerEmail && !userId) {
           return buildInvalid(
-            'Este cupom e valido apenas no primeiro pedido. Informe o email ou faca login.',
+            'Este cupom é válido apenas no primeiro pedido. Informe o email ou faça login.',
           );
         }
 
@@ -204,7 +204,7 @@ export default factories.createCoreService(
 
         if (paidOrdersCount > 0) {
           return buildInvalid(
-            'Cupom valido apenas para clientes no primeiro pedido.',
+            'Cupom válido apenas para clientes no primeiro pedido.',
           );
         }
       }
@@ -213,7 +213,7 @@ export default factories.createCoreService(
 
       return {
         valid: true,
-        message: 'Cupom valido.',
+        message: 'Cupom válido.',
         couponId: coupon.id,
         code: coupon.code,
         firstOrderOnly: Boolean(coupon.firstOrderOnly),

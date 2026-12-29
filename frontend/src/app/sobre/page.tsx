@@ -11,8 +11,8 @@ import styles from './styles.module.scss';
 
 export default async function AboutPage() {
   let content: AboutPageContent = {
-    title: 'Sobre nos',
-    subtitle: 'Conheca nossa historia e o que inspira cada colecao.',
+    title: 'Sobre nós',
+    subtitle: 'Conheça nossa história e o que inspira cada coleção.',
     content: '',
     coverImageUrl: '',
     coverImageAlt: '',
@@ -54,8 +54,8 @@ export default async function AboutPage() {
                 <MarkdownContent content={content.content} variant="about" />
               ) : (
                 <div className={styles.emptyState}>
-                  <h2>Conteudo indisponivel no momento</h2>
-                  <p>Esta pagina sera atualizada em breve.</p>
+                  <h2>Conteúdo indisponível no momento</h2>
+                  <p>Esta página será atualizada em breve.</p>
                 </div>
               )}
             </article>

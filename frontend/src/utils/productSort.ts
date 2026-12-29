@@ -2,10 +2,10 @@ import { ProductSort } from '@/types/Strapi';
 
 export const PRODUCT_SORT_OPTIONS = [
   { value: '', label: 'Mais relevantes' },
-  { value: 'price-asc', label: 'Menor preco' },
-  { value: 'price-desc', label: 'Maior preco' },
-  { value: 'name-asc', label: 'Alfabetica A-Z' },
-  { value: 'name-desc', label: 'Alfabetica Z-A' },
+  { value: 'price-asc', label: 'Menor preço' },
+  { value: 'price-desc', label: 'Maior preço' },
+  { value: 'name-asc', label: 'Alfabética A-Z' },
+  { value: 'name-desc', label: 'Alfabética Z-A' },
 ] as const;
 
 export type ProductSortParam = (typeof PRODUCT_SORT_OPTIONS)[number]['value'];

@@ -56,7 +56,7 @@ async function ensureUniqueCode(code: string, excludeId?: number) {
   });
 
   if (existing) {
-    throw new ApplicationError(`O cupom "${code}" ja existe.`);
+    throw new ApplicationError(`O cupom "${code}" já existe.`);
   }
 }
 
@@ -68,7 +68,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
 
   const code = normalizeCode(data.code ?? current?.code);
   if (!code) {
-    throw new ApplicationError('O codigo do cupom e obrigatorio.');
+    throw new ApplicationError('O código do cupom é obrigatório.');
   }
 
   const discountType = data.discountType ?? current?.discountType;
@@ -86,7 +86,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
   data.code = code;
 
   if (discountType !== 'percentage' && discountType !== 'fixed') {
-    throw new ApplicationError('Tipo de desconto invalido.');
+    throw new ApplicationError('Tipo de desconto inválido.');
   }
 
   if (discountValue === null || discountValue <= 0) {
@@ -100,7 +100,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
   }
 
   if (minSubtotal !== null && minSubtotal < 0) {
-    throw new ApplicationError('Subtotal minimo nao pode ser negativo.');
+    throw new ApplicationError('Subtotal mínimo não pode ser negativo.');
   }
 
   if (maxDiscount !== null && maxDiscount <= 0) {
@@ -108,11 +108,11 @@ async function validateAndNormalize(event: any, isUpdate = false) {
   }
 
   if (usageLimit !== null && usageLimit < 1) {
-    throw new ApplicationError('Limite de uso deve ser no minimo 1.');
+    throw new ApplicationError('Limite de uso deve ser no mínimo 1.');
   }
 
   if (usageCount !== null && usageCount < 0) {
-    throw new ApplicationError('Contador de uso nao pode ser negativo.');
+    throw new ApplicationError('Contador de uso não pode ser negativo.');
   }
 
   if (
@@ -121,7 +121,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
     usageCount > usageLimit
   ) {
     throw new ApplicationError(
-      'Contador de uso nao pode ser maior que o limite de uso.',
+      'Contador de uso não pode ser maior que o limite de uso.',
     );
   }
 
@@ -129,7 +129,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
     const startsAtDate = new Date(startsAt);
     const expiresAtDate = new Date(expiresAt);
     if (startsAtDate >= expiresAtDate) {
-      throw new ApplicationError('A data de expiracao deve ser apos o inicio.');
+      throw new ApplicationError('A data de expiração deve ser após o início.');
     }
   }
 }

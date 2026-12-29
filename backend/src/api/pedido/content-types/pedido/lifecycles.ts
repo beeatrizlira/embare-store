@@ -170,7 +170,7 @@ async function generateUniqueOrderNumber(excludeId?: number): Promise<string> {
     if (!exists) return candidate;
   }
 
-  throw new ApplicationError('Nao foi possivel gerar numero de pedido unico.');
+  throw new ApplicationError('Não foi possível gerar número de pedido único.');
 }
 
 async function getCurrentOrder(where: any) {
@@ -318,7 +318,7 @@ async function normalizeOrderItems(rawItems: unknown): Promise<OrderItem[]> {
     const unitPrice = toNullableNumber(unwrapIdValue(source.unitPrice));
     if (unitPrice === null || unitPrice < 0) {
       throw new ApplicationError(
-        `Item "${productName}": unitPrice nao pode ser negativo.`,
+        `Item "${productName}": unitPrice não pode ser negativo.`,
       );
     }
 
@@ -329,7 +329,7 @@ async function normalizeOrderItems(rawItems: unknown): Promise<OrderItem[]> {
 
     if (Math.abs(finalLineTotal - computedLineTotal) > 0.01) {
       throw new ApplicationError(
-        `Item "${productName}": lineTotal invalido. Esperado ${computedLineTotal.toFixed(2)} e recebido ${finalLineTotal.toFixed(2)}.`,
+        `Item "${productName}": lineTotal inválido. Esperado ${computedLineTotal.toFixed(2)} e recebido ${finalLineTotal.toFixed(2)}.`,
       );
     }
 
@@ -375,7 +375,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
   const customerEmail = await resolveCustomerEmail(data, current, clienteId);
 
   if (!customerEmail) {
-    throw new ApplicationError('Email do cliente e obrigatorio no pedido.');
+    throw new ApplicationError('Email do cliente é obrigatório no pedido.');
   }
 
   data.customerEmail = customerEmail;
@@ -384,7 +384,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
     .trim()
     .toUpperCase();
   if (!currency) {
-    throw new ApplicationError('Moeda invalida.');
+    throw new ApplicationError('Moeda inválida.');
   }
   data.currency = currency;
 
@@ -430,7 +430,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
         : null;
 
   if (subtotal < 0 || discountTotal < 0 || pixDiscount < 0 || shippingTotal < 0) {
-    throw new ApplicationError('Valores monetarios do pedido nao podem ser negativos.');
+    throw new ApplicationError('Valores monetários do pedido não podem ser negativos.');
   }
 
   if (subtotalFromItems !== null) {
@@ -447,7 +447,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
     const roundedInformed = roundCurrency(informedTotal);
     if (Math.abs(roundedInformed - computedTotal) > 0.01) {
       throw new ApplicationError(
-        `Total invalido. Esperado ${computedTotal.toFixed(2)} e recebido ${roundedInformed.toFixed(2)}.`,
+        `Total inválido. Esperado ${computedTotal.toFixed(2)} e recebido ${roundedInformed.toFixed(2)}.`,
       );
     }
 
@@ -464,7 +464,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
       });
 
       if (existing) {
-        throw new ApplicationError(`Numero de pedido "${data.orderNumber}" ja existe.`);
+        throw new ApplicationError(`Número de pedido "${data.orderNumber}" já existe.`);
       }
     }
   } else if (data.orderNumber && data.orderNumber !== current?.orderNumber) {
@@ -474,7 +474,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
     });
 
     if (existing) {
-      throw new ApplicationError(`Numero de pedido "${data.orderNumber}" ja existe.`);
+      throw new ApplicationError(`Número de pedido "${data.orderNumber}" já existe.`);
     }
   }
 }

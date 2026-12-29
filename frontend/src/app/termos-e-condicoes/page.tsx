@@ -9,7 +9,7 @@ import styles from './styles.module.scss';
 
 export default async function TermsAndConditionsPage() {
   let content: LegalPageContent = {
-    title: 'Termos e Condicoes',
+    title: 'Termos e Condições',
     subtitle: 'Regras para uso do site e realizacao de compras.',
     content: '',
   };

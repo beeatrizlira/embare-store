@@ -34,9 +34,9 @@ const addressSchema = z.object({
   zipcode: z
     .string()
     .trim()
-    .refine((value) => onlyDigits(value).length === 8, 'Informe um CEP valido.'),
+    .refine((value) => onlyDigits(value).length === 8, 'Informe um CEP válido.'),
   street: z.string().trim().min(2, 'Informe o logradouro.'),
-  number: z.string().trim().min(1, 'Informe o numero.'),
+  number: z.string().trim().min(1, 'Informe o número.'),
   complement: z.string().trim(),
   neighborhood: z.string().trim().min(2, 'Informe o bairro.'),
   city: z.string().trim().min(2, 'Informe a cidade.'),
@@ -143,7 +143,7 @@ export default function AddressForm({
               />
             )}
           />
-          {loading ? <small>Buscando endereco...</small> : null}
+          {loading ? <small>Buscando endereço...</small> : null}
           {!loading && error ? (
             <small id={errorMessageId(fieldId('zipcode'))}>{error}</small>
           ) : null}
@@ -169,7 +169,7 @@ export default function AddressForm({
 
         <div className={styles.row}>
           <div className={styles.field}>
-            <label htmlFor={fieldId('number')}>Numero</label>
+            <label htmlFor={fieldId('number')}>Número</label>
             <input
               id={fieldId('number')}
               type="text"

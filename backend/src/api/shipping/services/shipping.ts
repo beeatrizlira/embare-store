@@ -16,7 +16,7 @@ type PackageItem = {
 function normalizeZipcode(value: unknown): string {
   const zipcode = String(value ?? '').replace(/\D/g, '');
   if (zipcode.length !== 8) {
-    throw new ApplicationError('CEP deve conter exatamente 8 digitos numericos.');
+    throw new ApplicationError('CEP deve conter exatamente 8 dígitos numéricos.');
   }
   return zipcode;
 }
@@ -54,7 +54,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
     }
 
     if (products.length !== byProduct.size) {
-      throw new ApplicationError('Um ou mais produtos do carrinho nao foram encontrados.');
+      throw new ApplicationError('Um ou mais produtos do carrinho não foram encontrados.');
     }
 
     return products.map((product: any) => {
@@ -94,14 +94,14 @@ export default ({ strapi }: { strapi: Core.Strapi }) => {
       serviceId: number | null;
     }): Promise<ShippingOption> {
       if (!params.serviceId) {
-        throw new ApplicationError('Escolha uma opcao de frete.');
+        throw new ApplicationError('Escolha uma opção de frete.');
       }
 
       const options = await quote(params);
       const option = options.find((candidate) => candidate.id === params.serviceId);
       if (!option) {
         throw new ApplicationError(
-          'A opcao de frete escolhida nao esta mais disponivel. Calcule o frete novamente.',
+          'A opção de frete escolhida não está mais disponível. Calcule o frete novamente.',
         );
       }
 

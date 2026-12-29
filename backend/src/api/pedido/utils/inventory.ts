@@ -12,7 +12,7 @@ export class StockShortageError extends Error {
   constructor(public readonly shortages: StockShortage[]) {
     super(
       shortages
-        .map((s) => `${s.label}: pedido ${s.requested}, disponivel ${s.available}`)
+        .map((s) => `${s.label}: pedido ${s.requested}, disponível ${s.available}`)
         .join('; '),
     );
     this.name = 'StockShortageError';

@@ -21,8 +21,8 @@ function toCurrency(value: number): string {
 }
 
 function toDeadline(days: number): string {
-  if (days <= 1) return '1 dia util';
-  return `${days} dias uteis`;
+  if (days <= 1) return '1 dia útil';
+  return `${days} dias úteis`;
 }
 
 export default function ShippingOptions({
@@ -88,7 +88,7 @@ export default function ShippingOptions({
   if (options.length === 0) {
     return (
       <div className={styles.feedback}>
-        <p>Nenhuma opcao de frete foi encontrada para este CEP.</p>
+        <p>Nenhuma opção de frete foi encontrada para este CEP.</p>
         <button type="button" onClick={() => void retry()}>
           Recalcular frete
         </button>

@@ -17,7 +17,7 @@ function normalizeText(value: unknown): string {
 
 function getDefaultPage() {
   return {
-    title: 'Politica de Privacidade',
+    title: 'Política de Privacidade',
     subtitle:
       'Saiba como coletamos, usamos e protegemos os seus dados pessoais.',
     content: '',

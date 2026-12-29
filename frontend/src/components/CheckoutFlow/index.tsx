@@ -191,7 +191,7 @@ export default function CheckoutFlow({
           <div className={styles.sectionTitle}>
             <span>2</span>
             <div>
-              <strong>Endereco de entrega</strong>
+              <strong>Endereço de entrega</strong>
               <small>Use o CEP para preencher e ajuste o que precisar.</small>
             </div>
           </div>
@@ -214,7 +214,7 @@ export default function CheckoutFlow({
               <dd>{flowState.address.zipcode}</dd>
             </div>
             <div className={styles.summaryItem}>
-              <dt>Endereco</dt>
+              <dt>Endereço</dt>
               <dd>
                 {flowState.address.street}, {flowState.address.number}
               </dd>

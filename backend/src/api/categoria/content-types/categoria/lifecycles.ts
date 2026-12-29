@@ -60,7 +60,7 @@ async function setSlug(event: any, isUpdate = false) {
   if (!finalName) return;
 
   const base = slugify(finalName);
-  if (!base) throw new ApplicationError('Nao foi possivel gerar slug para categoria.');
+  if (!base) throw new ApplicationError('Não foi possível gerar slug para categoria.');
 
   data.slug = await getUniqueSlug(base, currentId);
 }

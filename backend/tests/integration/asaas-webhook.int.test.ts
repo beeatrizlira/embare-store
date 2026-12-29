@@ -42,7 +42,7 @@ describe('ASA-11: autenticacao do webhook', () => {
   it.each([
     ['sem o header', null],
     ['com token errado', 'token-errado-com-pelo-menos-32-caracteres-xx'],
-  ])('%s responde 401 e nao altera o pedido nem consulta o Asaas', async (_case, token) => {
+  ])('%s responde 401 e não altera o pedido nem consulta o Asaas', async (_case, token) => {
     const { order, checkoutId, target, product } = await pendingOrder();
     asaas.setPayments(checkoutId, [{ status: 'RECEIVED', value: 100 }]);
 
@@ -134,7 +134,7 @@ describe('ASA-17: consulta ao Asaas falha', () => {
 });
 
 describe('ASA-05 e ASA-06: checkout expirado ou cancelado', () => {
-  it.each(['CHECKOUT_EXPIRED', 'CHECKOUT_CANCELED'])('%s sem cobranca cancela o pedido nao pago', async (event) => {
+  it.each(['CHECKOUT_EXPIRED', 'CHECKOUT_CANCELED'])('%s sem cobranca cancela o pedido não pago', async (event) => {
     const { order, target } = await pendingOrder();
 
     const response = await sendAsaasNotice(event, target);

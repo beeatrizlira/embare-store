@@ -30,10 +30,10 @@ describe('AddressForm com erros', () => {
     const zipcode = screen.getByLabelText('CEP');
     await vi.waitFor(() => expect(zipcode).toHaveFocus());
     expect(zipcode).toHaveAttribute('aria-invalid', 'true');
-    expect(zipcode).toHaveAccessibleDescription('Informe um CEP valido.');
+    expect(zipcode).toHaveAccessibleDescription('Informe um CEP válido.');
     const expected: Array<[string, string]> = [
       ['Logradouro', 'Informe o logradouro.'],
-      ['Numero', 'Informe o numero.'],
+      ['Número', 'Informe o número.'],
       ['Bairro', 'Informe o bairro.'],
       ['Cidade', 'Informe a cidade.'],
       ['UF', 'Informe a UF com 2 letras.'],
@@ -53,10 +53,10 @@ describe('AddressForm com erros', () => {
     await vi.waitFor(() => expect(screen.getByLabelText('Logradouro')).toHaveValue('Praça da Sé'));
     await userEvent.click(submitButton());
 
-    const number = screen.getByLabelText('Numero');
+    const number = screen.getByLabelText('Número');
     await vi.waitFor(() => expect(number).toHaveFocus());
     expect(number).toHaveAttribute('aria-invalid', 'true');
-    expect(number).toHaveAccessibleDescription('Informe o numero.');
+    expect(number).toHaveAccessibleDescription('Informe o número.');
     expect(screen.getByLabelText('CEP')).not.toHaveAttribute('aria-invalid');
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -67,7 +67,7 @@ describe('AddressForm com erros', () => {
 
     await userEvent.type(screen.getByLabelText('CEP'), '01001000');
     await vi.waitFor(() => expect(screen.getByLabelText('UF')).toHaveValue('SP'));
-    await userEvent.type(screen.getByLabelText('Numero'), '100');
+    await userEvent.type(screen.getByLabelText('Número'), '100');
     await userEvent.click(submitButton());
 
     expect(onSubmit).toHaveBeenCalledWith({

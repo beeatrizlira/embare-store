@@ -91,7 +91,7 @@ export class CreateCheckout {
     const paymentMethod = parsePaymentMethod(input.paymentMethod);
     const customerEmail = normalizeEmail(input.customerEmail);
     if (!customerEmail) {
-      throw new InvalidCheckoutInputError('Informe um email valido para continuar com o pagamento.');
+      throw new InvalidCheckoutInputError('Informe um email válido para continuar com o pagamento.');
     }
 
     const cartItems = normalizeCartItems(input.items);

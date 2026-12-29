@@ -20,7 +20,7 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
   if (items.length === 0) {
     return (
       <div className={styles.emptyState}>
-        <h2>Nenhuma pergunta disponivel</h2>
+        <h2>Nenhuma pergunta disponível</h2>
         <p>Em breve vamos publicar mais respostas por aqui.</p>
       </div>
     );

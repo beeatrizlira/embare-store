@@ -63,7 +63,7 @@ export default function CartPage() {
   async function handleCheckout(flowData: CheckoutFlowSubmitData) {
     const normalizedEmail = (accountEmail ?? customerEmail).trim().toLowerCase();
     if (!isValidEmail(normalizedEmail)) {
-      setCheckoutError('Informe um e-mail valido para continuar.');
+      setCheckoutError('Informe um e-mail válido para continuar.');
       return;
     }
 
@@ -99,7 +99,7 @@ export default function CartPage() {
       const message =
         error instanceof Error
           ? error.message
-          : 'Nao foi possivel iniciar o pagamento agora.';
+          : 'Não foi possível iniciar o pagamento agora.';
       setCheckoutError(message);
       setIsStartingCheckout(false);
     }
@@ -117,7 +117,7 @@ export default function CartPage() {
     return (
       <section className={`${styles.section} main-grid`}>
         <div className={styles.emptyState}>
-          <h1>Seu carrinho esta vazio</h1>
+          <h1>Seu carrinho está vazio</h1>
           <p>Adicione produtos para continuar com sua compra.</p>
           <Link href="/busca" className={styles.ctaLink}>
             Ver produtos
@@ -213,7 +213,7 @@ export default function CartPage() {
 
           {accountEmail ? null : (
           <label className={styles.emailField}>
-            <span>E-mail de confirmacao</span>
+            <span>E-mail de confirmação</span>
             <input
               type="email"
               value={customerEmail}

@@ -93,11 +93,11 @@ describe('formulário de Meus dados', () => {
 
     const expected: Array<[string, string]> = [
       ['Nome completo', 'Informe seu nome completo.'],
-      ['CPF', 'Informe um CPF valido.'],
-      ['Telefone', 'Informe um telefone valido com DDD.'],
-      ['CEP', 'Informe um CEP valido.'],
+      ['CPF', 'Informe um CPF válido.'],
+      ['Telefone', 'Informe um telefone válido com DDD.'],
+      ['CEP', 'Informe um CEP válido.'],
       ['Logradouro', 'Informe o logradouro.'],
-      ['Número', 'Informe o numero.'],
+      ['Número', 'Informe o número.'],
       ['Bairro', 'Informe o bairro.'],
       ['Cidade', 'Informe a cidade.'],
       ['UF', 'Informe a UF com 2 letras.'],
@@ -117,8 +117,8 @@ describe('formulário de Meus dados', () => {
 
     await save();
 
-    expect(await screen.findByText('Informe um telefone valido com DDD.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Telefone')).toHaveAccessibleDescription('Informe um telefone valido com DDD.');
+    expect(await screen.findByText('Informe um telefone válido com DDD.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Telefone')).toHaveAccessibleDescription('Informe um telefone válido com DDD.');
     expect(screen.getByLabelText('UF')).toHaveAccessibleDescription('Informe a UF com 2 letras.');
     expect(screen.getByLabelText('Telefone')).toHaveFocus();
     expect(screen.queryByText('Dados salvos.')).not.toBeInTheDocument();

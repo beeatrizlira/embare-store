@@ -5,7 +5,7 @@ export class Money {
 
   static fromCents(cents: number): Money {
     if (!Number.isInteger(cents) || cents < 0) {
-      throw new RangeError(`Valor monetario invalido: ${cents} centavos.`);
+      throw new RangeError(`Valor monetário inválido: ${cents} centavos.`);
     }
     return new Money(cents);
   }
@@ -33,7 +33,7 @@ export class Money {
   allocate(parts: Money[]): Money[] {
     const total = parts.reduce((sum, part) => sum + part.cents, 0);
     if (total === 0) {
-      throw new RangeError('Nao e possivel ratear sobre partes que somam zero.');
+      throw new RangeError('Não é possível ratear sobre partes que somam zero.');
     }
 
     const exact = parts.map((part) => (this.cents * part.cents) / total);

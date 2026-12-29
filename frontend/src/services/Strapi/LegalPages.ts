@@ -33,7 +33,7 @@ async function fetchLegalPage(
   });
 
   if (!response.ok) {
-    throw new Error('Nao foi possivel carregar a pagina legal.');
+    throw new Error('Não foi possível carregar a página legal.');
   }
 
   const payload = (await response.json()) as LegalPagePayload;
@@ -51,7 +51,7 @@ async function fetchLegalPage(
 
 export async function getPrivacyPageContent(): Promise<LegalPageContent> {
   const fallback: LegalPageContent = {
-    title: 'Politica de Privacidade',
+    title: 'Política de Privacidade',
     subtitle:
       'Saiba como coletamos, usamos e protegemos os seus dados pessoais.',
     content: '',
@@ -62,7 +62,7 @@ export async function getPrivacyPageContent(): Promise<LegalPageContent> {
 
 export async function getTermsPageContent(): Promise<LegalPageContent> {
   const fallback: LegalPageContent = {
-    title: 'Termos e Condicoes',
+    title: 'Termos e Condições',
     subtitle: 'Regras para uso do site e realizacao de compras.',
     content: '',
   };

@@ -17,7 +17,7 @@ export async function assertDatabaseReachable() {
     await client.connect();
   } catch (error) {
     throw new Error(
-      'Postgres de teste indisponivel. Rode: docker compose -f docker-compose.test.yml up -d',
+      'Postgres de teste indisponível. Rode: docker compose -f docker-compose.test.yml up -d',
       { cause: error },
     );
   } finally {

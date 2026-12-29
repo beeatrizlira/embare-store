@@ -63,7 +63,7 @@ function getBaseUrl(): string {
 
 function requireEnv(name: string): string {
   const value = process.env[name]?.trim();
-  if (!value) throw new Error(`${name} nao configurado.`);
+  if (!value) throw new Error(`${name} não configurado.`);
   return value;
 }
 
@@ -263,7 +263,7 @@ export async function generateLabel(cartId: string): Promise<void> {
 
   if (!result[cartId]?.status) {
     throw new Error(
-      `Melhor Envio nao gerou a etiqueta ${cartId}: ${result[cartId]?.message ?? 'sem detalhes'}.`,
+      `Melhor Envio não gerou a etiqueta ${cartId}: ${result[cartId]?.message ?? 'sem detalhes'}.`,
     );
   }
 }
@@ -275,7 +275,7 @@ export async function printLabel(cartId: string): Promise<string> {
   });
 
   if (!result.url) {
-    throw new Error(`Melhor Envio nao retornou o link de impressao da etiqueta ${cartId}.`);
+    throw new Error(`Melhor Envio não retornou o link de impressão da etiqueta ${cartId}.`);
   }
 
   return result.url;

@@ -36,7 +36,7 @@ function normalizeBoolean(value: unknown, fallback = true): boolean {
 function getDefaultFaqPage() {
   return {
     title: 'Perguntas frequentes',
-    subtitle: 'Tire suas duvidas sobre pedidos, pagamento e entrega.',
+    subtitle: 'Tire suas dúvidas sobre pedidos, pagamento e entrega.',
     items: [] as Array<{
       id: number;
       question: string;
@@ -95,7 +95,7 @@ export default factories.createCoreService(
         title: normalizeText(source.title) || 'Perguntas frequentes',
         subtitle:
           normalizeText(source.subtitle) ||
-          'Tire suas duvidas sobre pedidos, pagamento e entrega.',
+          'Tire suas dúvidas sobre pedidos, pagamento e entrega.',
         items,
       };
     },

@@ -12,7 +12,7 @@ const VALID = {
   number: '10',
   complement: 'Apto 2',
   neighborhood: 'Centro',
-  city: 'Sao Paulo',
+  city: 'São Paulo',
   state: 'sp',
 };
 
@@ -28,7 +28,7 @@ describe('normalizeRecipient', () => {
       number: '10',
       complement: 'Apto 2',
       neighborhood: 'Centro',
-      city: 'Sao Paulo',
+      city: 'São Paulo',
       state: 'SP',
     });
   });
@@ -44,11 +44,11 @@ describe('normalizeRecipient', () => {
   });
 
   it.each(['name', 'cpf', 'phone', 'zipcode', 'street', 'number', 'neighborhood', 'city', 'state'])(
-    'recusa destinatario sem %s',
+    'recusa destinatário sem %s',
     (field) => {
       expect(() => normalizeRecipient({ ...VALID, [field]: '' }, 'fallback@exemplo.com')).toThrow(
         new InvalidCheckoutInputError(
-          'Preencha nome, CPF, telefone, e-mail e o endereco completo para a entrega.',
+          'Preencha nome, CPF, telefone, e-mail e o endereço completo para a entrega.',
         ),
       );
     },

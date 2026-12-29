@@ -26,11 +26,11 @@ const CONTEXT_MESSAGES: Record<MessageContext, Record<string, string>> = {
 
 const PROFILE_FIELD_MESSAGES: Record<string, string> = {
   fullName: 'Informe seu nome completo.',
-  phone: 'Informe um telefone valido com DDD.',
-  cpf: 'Informe um CPF valido.',
-  zipcode: 'Informe um CEP valido.',
+  phone: 'Informe um telefone válido com DDD.',
+  cpf: 'Informe um CPF válido.',
+  zipcode: 'Informe um CEP válido.',
   street: 'Informe o logradouro.',
-  number: 'Informe o numero.',
+  number: 'Informe o número.',
   neighborhood: 'Informe o bairro.',
   city: 'Informe a cidade.',
   state: 'Informe a UF com 2 letras.',

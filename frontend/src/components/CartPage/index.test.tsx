@@ -46,7 +46,7 @@ const profile = {
   shippingAddress: { ...ADDRESS, zipcode: '01001000' },
 };
 
-const EMAIL_LABEL = 'E-mail de confirmacao';
+const EMAIL_LABEL = 'E-mail de confirmação';
 
 let fetchMock: ReturnType<typeof vi.fn>;
 let resolveProfile: (response: Response) => void;

@@ -54,8 +54,8 @@ function extractCoverPayload(value: unknown): MediaPayload {
 
 function getDefaultPage() {
   return {
-    title: 'Sobre nos',
-    subtitle: 'Conheca nossa historia e o que inspira cada colecao.',
+    title: 'Sobre nós',
+    subtitle: 'Conheça nossa história e o que inspira cada coleção.',
     content: '',
     coverImageUrl: '',
     coverImageAlt: '',

@@ -39,7 +39,7 @@ function normalizeNumber(value: unknown): number {
 export async function getFaqPageContent(): Promise<FaqPageContent> {
   const fallback: FaqPageContent = {
     title: 'Perguntas frequentes',
-    subtitle: 'Tire suas duvidas sobre pedidos, pagamento e entrega.',
+    subtitle: 'Tire suas dúvidas sobre pedidos, pagamento e entrega.',
     items: [],
   };
 
@@ -52,7 +52,7 @@ export async function getFaqPageContent(): Promise<FaqPageContent> {
   });
 
   if (!response.ok) {
-    throw new Error('Nao foi possivel carregar as perguntas frequentes.');
+    throw new Error('Não foi possível carregar as perguntas frequentes.');
   }
 
   const payload = (await response.json()) as FaqResponsePayload;

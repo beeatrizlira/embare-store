@@ -63,7 +63,7 @@ export default function CartDrawer() {
           {!hydrated ? (
             <p className={styles.feedback}>Carregando...</p>
           ) : items.length === 0 ? (
-            <p className={styles.feedback}>Sua sacola esta vazia.</p>
+            <p className={styles.feedback}>Sua sacola está vazia.</p>
           ) : (
             <ul className={styles.items}>
               {items.map((item) => {

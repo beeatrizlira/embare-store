@@ -15,7 +15,7 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
       }
 
       strapi.log.error('[shipping/calculate] falha ao calcular frete', error);
-      return ctx.internalServerError('Nao foi possivel calcular o frete agora.');
+      return ctx.internalServerError('Não foi possível calcular o frete agora.');
     }
   },
 });

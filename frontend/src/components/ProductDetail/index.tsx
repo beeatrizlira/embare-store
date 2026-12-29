@@ -155,9 +155,9 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   }
 
   const addToCartLabel = outOfStock
-    ? 'Indisponivel'
+    ? 'Indisponível'
     : requiresColor || requiresSize || invalidVariantSelection
-      ? 'Selecione as opcoes'
+      ? 'Selecione as opções'
       : addedFeedback
         ? 'Adicionado'
         : 'Adicionar ao carrinho';
@@ -291,7 +291,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
 
         {product.description && (
           <div className={styles.description}>
-            <h2>Descricao</h2>
+            <h2>Descrição</h2>
             <MarkdownContent content={product.description} />
           </div>
         )}

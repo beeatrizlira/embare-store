@@ -249,7 +249,7 @@ describe('validacoes do checkout (comportamento atual)', () => {
     const response = await post('/checkout/session', checkoutBody(product.publishedId, { shipping_service_id: undefined }));
 
     expect(response.status).toBe(400);
-    expect(response.body.error.message).toBe('Escolha uma opcao de frete.');
+    expect(response.body.error.message).toBe('Escolha uma opção de frete.');
   });
 
   it('recusa checkout sem endereco completo', async () => {
@@ -262,7 +262,7 @@ describe('validacoes do checkout (comportamento atual)', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.error.message).toBe(
-      'Preencha nome, CPF, telefone, e-mail e o endereco completo para a entrega.',
+      'Preencha nome, CPF, telefone, e-mail e o endereço completo para a entrega.',
     );
   });
 
@@ -275,7 +275,7 @@ describe('validacoes do checkout (comportamento atual)', () => {
     );
 
     expect(response.status).toBe(400);
-    expect(response.body.error.message).toBe('Quantidade maxima por item: 20 unidades.');
+    expect(response.body.error.message).toBe('Quantidade máxima por item: 20 unidades.');
   });
 
   it('ignora precos e totais enviados pelo navegador', async () => {

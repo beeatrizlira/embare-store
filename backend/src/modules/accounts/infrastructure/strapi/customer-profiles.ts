@@ -5,7 +5,7 @@ import type { CustomerProfile, ShippingAddress } from '../../domain/profile';
 
 const CLIENTE_UID = 'api::cliente.cliente';
 const CLIENTE_FIELDS = ['id', 'fullName', 'phone', 'cpf', 'defaultShippingAddress'];
-const DUPLICATE_CPF_MESSAGE = 'CPF ja cadastrado.';
+const DUPLICATE_CPF_MESSAGE = 'CPF já cadastrado.';
 const ADDRESS_KEYS = ['zipcode', 'street', 'number', 'complement', 'neighborhood', 'city', 'state'] as const;
 
 type Row = Record<string, any>;

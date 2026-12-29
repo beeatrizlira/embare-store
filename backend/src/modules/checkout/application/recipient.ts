@@ -49,7 +49,7 @@ export function normalizeRecipient(value: unknown, fallbackEmail: string): Recip
 
   if (REQUIRED_FIELDS.some((name) => !recipient[name])) {
     throw new InvalidCheckoutInputError(
-      'Preencha nome, CPF, telefone, e-mail e o endereco completo para a entrega.',
+      'Preencha nome, CPF, telefone, e-mail e o endereço completo para a entrega.',
     );
   }
 

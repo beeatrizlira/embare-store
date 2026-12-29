@@ -22,7 +22,7 @@ export function normalizeCartItems(rawItems: unknown): CartItem[] {
   }
 
   if (rawItems.length > MAX_CART_LINES) {
-    throw new ApplicationError(`O carrinho aceita no maximo ${MAX_CART_LINES} itens.`);
+    throw new ApplicationError(`O carrinho aceita no máximo ${MAX_CART_LINES} itens.`);
   }
 
   const merged = new Map<string, CartItem>();
@@ -34,11 +34,11 @@ export function normalizeCartItems(rawItems: unknown): CartItem[] {
     const quantity = toPositiveInteger(item.quantity);
 
     if (!productId) {
-      throw new ApplicationError('Cada item precisa de productId valido.');
+      throw new ApplicationError('Cada item precisa de productId válido.');
     }
 
     if (!quantity) {
-      throw new ApplicationError(`Quantidade invalida para productId ${productId}.`);
+      throw new ApplicationError(`Quantidade inválida para productId ${productId}.`);
     }
 
     const key = `${productId}:${productVariantId ?? 0}`;
@@ -47,7 +47,7 @@ export function normalizeCartItems(rawItems: unknown): CartItem[] {
 
     if (nextQuantity > MAX_ITEM_QUANTITY) {
       throw new ApplicationError(
-        `Quantidade maxima por item: ${MAX_ITEM_QUANTITY} unidades.`,
+        `Quantidade máxima por item: ${MAX_ITEM_QUANTITY} unidades.`,
       );
     }
 

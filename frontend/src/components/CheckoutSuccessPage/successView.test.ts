@@ -23,7 +23,7 @@ describe('deriveSuccessView', () => {
     ['payment_failed', 'failed'],
     ['canceled', 'unpaid'],
     ['refunded', 'refunded'],
-  ])('PAY-21: status %s com pagamento %s nao foi concluido', (orderStatus, paymentStatus) => {
+  ])('PAY-21: status %s com pagamento %s não foi concluído', (orderStatus, paymentStatus) => {
     expect(deriveSuccessView(status(orderStatus, paymentStatus), 0)).toBe('not_completed');
   });
 

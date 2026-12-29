@@ -131,7 +131,7 @@ describe('CheckoutFlow com conta', () => {
     await userEvent.click(screen.getByRole('button', { name: 'escolher frete' }));
     await userEvent.click(screen.getByRole('radio', { name: /^Pix/ }));
 
-    expect(screen.queryByText('Informe um e-mail valido acima para finalizar o pagamento.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Informe um e-mail válido acima para finalizar o pagamento.')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Ir para pagamento/ }));
     expect(onCheckout).toHaveBeenCalled();
   });

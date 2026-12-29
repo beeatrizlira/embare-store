@@ -82,7 +82,7 @@ describe('CheckoutSuccessPage', () => {
     expect(clearCart).not.toHaveBeenCalled();
   });
 
-  it('PAY-21: pagamento nao concluido mostra o aviso, link para o carrinho e mantem o carrinho', async () => {
+  it('PAY-21: pagamento não concluído mostra o aviso, link para o carrinho e mantém o carrinho', async () => {
     getStatus.mockResolvedValue(found('payment_failed', 'failed'));
 
     const status = await renderPage();

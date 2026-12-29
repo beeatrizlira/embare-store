@@ -46,7 +46,7 @@ describe('GetCheckoutStatus', () => {
     'Ab3_-xYz0123456789_=AB',
     undefined,
     42,
-  ])('ASA-22: token %s fora do formato e nao encontrado', async (token) => {
+  ])('ASA-22: token %s fora do formato e não encontrado', async (token) => {
     orders.seed({ publicToken: String(token), items: [] });
 
     await expect(useCase.execute(token)).rejects.toThrow(new CheckoutNotFoundError());

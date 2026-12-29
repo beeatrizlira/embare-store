@@ -28,8 +28,8 @@ export default function LegalContentPage({
           </article>
         ) : (
           <div className={styles.emptyState}>
-            <h2>Conteudo indisponivel no momento</h2>
-            <p>Esta pagina sera atualizada em breve.</p>
+            <h2>Conteúdo indisponível no momento</h2>
+            <p>Esta página será atualizada em breve.</p>
           </div>
         )}
       </section>

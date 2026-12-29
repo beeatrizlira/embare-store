@@ -90,7 +90,7 @@ describe('StrapiInventory', () => {
     ).rejects.toThrow(InsufficientStockError);
     await expect(
       transactions.run((tx) => inventory.decrease([item(product.publishedId, 2)], tx)),
-    ).rejects.toThrow('Anel Teste: pedido 2, disponivel 1');
+    ).rejects.toThrow('Anel Teste: pedido 2, disponível 1');
 
     expect((await stocksOf(app, 'product', product.documentId)).every((stock: number) => stock === 1)).toBe(true);
   });

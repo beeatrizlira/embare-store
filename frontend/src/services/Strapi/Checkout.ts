@@ -58,7 +58,7 @@ function parseCheckoutError(payload: unknown): string {
     return message.trim();
   }
 
-  return 'Nao foi possivel iniciar o pagamento.';
+  return 'Não foi possível iniciar o pagamento.';
 }
 
 export async function createCheckoutSession(
@@ -101,7 +101,7 @@ export async function createCheckoutSession(
 
   const data = payload?.data;
   if (!data || typeof data.checkoutUrl !== 'string' || !data.checkoutUrl) {
-    throw new Error('A URL de pagamento nao foi retornada.');
+    throw new Error('A URL de pagamento não foi retornada.');
   }
 
   return data as CheckoutSessionData;
@@ -129,7 +129,7 @@ export async function getCheckoutStatus(token: string): Promise<CheckoutStatusRe
 
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload?.data) {
-    throw new Error('Nao foi possivel consultar o pedido.');
+    throw new Error('Não foi possível consultar o pedido.');
   }
 
   return { found: true, status: payload.data as CheckoutStatus };

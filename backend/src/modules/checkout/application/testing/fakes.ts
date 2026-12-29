@@ -258,7 +258,7 @@ export class FakeCatalog implements ProductCatalog {
   async price(items: CartItem[]): Promise<PricedLine[]> {
     return items.map((item) => {
       const product = this.products.get(item.productId);
-      if (!product) throw new Error(`Produto ${item.productId} nao encontrado.`);
+      if (!product) throw new Error(`Produto ${item.productId} não encontrado.`);
       return {
         productId: item.productId,
         variantId: item.productVariantId,
@@ -282,7 +282,7 @@ export class FakeCouponValidator implements CouponValidator {
   async validate(code: string, subtotal: Money, customer: CustomerRef): Promise<AppliedCoupon> {
     this.calls.push({ code, subtotal, customer });
     const coupon = this.coupons.get(code);
-    if (!coupon) throw new Error('Cupom nao encontrado.');
+    if (!coupon) throw new Error('Cupom não encontrado.');
     return coupon;
   }
 }

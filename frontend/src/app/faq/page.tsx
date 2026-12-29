@@ -7,7 +7,7 @@ import styles from './styles.module.scss';
 export default async function FaqPage() {
   let faqPageContent: FaqPageContent = {
     title: 'Perguntas frequentes',
-    subtitle: 'Tire suas duvidas sobre pedidos, pagamento e entrega.',
+    subtitle: 'Tire suas dúvidas sobre pedidos, pagamento e entrega.',
     items: [],
   };
 

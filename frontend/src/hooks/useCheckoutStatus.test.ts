@@ -60,7 +60,7 @@ describe('useCheckoutStatus', () => {
     ['payment_failed', 'failed'],
     ['canceled', 'unpaid'],
     ['refunded', 'refunded'],
-  ])('PAY-21: status %s para de consultar como nao concluido', async (orderStatus, paymentStatus) => {
+  ])('PAY-21: status %s para de consultar como não concluído', async (orderStatus, paymentStatus) => {
     getStatus.mockResolvedValue(found(orderStatus, paymentStatus));
     const { result } = renderHook(() => useCheckoutStatus(TOKEN));
 

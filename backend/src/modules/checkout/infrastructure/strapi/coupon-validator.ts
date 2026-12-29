@@ -20,7 +20,7 @@ export class StrapiCouponValidator implements CouponValidator {
     };
     const result = await service.validateForSubtotal(code, subtotal.toReais(), customer.email, customer.userId);
 
-    if (!result?.valid) throw new InvalidCheckoutInputError(result?.message ?? 'Cupom invalido.');
+    if (!result?.valid) throw new InvalidCheckoutInputError(result?.message ?? 'Cupom inválido.');
 
     return {
       couponId: Number(result.couponId),

@@ -21,7 +21,7 @@ vi.mock('@/components/AddressForm', () => ({
           street: 'Rua A',
           number: '1',
           neighborhood: 'Centro',
-          city: 'Sao Paulo',
+          city: 'São Paulo',
           state: 'SP',
         })
       }

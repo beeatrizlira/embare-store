@@ -126,7 +126,7 @@ async function migrateLegacyOrderItems(strapi: any) {
       key: LEGACY_MIGRATION_KEY,
       value: {
         skipped: true,
-        reason: `Tabela ${LEGACY_ORDER_ITEMS_TABLE} nao encontrada.`,
+        reason: `Tabela ${LEGACY_ORDER_ITEMS_TABLE} não encontrada.`,
         doneAt: new Date().toISOString(),
       },
     });
@@ -222,7 +222,7 @@ async function migrateLegacyOrderItems(strapi: any) {
 
   if (failedOrders > 0) {
     strapi.log.warn(
-      `[migration] ${failedOrders} pedido(s) falharam na migracao de itens legados. A migracao nao foi marcada como concluida para permitir rerun.`,
+      `[migration] ${failedOrders} pedido(s) falharam na migração de itens legados. A migração não foi marcada como concluída para permitir rerun.`,
     );
     return;
   }
@@ -239,7 +239,7 @@ async function migrateLegacyOrderItems(strapi: any) {
   });
 
   strapi.log.info(
-    `[migration] pedido-items -> pedido.items concluida. Migrados: ${migratedOrders}. Pulados: ${skippedOrders}.`,
+    `[migration] pedido-items -> pedido.items concluída. Migrados: ${migratedOrders}. Pulados: ${skippedOrders}.`,
   );
 }
 

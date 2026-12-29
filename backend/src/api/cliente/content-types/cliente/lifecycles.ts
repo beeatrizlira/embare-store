@@ -43,7 +43,7 @@ async function ensureUniqueUser(userId: number, excludeId?: number) {
   });
 
   if (existing) {
-    throw new ApplicationError('Este usuario ja possui cadastro de cliente.');
+    throw new ApplicationError('Este usuário já possui cadastro de cliente.');
   }
 }
 
@@ -57,7 +57,7 @@ async function ensureUniqueCpf(cpf: string, excludeId?: number) {
   });
 
   if (existing) {
-    throw new ApplicationError('CPF ja cadastrado.');
+    throw new ApplicationError('CPF já cadastrado.');
   }
 }
 
@@ -67,7 +67,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
 
   const userId = extractUserId(data.user) ?? current?.user?.id ?? null;
   if (!userId) {
-    throw new ApplicationError('Cliente precisa estar vinculado a um usuario.');
+    throw new ApplicationError('Cliente precisa estar vinculado a um usuário.');
   }
 
   await ensureUniqueUser(userId, current?.id);
@@ -76,7 +76,7 @@ async function validateAndNormalize(event: any, isUpdate = false) {
   if (rawCpf !== undefined && rawCpf !== null && String(rawCpf).trim() !== '') {
     const cpf = normalizeCpf(rawCpf);
     if (cpf.length !== 11) {
-      throw new ApplicationError('CPF invalido. Informe 11 digitos.');
+      throw new ApplicationError('CPF inválido. Informe 11 dígitos.');
     }
 
     data.cpf = cpf;

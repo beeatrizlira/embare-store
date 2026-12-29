@@ -9,7 +9,7 @@ import styles from './styles.module.scss';
 
 export default async function PrivacyPolicyPage() {
   let content: LegalPageContent = {
-    title: 'Politica de Privacidade',
+    title: 'Política de Privacidade',
     subtitle:
       'Saiba como coletamos, usamos e protegemos os seus dados pessoais.',
     content: '',

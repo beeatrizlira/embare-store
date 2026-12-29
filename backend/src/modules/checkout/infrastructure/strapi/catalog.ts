@@ -45,7 +45,7 @@ function validateStockOrFail(stockValue: unknown, requestedQuantity: number, lab
   const stock = Number(stockValue);
   if (!Number.isInteger(stock)) return;
   if (requestedQuantity > stock) {
-    throw new ApplicationError(`Estoque insuficiente para ${label}. Disponivel: ${stock}.`);
+    throw new ApplicationError(`Estoque insuficiente para ${label}. Disponível: ${stock}.`);
   }
 }
 
@@ -98,8 +98,8 @@ export async function buildPricedOrderItems(
       populate: { images: { select: ['url'] } },
     })) as Row | null;
 
-    if (!product) throw new ApplicationError(`Produto ${item.productId} nao encontrado.`);
-    if (!product.publishedAt) throw new ApplicationError(`Produto "${product.name}" nao esta publicado.`);
+    if (!product) throw new ApplicationError(`Produto ${item.productId} não encontrado.`);
+    if (!product.publishedAt) throw new ApplicationError(`Produto "${product.name}" não está publicado.`);
 
     let variant: Row | null = null;
     if (item.productVariantId) {
@@ -111,17 +111,17 @@ export async function buildPricedOrderItems(
 
       if (!variant) {
         throw new ApplicationError(
-          `Variante ${item.productVariantId} nao encontrada para o produto ${item.productId}.`,
+          `Variante ${item.productVariantId} não encontrada para o produto ${item.productId}.`,
         );
       }
       if (!variant.publishedAt) {
-        throw new ApplicationError(`Variante ${item.productVariantId} nao esta publicada.`);
+        throw new ApplicationError(`Variante ${item.productVariantId} não está publicada.`);
       }
     }
 
     const unitPrice = pickUnitPrice(product, variant);
     if (unitPrice === null) {
-      throw new ApplicationError(`Produto "${product.name}" sem preco valido para checkout.`);
+      throw new ApplicationError(`Produto "${product.name}" sem preço válido para checkout.`);
     }
 
     const variantDescription = buildVariantDescription(variant);

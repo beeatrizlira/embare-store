@@ -40,7 +40,7 @@ export default function CustomerDataForm({
     cpf: z
       .string()
       .trim()
-      .refine((value) => validateCpf(value), 'Informe um CPF valido.'),
+      .refine((value) => validateCpf(value), 'Informe um CPF válido.'),
     phone: z
       .string()
       .trim()
@@ -49,7 +49,7 @@ export default function CustomerDataForm({
           const digits = onlyDigits(value);
           return digits.length === 10 || digits.length === 11;
         },
-        'Informe um telefone valido com DDD.',
+        'Informe um telefone válido com DDD.',
       ),
   });
 
@@ -151,7 +151,7 @@ export default function CustomerDataForm({
       </div>
 
       <button type="submit" className={styles.submit} disabled={isSubmitting}>
-        {isSubmitting ? 'Salvando...' : 'Continuar para endereco'}
+        {isSubmitting ? 'Salvando...' : 'Continuar para endereço'}
       </button>
     </form>
   );

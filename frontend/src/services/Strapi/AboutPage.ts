@@ -26,8 +26,8 @@ function normalizeText(value: unknown): string {
 
 export async function getAboutPageContent(): Promise<AboutPageContent> {
   const fallback: AboutPageContent = {
-    title: 'Sobre nos',
-    subtitle: 'Conheca nossa historia e o que inspira cada colecao.',
+    title: 'Sobre nós',
+    subtitle: 'Conheça nossa história e o que inspira cada coleção.',
     content: '',
     coverImageUrl: '',
     coverImageAlt: '',
@@ -42,7 +42,7 @@ export async function getAboutPageContent(): Promise<AboutPageContent> {
   });
 
   if (!response.ok) {
-    throw new Error('Nao foi possivel carregar a pagina Sobre nos.');
+    throw new Error('Não foi possível carregar a página Sobre nós.');
   }
 
   const payload = (await response.json()) as AboutPagePayload;

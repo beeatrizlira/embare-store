@@ -26,7 +26,7 @@ const RECIPIENT = {
   street: 'Rua A',
   number: '1',
   neighborhood: 'Centro',
-  city: 'Sao Paulo',
+  city: 'São Paulo',
   state: 'SP',
 };
 
@@ -218,7 +218,7 @@ describe('CreateCheckout: entradas invalidas', () => {
 
   it('recusa checkout sem e-mail', async () => {
     await expect(useCase.execute(input({ customerEmail: '  ' }))).rejects.toThrow(
-      new InvalidCheckoutInputError('Informe um email valido para continuar com o pagamento.'),
+      new InvalidCheckoutInputError('Informe um email válido para continuar com o pagamento.'),
     );
     expect(orders.orders).toHaveLength(0);
   });
@@ -233,7 +233,7 @@ describe('CreateCheckout: entradas invalidas', () => {
 
 describe('CreateCheckout: falha do gateway', () => {
   it.each([
-    ['Asaas indisponivel', new PaymentProviderUnavailableError('Asaas POST /checkouts [503]: '), '[503]'],
+    ['Asaas indisponível', new PaymentProviderUnavailableError('Asaas POST /checkouts [503]: '), '[503]'],
     ['erro inesperado', new Error('falha qualquer'), 'falha qualquer'],
   ])('ASA-32 (%s): cancela o pedido, registra o erro com o id e lanca PaymentUnavailableError', async (_case, failure, logged) => {
     payments.failure = failure;

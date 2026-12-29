@@ -23,7 +23,7 @@ const checkoutInput = {
     street: 'Rua A',
     number: '1',
     neighborhood: 'Centro',
-    city: 'Sao Paulo',
+    city: 'São Paulo',
     state: 'SP',
   },
   customer: { name: 'Cliente', cpf: '12345678909', phone: '11999999999', email: 'cliente@teste.local' },

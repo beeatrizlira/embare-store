@@ -58,16 +58,16 @@ describe('StrapiCatalog', () => {
   });
 
   it('recusa quantidade acima do estoque', async () => {
-    const product = await createProduct(app, { price: 100, stock: 1, name: 'Anel Unico' });
+    const product = await createProduct(app, { price: 100, stock: 1, name: 'Anel Único' });
 
     await expect(
       catalog.price([{ productId: product.publishedId, productVariantId: null, quantity: 2 }]),
-    ).rejects.toThrow('Estoque insuficiente para Anel Unico. Disponivel: 1.');
+    ).rejects.toThrow('Estoque insuficiente para Anel Único. Disponível: 1.');
   });
 
   it('recusa produto inexistente', async () => {
     await expect(catalog.price([{ productId: 999_999, productVariantId: null, quantity: 1 }])).rejects.toThrow(
-      'Produto 999999 nao encontrado.',
+      'Produto 999999 não encontrado.',
     );
   });
 });
@@ -89,7 +89,7 @@ describe('StrapiCouponValidator', () => {
   it('recusa cupom inexistente com a mensagem do servico de cupons', async () => {
     await expect(
       coupons.validate('NAOEXISTE', Money.fromCents(20_000), { email: 'cliente@teste.local', userId: null }),
-    ).rejects.toThrow(new InvalidCheckoutInputError('Cupom nao encontrado.'));
+    ).rejects.toThrow(new InvalidCheckoutInputError('Cupom não encontrado.'));
   });
 });
 
@@ -118,7 +118,7 @@ describe('StrapiShippingQuoter', () => {
 
     await expect(
       shipping.quote('01001000', [{ productId: product.publishedId, productVariantId: null, quantity: 1 }], 99),
-    ).rejects.toThrow('A opcao de frete escolhida nao esta mais disponivel. Calcule o frete novamente.');
+    ).rejects.toThrow('A opção de frete escolhida não está mais disponível. Calcule o frete novamente.');
   });
 
   it('recusa checkout sem servico de frete', async () => {
@@ -126,6 +126,6 @@ describe('StrapiShippingQuoter', () => {
 
     await expect(
       shipping.quote('01001000', [{ productId: product.publishedId, productVariantId: null, quantity: 1 }], null),
-    ).rejects.toThrow('Escolha uma opcao de frete.');
+    ).rejects.toThrow('Escolha uma opção de frete.');
   });
 });

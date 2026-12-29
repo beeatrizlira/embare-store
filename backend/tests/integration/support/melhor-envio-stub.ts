@@ -119,7 +119,7 @@ export function installMelhorEnvioStub() {
       case '/api/v2/me/shipment/print':
         return respond({ url: LABEL_URL });
       default:
-        return respond({ message: 'rota nao simulada' }, 404);
+        return respond({ message: 'rota não simulada' }, 404);
     }
   };
 
