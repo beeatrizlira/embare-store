@@ -1,0 +1,110 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-strapi}
+      POSTGRES_USER: ${DATABASE_USERNAME:-strapi}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  strapi:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "1337"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 1337
+      STRAPI_TELEMETRY_DISABLED: "true"
+      IS_PROXIED: ${IS_PROXIED:-true}
+      STRAPI_PUBLIC_URL: ${STRAPI_PUBLIC_URL:?}
+      CORS_ORIGINS: ${CORS_ORIGINS:?}
+      APP_KEYS: ${APP_KEYS:?}
+      API_TOKEN_SALT: ${API_TOKEN_SALT:?}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:?}
+      TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${DATABASE_NAME:-strapi}
+      DATABASE_USERNAME: ${DATABASE_USERNAME:-strapi}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+      DATABASE_SSL: "false"
+      ASAAS_API_KEY: ${ASAAS_API_KEY:-}
+      ASAAS_ENVIRONMENT: ${ASAAS_ENVIRONMENT:-sandbox}
+      ASAAS_WEBHOOK_TOKEN: ${ASAAS_WEBHOOK_TOKEN:-}
+      STORE_PUBLIC_URL: ${STORE_PUBLIC_URL:?}
+      STOREFRONT_PROXY_SECRET: ${STOREFRONT_PROXY_SECRET:?}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      STORE_NOTIFICATION_EMAIL: ${STORE_NOTIFICATION_EMAIL:-}
+      MELHOR_ENVIO_TOKEN: ${MELHOR_ENVIO_TOKEN:-}
+      MELHOR_ENVIO_SANDBOX: ${MELHOR_ENVIO_SANDBOX:-true}
+      MELHOR_ENVIO_FROM_ZIPCODE: ${MELHOR_ENVIO_FROM_ZIPCODE:-}
+      MELHOR_ENVIO_FROM_NAME: ${MELHOR_ENVIO_FROM_NAME:-}
+      MELHOR_ENVIO_FROM_DOCUMENT: ${MELHOR_ENVIO_FROM_DOCUMENT:-}
+      MELHOR_ENVIO_FROM_EMAIL: ${MELHOR_ENVIO_FROM_EMAIL:-}
+      MELHOR_ENVIO_FROM_PHONE: ${MELHOR_ENVIO_FROM_PHONE:-}
+      MELHOR_ENVIO_FROM_ADDRESS: ${MELHOR_ENVIO_FROM_ADDRESS:-}
+      MELHOR_ENVIO_FROM_NUMBER: ${MELHOR_ENVIO_FROM_NUMBER:-}
+      MELHOR_ENVIO_FROM_DISTRICT: ${MELHOR_ENVIO_FROM_DISTRICT:-}
+      MELHOR_ENVIO_FROM_CITY: ${MELHOR_ENVIO_FROM_CITY:-}
+      MELHOR_ENVIO_FROM_STATE: ${MELHOR_ENVIO_FROM_STATE:-}
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET: ${R2_BUCKET:-}
+      R2_PUBLIC_URL: ${R2_PUBLIC_URL:-}
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_STRAPI_URL: ${NEXT_PUBLIC_STRAPI_URL:?}
+        NEXT_PUBLIC_MEDIA_URL: ${NEXT_PUBLIC_MEDIA_URL:-}
+    restart: unless-stopped
+    depends_on:
+      - strapi
+    expose:
+      - "3000"
+    environment:
+      STOREFRONT_PROXY_SECRET: ${STOREFRONT_PROXY_SECRET:?}
+
+  backup:
+    build:
+      context: .
+      dockerfile: deploy/backup/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      TZ: America/Sao_Paulo
+      BACKUP_TIME: "03:00"
+      BACKUP_KEEP: 30
+      PGHOST: postgres
+      PGDATABASE: ${DATABASE_NAME:-strapi}
+      PGUSER: ${DATABASE_USERNAME:-strapi}
+      PGPASSWORD: ${DATABASE_PASSWORD:?}
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BACKUP_BUCKET: ${R2_BACKUP_BUCKET:-}
+
+volumes:
+  postgres-data:

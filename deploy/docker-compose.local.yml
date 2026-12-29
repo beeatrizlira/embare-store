@@ -1,0 +1,7 @@
+services:
+  strapi:
+    ports:
+      - "127.0.0.1:${LOCAL_STRAPI_PORT:-13370}:1337"
+  web:
+    ports:
+      - "127.0.0.1:${LOCAL_WEB_PORT:-13000}:3000"
