@@ -1,27 +1,53 @@
 import type { Metadata } from 'next';
-import {
-  Inter,
-  Bodoni_Moda,
-  Montserrat,
-  Cormorant_Garamond,
-} from 'next/font/google';
+import localFont from 'next/font/local';
 import '@/styles/globals.scss';
 
-const inter = Inter({ subsets: ['latin'] });
-const bodoniModa = Bodoni_Moda({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--font-bodoni-moda',
+// Fontes servidas do próprio repositório (woff2 latin do Fontsource, licença
+// OFL em src/fonts/*/OFL.txt), para o build não depender do Google Fonts.
+const inter = localFont({
+  src: '../fonts/inter/inter-latin-wght-normal.woff2',
+  weight: '100 900',
+  style: 'normal',
 });
-const montSerrat = Montserrat({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
+const bodoniModa = localFont({
+  src: [
+    {
+      path: '../fonts/bodoni-moda/bodoni-moda-latin-400-normal.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+  ],
+  variable: '--font-bodoni-moda',
+  adjustFontFallback: 'Times New Roman',
+});
+const montSerrat = localFont({
+  src: [
+    { path: '../fonts/montserrat/montserrat-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/montserrat/montserrat-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: '../fonts/montserrat/montserrat-latin-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-montserrat',
 });
-const CormorantGaramond = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
+const CormorantGaramond = localFont({
+  src: [
+    {
+      path: '../fonts/cormorant-garamond/cormorant-garamond-latin-400-normal.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: '../fonts/cormorant-garamond/cormorant-garamond-latin-500-normal.woff2',
+      weight: '500',
+      style: 'normal',
+    },
+    {
+      path: '../fonts/cormorant-garamond/cormorant-garamond-latin-700-normal.woff2',
+      weight: '700',
+      style: 'normal',
+    },
+  ],
   variable: '--font-comorant',
+  adjustFontFallback: 'Times New Roman',
 });
 export const metadata: Metadata = {
   title: 'Embare Pearls — Joias em ouro e prata',
