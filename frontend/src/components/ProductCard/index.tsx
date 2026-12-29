@@ -40,7 +40,6 @@ export default function ProductCard({
             alt={image?.alternativeText || name}
             width={200}
             height={200}
-            unoptimized
             className={styles.cover}
           />
         </div>

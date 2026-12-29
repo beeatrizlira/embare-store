@@ -177,7 +177,6 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               alt={selectedImage.alternativeText || product.name}
               width={900}
               height={900}
-              unoptimized
               className={`${styles.imageFile} ${isZooming ? styles.zoomed : ''}`}
               style={{ transformOrigin: `${zoomPoint.x}% ${zoomPoint.y}%` }}
             />
@@ -200,7 +199,6 @@ export default function ProductDetail({ product }: ProductDetailProps) {
                   alt={image.alternativeText || `${product.name} ${index + 1}`}
                   width={120}
                   height={120}
-                  unoptimized
                   className={styles.thumbImage}
                 />
               </button>

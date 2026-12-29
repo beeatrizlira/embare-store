@@ -83,7 +83,6 @@ export default function CartDrawer() {
                             alt={item.name}
                             width={120}
                             height={120}
-                            unoptimized
                           />
                         ) : (
                           <div className={styles.thumbPlaceholder} />

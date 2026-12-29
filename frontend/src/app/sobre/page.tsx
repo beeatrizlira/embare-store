@@ -41,7 +41,6 @@ export default async function AboutPage() {
                     width={1200}
                     height={1400}
                     className={styles.coverImage}
-                    unoptimized
                   />
                 </figure>
 

@@ -203,7 +203,6 @@ export default function Search({ theme = 'default' }: SearchProps) {
                           alt={item.name}
                           width={52}
                           height={52}
-                          unoptimized
                         />
                       ) : (
                         <div className={styles.resultThumbPlaceholder} />

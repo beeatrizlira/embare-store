@@ -1,15 +1,10 @@
 import type { NextConfig } from 'next';
+import { imageRemotePatterns } from './src/utils/imageRemotePatterns';
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-        port: '1337',
-        pathname: '/uploads/**',
-      },
-    ],
+    remotePatterns: imageRemotePatterns(process.env),
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === 'development',
   },
 };
 
